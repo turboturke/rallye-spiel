@@ -1,30 +1,38 @@
-# 🏁 Rallye 3D – Schotterpiste
+# Rallye 3D – Schotterpiste
+
 
 Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle drei Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
+=======
 
-Im Hauptmenü driftet der Gruppe-B-Wagen in Zeitlupe über die Schieferkehre, einen eigens entworfenen, rund 200 Meter langen Schotterkurs. Der Menüfahrer bremst vor der Kehre an, zieht kurz die Handbremse und lenkt gegen, sobald das Heck ausbricht. Reifenkräfte, Raddrehzahlen und Lastwechsel berechnet dieselbe Physik wie im Rennen. [Sechs Sekunden aus dem Hauptmenü ansehen](docs/menue-schieferkehre.webp)
+**[Spiel für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten)
 
-Beim Wechsel zwischen Hauptmenü, Garage und Rennen schließt und öffnet sich eine siebenblättrige Iris. Beim ersten Garagenbesuch zeigt ein Ladebildschirm den Aufbau der Werkstatt. Die Kamera fährt anschließend in einem kurzen Bogen zur Hebebühne. [Garageneinfahrt ansehen](docs/garageneinfahrt.webp)
+![Der weiß-gelbe Gruppe-B-Wagen driftet durch eine Schotterkehre und zieht eine lange Staubfahne hinter sich her.](docs/spielbilder/schieferkehre.jpg)
 
-Auf dem Rundkurs wachsen Fichten, Kiefern und Birken in unterschiedlich dichten Beständen. Am Pikes Peak dünnt der Bergwald an der Baumgrenze aus, Maryhill behält seine offenen Wiesen. In der Nähe bestehen die Bäume aus Stämmen, Ästen und Zweigflächen. Für die Ferne erzeugt `tools/godot/bake_forest_lod.gd` Ansichten derselben Modelle. Unter **Einstellungen → Grafik → Baumdetails bis** lässt sich die Reichweite der detaillierten Bäume von 36 bis 168 m wählen (Standard 72 m). Dahinter geht jeder Baum über weitere 24 m in seine Fernansicht über. Die Baumtexturen, Fernansichten und Grashalme sind prozedurale Eigenwerke unter der Projektlizenz.
+*Die Schieferkehre im Hauptmenü. Auch in der Zeitlupe entstehen Drift und Gegenlenken aus derselben Fahrphysik wie im Rennen.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp)
 
-Bei einem Unfall berechnet die Godot-Fassung den Impuls am Kontaktpunkt aus Masse, Trägheitsmoment und Anfahrwinkel. Die aufgenommene Energie staucht die getroffene Karosseriezone. Fronttreffer können Motorleistung kosten, Treffer am Rad verändern Spur, Grip und Bremswirkung. Harte Landungen belasten das Fahrwerk. Der Checkpoint-Reset erhält Schäden, ein neues Rennen beginnt mit repariertem Fahrzeug. Die Steifigkeiten und Schadensgrenzen sind Spielparameter. [Karosserien vor und nach einem versetzten Fronttreffer](docs/aufprallvergleich.webp)
+## Losfahren
 
-Wähle zwischen drei Runden auf der Schotterpiste, einem kurzen Asphaltanstieg auf den Maryhill Loops und der klassischen Schotterfahrt zum Gipfel des Pikes Peak.
+1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
+2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
+3. Öffne **Streckenauswahl** und wähle deine erste Prüfung. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-## Mit Godot spielen
+Version 0.1.0 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
-1. Das Repository klonen (`git clone https://github.com/turboturke/rallye-spiel.git`), Branch `main`.
-2. In Godot **4.7.2** im Projektmanager **Importieren** wählen und `godot/project.godot` öffnen.
-3. **F5** startet das Hauptmenü. In der **Garage** das Auto wählen, abstimmen oder auf dem Rollenprüfstand messen. Unter **Streckenauswahl** eine Karte mit Höhenprofil ansehen und die Prüfung starten. **Fahren** wiederholt die zuletzt gewählte Strecke.
+Zum Spielen brauchst du keine Internetverbindung. **Nach Updates suchen** prüft auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
-Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug und Strecke, Strecken- und Fahrzeugwahl, Abstimmung je Auto und die Einstellungen aller vier Reiter in `user://rallye.cfg`, den Geist des Rundkurses in `user://rallye_ghost_<auto>.dat` und die beste Bergfahrt in `user://rallye_ghost_<strecke>_<auto>.dat`.
+## Drei Strecken
 
-**Einstellungen** sind aus dem Hauptmenü und der Rennpause erreichbar. Unter **Gameplay** lassen sich Fahrhilfen und Kamerabewegung einstellen, unter **Grafik** Baumdetails, interne 3D-Auflösung, Kantenglättung und Bildratenlimit. Auf dem Desktop stehen zusätzlich **Fenstermodus** und **Fensterauflösung** zur Wahl. Beim eingebetteten Spielstart im Godot-Editor gelten die beiden Fensteroptionen für den nächsten Start in einem eigenen Spielfenster. Randloses Vollbild nutzt die Bildschirmauflösung. Beim Zurückwechseln und beim nächsten Start wird die letzte Fenstergröße wiederhergestellt, auch wenn sie am Rahmen geändert wurde. Im Webexport lässt sich bei Browserfreigabe zwischen Browserfenster und Vollbild wechseln. Die Spielfläche folgt der Browsergröße. **Sound** bietet getrennte Pegel für Motor und Turbo sowie eine Klangprobe. Unter **Eingabe** lassen sich die Totzonen für Lenkstick und Pedale sowie die fünf Fahrtasten ändern. Die Pfeiltasten bleiben als zweite Belegung verfügbar. Änderungen wirken sofort und werden gespeichert.
+| Strecke | Distanz und Belag | Was dich erwartet |
+| --- | --- | --- |
+| **Schotterpiste** | 3 Runden · Schotter und Asphalt | Kuppen, Waldpassagen und schnelle Richtungswechsel. Eine Runde zählt, wenn du alle Checkpoints in der richtigen Reihenfolge passiert hast. |
+| **Maryhill Loops** · Washington | 2,75 km · Asphalt · 135 m Anstieg | Ein kurzer Sprint auf dem oberen Teil der historischen Loops Road. Die engen Kehren liegen im offenen Grasland über dem Columbia River. |
+| **Pikes Peak · Klassik** · Colorado | 19,68 km · Schotter · 1.433 m Anstieg | Vom Fahrerlager durch den Bergwald bis ins offene Granitgelände. Die kartierte Passstraße trägt im Spiel den Schotterbelag der klassischen Bergprüfung. |
 
-Der Motorraum im Hintergrund ist ein prozedurales Eigenwerk unter der Projektlizenz. Das Bild lässt sich mit `godot --path godot --script ../tools/godot/bake_engine_bay.gd` aus Geometrie, Materialien und Werkstattbeleuchtung neu rendern.
+| Maryhill vor dem Start | Pikes Peak oberhalb der Baumgrenze |
+| --- | --- |
+| [![Streckenauswahl für Maryhill mit Karte, Luftbild und Höhenprofil von 266 bis 401 Metern.](docs/spielbilder/maryhill.jpg)](docs/spielbilder/maryhill.jpg) | [![Blick über das Heck des Gruppe-B-Wagens auf die ansteigende Schotterstraße und den kahlen Berghang am Pikes Peak.](docs/spielbilder/pikes-peak.jpg)](docs/spielbilder/pikes-peak.jpg) |
 
-Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen.
+Die Mittellinien und Höhenprofile der Bergprüfungen beruhen auf öffentlichen US-Geodaten. Wie aus Straßenverlauf, Höhenraster und Luftbild eine fahrbare Prüfung wird, zeigt die [Anleitung zum Streckenbau](docs/streckenbau.md).
 
 ## Steuerung
 
@@ -197,56 +205,13 @@ Blender -b --factory-startup -P tools/build_wrc.py -- js/modelWrcData.js [vorsch
 Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 
 ### Physikmodell
+=======
+## Zwei Autos, zwei Fahrstile
 
-An jedem Rad fragt die Simulation die Höhe, Neigung und den Belag der Fahrbahn ab. Auf dem Rundkurs folgt sie dem Höhenraster, auf den Bergprüfungen den Dreiecken der Strecke. Die vier Kontakte bewegen sich zwischen zwei Abtastungen mit der gemessenen Höhenänderung weiter. Im normalen Rennbetrieb werden die Kräfte 240-mal pro Sekunde integriert.
+Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Beide Motoren anhören](docs/motorklang.md)
 
-- **Fahrwerk.** Das statische Gewicht verteilt sich nach Schwerpunktlage auf beide Achsen. Beim Einfedern kommen Federkraft und eine von der Relativgeschwindigkeit abhängige Dämpferkraft hinzu. Der Stabilisator reagiert auf die Differenz der Federwege einer Achse. Bei starker Kompression wird der Anschlag wirksam. Die Summe der Stützkräfte beschleunigt den Aufbau vertikal, ihre Hebelarme erzeugen Wank- und Nickmomente. Die Raddarstellung folgt dem Federweg.
-- **Reifen.** Längsschlupf und Schräglauf teilen sich die verfügbare Haftung. Belag, Radlast und Radschäden bestimmen die übertragbare Kraft jedes Reifens. Beim Bremsen am Straßenrand entsteht dadurch ein Giermoment. Ein abgehobenes Rad liefert weder Traktion noch Rollwiderstand.
-- **Kuppen und Landungen.** Versiegt die letzte Stützkraft, folgt der Wagen einer Flugbahn unter Schwerkraft. Beim Aufsetzen federn die Räder einzeln ein. Die Schließgeschwindigkeit beim Wiederkontakt bestimmt den Landestoß.
-- **Antrieb und Lenkung.** Drehmomentkurve, Ladedruck, Kupplung, Gangübersetzung und Differenzialsperren bestimmen das Moment an jedem Rad. Die Vorderräder lenken mit unterschiedlichem Kurvenradius ein. Die zuschaltbare Lenkhilfe unterstützt das Gegenlenken beim Drift.
+![Der rote Kompakt 16V beschleunigt auf dem Waldkurs an Zuschauern vorbei. Im Bild stehen Rundenzeit, Gang, Tempo und Minikarte.](docs/spielbilder/schotterpiste.jpg)
 
-Das Modell ist für Rallyefahrten auf einem Höhenfeld ausgelegt. Es nähert die Aufbaubewegung bei kleinen Nick- und Wankwinkeln an. Reifen und Radträger haben rotierende Trägheit, aber keine eigene vertikale Masse. Reifenkennlinien, nutzbarer Federweg und Dämpfung sind Modellannahmen. Ein fachlicher Bezugspunkt für die Kräftebilanz ist die Beschreibung der vier Fahrwerksanlenkungen am Fahrzeugaufbau. [MathWorks, Vehicle Body 6DOF](https://www.mathworks.com/help/vdynblks/ref/vehiclebody6dof.html)
+Jedes Rad tastet Höhe, Neigung und Belag einzeln ab. Ziehen die linken Räder beim Bremsen auf das lose Bankett, kann sich der Wagen eindrehen. An einer Kuppe kann er ganz abheben. Ein versetzter Treffer staucht die getroffene Karosseriezone und kann Spur, Bremswirkung oder Motorleistung verändern. **R** setzt dich mit dem vorhandenen Schaden zum letzten Checkpoint zurück. Ein neues Rennen beginnt mit repariertem Auto. [Karosserien vor und nach einem Aufprall](docs/aufprallvergleich.webp)
 
-**Bremsen:** Zur Bremsanlage des S1 E2 (Scheiben, Sättel) waren keine belastbaren Daten zu finden. Die Bremswerte sind deshalb aus der Fahrphysik abgeleitet: Das Bremsmoment liegt deutlich über dem, was die Reifen übertragen können (Gruppe B: ca. 3700 Nm für 1 g), sodass die Räder auf jedem Untergrund blockieren und die Haftung die Verzögerung begrenzt. Die Verteilung folgt der Achslast beim Bremsen (Schwerpunkthöhe und Radstand aus `godot/assets/vehicles.json`), damit die Vorderräder vor den Hinterrädern blockieren. Für Rallyeautos werden als Ausgangspunkt etwa 70 % vorne genannt ([HP Academy, „Rally car brake system design“](https://www.hpacademy.com/forum/brake-system-design-and-optimization/show/rally-car-brake-system-design/)); Hintergrund zur Bremskraftverteilung: [Wikipedia, „Brake bias“](https://en.wikipedia.org/wiki/Brake_bias).
 
-## Am Projekt mitarbeiten
-
-Beim Start zeigt `godot/startup/loading.tscn` den Ladefortschritt bis zum Hauptmenü. Die Startkarte kombiniert den Streckenverlauf der Maryhill Loops mit dem vorhandenen NAIP-Luftbild (USDA, Public Domain in den USA). Die Spielszene ist `godot/main.tscn`. Die Skripte in `godot/scripts/` trennen Vierradphysik (`car.gd`), Streckenabfragen und Höhenmodell (`course.gd`), Rennablauf (`game.gd`), Geisterauto (`ghost_lap.gd` für Aufzeichnung, `ghost.gd` für Speicher und Darstellung), Eingabe von Tastatur und Gamepad (`controls.gd`), Darstellung und Audio. Die Physik behält den Maßstab von 10,5 Streckeneinheiten pro Meter und rechnet bei 60 Physiktakten pro Sekunde mit vier Teilschritten pro Takt.
-
-Die gepackten Modelle liegen in `godot/assets/`. Der Szenenexport liest die Fahrzeugmaße aus `vehicles.json`. Urheber, Lizenzen und frühere Bearbeitungen stehen oben unter **Fahrzeugmodelle**. Die Ziele und Prioritäten stehen weiterhin in [ROADMAP.md](ROADMAP.md).
-
-Das Interieur unter `godot/workshop/` ist eine prozedurale Eigenentwicklung des Projekts. Die Werkstatt kombiniert Tageslicht durch ausgesparte Fenster, Arbeitsleuchten und eine lokal begrenzte Reflexionssonde. Lack, Glas, Riffelblech, Holz und Beton erhalten eigene Rauheits- und Reliefverläufe. Die diffuse Verdeckung des Bodens wird aus der Hallengeometrie vorausberechnet. Nach Umbauten lässt sie sich mit `godot --path godot --script ../tools/godot/bake_workshop_floor.gd` neu erzeugen. Das Spiel lädt die fertige Textur aus dem Projekt.
-
-**Fahrphysik und Rennen prüfen** (aus dem Repository-Verzeichnis):
-
-```sh
-godot --headless --path godot --script ../tools/godot/check_physics.gd
-godot --headless --path godot --script ../tools/godot/check_workshop.gd
-godot --path godot --script ../tools/godot/check_race.gd
-```
-
-Der Physiktest prüft statische Achslasten, Beschleunigung, Bremsweg ab 100 km/h, asymmetrische Haftung, einen Lenkimpuls bei 150 km/h und die Reaktion auf eine einseitige Welle sowie eine Sprungkuppe. Der Renntest fährt mit Tastatureingaben drei Runden auf der Strecke und prüft Menübedienung, Pause, Fahrzeugwechsel und Rekorde mit einem temporären Spielstand.
-
-**Szenen nach Änderungen an den Original-Assets neu erzeugen.** Nur für diese Konvertierung werden Node.js und `@napi-rs/canvas` benötigt. Vom Repository-Verzeichnis aus in einer POSIX-Shell:
-
-```sh
-work=$(mktemp -d)
-npm install --prefix "$work" --no-save @napi-rs/canvas
-NODE_PATH="$work/node_modules" node tools/godot/export.cjs "$work"
-godot --path godot --script ../tools/godot/pack.gd -- "$work"
-cp "$work/course.json" godot/assets/course.json
-```
-
-Der letzte Godot-Lauf benötigt einen Grafiktreiber, um die Instanztransformationen zu speichern. Die erzeugten Ressourcen werden eingecheckt, damit der nächste Spielstart direkt aus dem Fork funktioniert.
-
-## Strecke anpassen
-
-Die Strecke wird in `js/track.js` über `TRACK_DEF.controlPoints` definiert. Die Punkte werden automatisch zu einer geschlossenen, glatten Kurve verbunden – einfach Punkte verschieben oder ergänzen. Piste, Tore, Bäume und Minikarte passen sich automatisch an.
-
-## Desktop-Release und Updates
-
-Die erste Desktop-Version ist 0.1.0. Unter [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) gibt es ein ZIP für macOS (Intel und Apple Silicon) und eines für Windows x64. Das ZIP vollständig entpacken und die Anwendung in einen beschreibbaren Ordner verschieben. Die macOS-App ist ad hoc signiert. Eine Apple-Notarisierung und eine Windows-Herausgebersignatur liegen für diese Ausgabe nicht vor.
-
-Im Hauptmenü der Desktop-Ausgabe prüft **Nach Updates suchen** auf Wunsch die jüngste stabile GitHub-Release. Bei einer neueren Version zeigt das Spiel **Herunterladen und neu starten** an. Es prüft Paketgröße und SHA-256 gegen die GitHub-Release-Metadaten und bereitet den Austausch neben der laufenden Installation vor. Spielstände, Rekorde und Einstellungen bleiben im bisherigen Benutzerdatenordner. Der reguläre Spielstart und das Rennen funktionieren offline.
-
-Zum Bauen auf einem Mac Godot 4.7.2 mit den Desktop-Exportvorlagen, Go ab 1.24 und die Xcode Command Line Tools installieren. `python3 tools/release/build.py /pfad/zur/ausgabe` exportiert den aktuellen Commit in einem temporären Projekt. Für eine Folgeversion die Versionsnummer in `godot/release/channel.json` erhöhen und beide ZIPs mit ihren generierten Namen als stabile Release unter dem zugehörigen Tag `vMAJOR.MINOR.PATCH` veröffentlichen.
