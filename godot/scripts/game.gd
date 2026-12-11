@@ -57,13 +57,14 @@ var steering: Node3D
 var views = {}
 var save_data = ConfigFile.new()
 var menu_film
+var updater = preload("res://release/desktop_update.gd").new()
 var state = "menu":
 	set(value):
 		if state == "settings" and value != "settings":
 			settings_screen.hide()
 			$Sound.sample_time = 0
 			get_viewport().disable_3d = previous_disable_3d
-		if state == "menu" and value != "menu" and menu_film:
+		if state in ["menu","updates"] and value not in ["menu","updates"] and menu_film:
 			menu_film.hide()
 			$Sun.show()
 			camera.make_current()
@@ -100,6 +101,7 @@ var inputs = {"steer":0.0,"gas":0.0,"brake":0.0,"handbrake":false}
 @onready var camera = $Camera
 
 func _ready():
+	add_child(updater)
 	if not staged_start:
 		prepare_landscape()
 		prepare_vehicle()
@@ -297,6 +299,7 @@ func leave_workshop():
 	$Effects.show()
 
 func main_menu(selected = 0):
+	$Sound.silence()
 	preview.hide()
 	leave_workshop()
 	state = "menu"
@@ -311,7 +314,9 @@ func main_menu(selected = 0):
 	reset_race()
 	ui.set_hud(false)
 	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
-	ui.menu("RALLYE 3D",title,MAIN,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
+	var entries = MAIN.duplicate()
+	if updater.available(): entries.insert(4,["update","Nach Updates suchen"])
+	ui.menu("RALLYE 3D",title,entries,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
 		Controls.key_name(controls.keys.key_brake),Controls.key_name(controls.keys.key_left),Controls.key_name(controls.keys.key_right),Controls.key_name(controls.keys.key_handbrake)]],selected)
 
 func start_race():
@@ -383,6 +388,9 @@ func settings():
 func menu_action(id):
 	if iris.busy: return
 	match id:
+		"update": updater.open(self)
+		"update_install": updater.install()
+		"update_back": updater.back()
 		"quit":
 			if state != "menu": return
 			if OS.has_feature("web"):
@@ -521,7 +529,8 @@ func handle_key(key):
 			paused_from = state
 			pause_menu()
 	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
-	elif state in ["menu","paused","finished","tracks"]:
+	elif state == "updates" and key == KEY_ESCAPE: updater.back()
+	elif state in ["menu","paused","finished","tracks","updates"]:
 		if key in [KEY_UP,KEY_W]: ui.select(ui.selected-1)
 		elif key in [KEY_DOWN,KEY_S]: ui.select(ui.selected+1)
 		elif key in [KEY_ENTER,KEY_KP_ENTER]: ui.confirm()
@@ -542,7 +551,7 @@ func _physics_process(dt):
 	if state == "garage":
 		service.advance(dt)
 		return
-	if state == "menu": return
+	if state in ["menu","updates"]: return
 	if state == "tracks":
 		if not course.open_stage: scenery.update_people(dt,car)
 		return
@@ -661,17 +670,13 @@ func _process(dt):
 	ui.set_touch(ui.touch.active and state in ["countdown","racing"])
 	ui.touch.manual = car.manual
 	var testing = state == "garage" and service.bench.running
-	var film = state == "menu" and menu_film != null
 	var source = car
 	var view = camera_mode
 	if testing:
 		source = service.bench.motor
 		view = $Sound.View.BENCH
-	elif film:
-		source = menu_film.driver.car
-		view = $Sound.View.FILM
 	if source:
-		var audible = not iris.switching and (testing or film or state in ["countdown","racing"])
+		var audible = not iris.switching and (testing or state in ["countdown","racing"])
 		$Sound.synthesize(source,audible,dt,view)
 	if iris.switching: return
 	if state in ["paused","settings"]: return
@@ -681,7 +686,7 @@ func _process(dt):
 			motion.draw(self,1.0 if state == "finished" else Engine.get_physics_interpolation_fraction())
 		ghost_time = maxf(0,ghost_time-(1.0-motion.fraction)*motion.tick_seconds)
 	ghost.show_at(ghost_time,state in ["countdown","racing"],car,dt)
-	if state == "menu":
+	if state in ["menu","updates"]:
 		menu_film.advance(dt)
 		return
 	var k = car.spec.cameraScale
