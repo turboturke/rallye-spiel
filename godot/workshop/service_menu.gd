@@ -19,7 +19,7 @@ func _init(owner_game):
 	ui = game.ui
 
 func base():
-	return game.course.data.cars[game.car.spec.id]
+	return game.car.VEHICLES.data[game.car.spec.id]
 
 func close():
 	page = ""
@@ -29,14 +29,17 @@ func close():
 
 func overview(selected = 0):
 	close()
+	var best = ui.record_text(game.record("best_race"))
+	var times = "Beste Runde   %s     Rennen   %s" % [ui.record_text(game.record("best_lap")),best]
+	if game.course.open_stage: times = "%s · Bestzeit   %s" % [game.course.meta.title,best]
 	var entries = [["switch","Fahrzeug wechseln"],["setup","Fahrzeugabstimmung"],["dyno","Leistungsprüfstand"]]
 	var schemes = game.car.spec.get("liveries",[])
 	if not schemes.is_empty():
 		entries.append(["livery","Lackierung   ·   "+schemes[game.livery_index() % schemes.size()].name])
 	entries.append(["main","Zum Hauptmenü"])
 	ui.menu("GARAGE",game.car.spec.name,entries,
-		"%s\nBeste Runde   %s     Rennen   %s\n← → Fahrzeug wechseln · Maus ziehen zum Drehen" % [
-		game.car.spec.description,ui.record_text(game.record("best_lap")),ui.record_text(game.record("best_race"))],selected,true)
+		"%s\n%s\n← → Fahrzeug wechseln · Maus ziehen zum Drehen" % [
+		game.car.spec.description,times],selected,true)
 
 func groups(selected = 0):
 	page = "groups"
@@ -163,4 +166,4 @@ func key(code):
 			"fields": action("categories")
 			"groups": action("cancel")
 			"dyno": action("garage_home")
-			_: game.main_menu(1)
+			_: game.menu_action("main")

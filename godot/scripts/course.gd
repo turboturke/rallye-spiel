@@ -2,28 +2,58 @@ extends RefCounted
 
 const DATA = preload("res://assets/course.json")
 var data: Dictionary = DATA.data
+var id = "circuit"
+var open_stage = false
 var points = PackedVector2Array()
 var heights: PackedFloat32Array
 var obstacles = {}
+var surface_cells = {}
 const BUCKET = 128.0
 
-func _init():
+func _init(load_circuit = true):
+	if not load_circuit: return
 	for p in data.points: points.append(Vector2(p[0], p[1]))
+	# Nur Segmente in Reichweite eines Straßenrands in den räumlichen Index aufnehmen.
+	var margin = Vector2.ONE*(data.roadWidth/2+data.vergeWidth)
+	for i in points.size():
+		var a = points[i]
+		var b = points[(i+1)%points.size()]
+		var lo = Vector2i(((a.min(b)-margin)/BUCKET).floor())
+		var hi = Vector2i(((a.max(b)+margin)/BUCKET).floor())
+		for col in range(lo.x,hi.x+1):
+			for row in range(lo.y,hi.y+1):
+				var key = Vector2i(col,row)
+				if not surface_cells.has(key): surface_cells[key] = []
+				surface_cells[key].append(i)
 	heights = Marshalls.base64_to_raw(data.heights).to_float32_array()
 	# Nur Hindernisse aus den benachbarten Rasterzellen auf Kollision prüfen.
-	for c in data.colliders:
-		var cell = Vector2i(floori(c[0]/BUCKET), floori(c[1]/BUCKET))
-		if not obstacles.has(cell): obstacles[cell] = []
-		obstacles[cell].append(Vector3(c[0], c[1], c[2]))
+	for i in data.colliders.size():
+		var c = data.colliders[i]
+		var height = c[2]/0.019 if i < data.treeCount else maxf(8,c[2]*2)
+		add_obstacle(Vector3(c[0],c[1],c[2]),height)
+
+func add_obstacle(c,height = INF):
+	var cell = Vector2i(floori(c.x/BUCKET), floori(c.y/BUCKET))
+	if not obstacles.has(cell): obstacles[cell] = []
+	obstacles[cell].append(Vector4(c.x,c.y,c.z,height))
 
 func height_at(x, y):
+	return ground_at(x,y).y
+
+## Steigung in Welt-X, Höhe in Streckeneinheiten, Steigung in Welt-Z.
+func ground_at(x, y):
 	var g = data.grid
 	var fx = clampf((x-g[0])/g[4], 0, g[2]-0.000001)
 	var fy = clampf((y-g[1])/g[4], 0, g[3]-0.000001)
 	var row = int(g[2]) + 1
 	var i = floori(fy)*row + floori(fx)
 	var tx = fx - floor(fx)
-	return lerpf(lerpf(heights[i], heights[i+1], tx), lerpf(heights[i+row], heights[i+row+1], tx), fy-floor(fy))
+	var ty = fy-floor(fy)
+	var a = heights[i]
+	var b = heights[i+1]
+	var c = heights[i+row]
+	var d = heights[i+row+1]
+	return Vector3(lerpf(b-a,d-c,ty)/g[4],lerpf(lerpf(a,b,tx),lerpf(c,d,tx),ty),lerpf(c-a,d-b,tx)/g[4])
 
 func gradient(x, y):
 	var e = data.grid[4] * 0.5
@@ -48,6 +78,20 @@ func surface(near):
 	if near.y < half: return data.surfaces.asphalt if data.asphalt[int(near.x)] else data.surfaces.road
 	return data.surfaces.verge if near.y < half + data.vergeWidth else data.surfaces.grass
 
+func surface_at_wheel(pos):
+	var cell = Vector2i((pos/BUCKET).floor())
+	if not surface_cells.has(cell): return data.surfaces.grass
+	var best = INF
+	var index = 0
+	for i in surface_cells[cell]:
+		var a = points[i]
+		var b = points[(i+1)%points.size()]
+		var d = pos.distance_squared_to(Geometry2D.get_closest_point_to_segment(pos,a,b))
+		if d < best:
+			index = i
+			best = d
+	return surface(Vector2(index,sqrt(best)))
+
 func collide(car):
 	var center = Vector2i(floori(car.x/BUCKET), floori(car.y/BUCKET))
 	for dx in range(-1, 2):
@@ -55,64 +99,57 @@ func collide(car):
 			var key = center + Vector2i(dx, dy)
 			if not obstacles.has(key): continue
 			for c in obstacles[key]:
-				var normal = Vector2(car.x-c.x, car.y-c.y)
-				var reach = c.z + car.spec.radius
-				if normal.length_squared() >= reach * reach: continue
-				normal = normal.normalized() if not normal.is_zero_approx() else Vector2.RIGHT
-				car.x = c.x + normal.x * reach
-				car.y = c.y + normal.y * reach
-				var vn = car.vx * normal.x + car.vy * normal.y
-				if vn < 0:
-					car.vx = (car.vx - 1.4*vn*normal.x)*0.6
-					car.vy = (car.vy - 1.4*vn*normal.y)*0.6
-					car.on_collision()
-	if car.x < 20 or car.x > data.width-20:
-		car.x = clampf(car.x, 20, data.width-20)
-		car.vx *= -0.3
-	if car.y < 20 or car.y > data.height-20:
-		car.y = clampf(car.y, 20, data.height-20)
-		car.vy *= -0.3
+				circle_contact(car,c)
+	# Auch an der Kartengrenze nur den schließenden Kontaktimpuls anwenden.
+	var reach = car.spec.length*0.65+20
+	if car.x < reach: edge_contact(car,Vector2.RIGHT,car.x-20)
+	if car.x > data.width-reach: edge_contact(car,Vector2.LEFT,data.width-20-car.x)
+	if car.y < reach: edge_contact(car,Vector2.DOWN,car.y-20)
+	if car.y > data.height-reach: edge_contact(car,Vector2.UP,data.height-20-car.y)
 
-func align_car(car):
-	var slope = gradient(car.x, car.y)
-	var front = Vector2.from_angle(car.heading)
-	car.ground_pitch = atan(slope.dot(front))
-	car.ground_roll = -atan(slope.dot(front.orthogonal()))
+func edge_contact(car, normal, clearance):
+	var half = Vector2(car.spec.length,car.spec.width)*0.5/car.SCALE
+	var local = normal.rotated(-car.heading)
+	var point = -half*Vector2(signf(local.x) if absf(local.x)>0.001 else 0,signf(local.y) if absf(local.y)>0.001 else 0)
+	var overlap = -point.dot(local)*car.SCALE-clearance
+	if overlap <= 0: return
+	car.x += normal.x*overlap
+	car.y += normal.y*overlap
+	car.damage.contact(car,point,local)
 
-const LANDING_DECEL = 4.0   # g, zulässige Verzögerung beim Einfedern
-
-func landing_absorb(car):
-	var travel = car.spec.get("suspensionTravel", 0.0)
-	return sqrt(2*LANDING_DECEL*car.G*travel)*car.SCALE if travel > 0 else 0.0
-
-func vertical(car, dt):
-	var ground = height_at(car.x, car.y)
-	var gravity = car.G * car.SCALE
-	var impact = 0.0
-	if car.airborne:
-		car.vz -= gravity*dt
-		car.z += car.vz*dt
-		if car.z <= ground:
-			# Federweg (spec.suspensionTravel) schluckt einen Teil der Sinkgeschwindigkeit,
-			# wie Game.updateVertical / landingAbsorb in der Browserfassung
-			impact = maxf(0, -car.vz - landing_absorb(car))
-			car.z = ground
-			car.vz = 0
-			car.airborne = false
-			var loss = clampf(impact/2000, 0, 0.15)
-			car.vx *= 1-loss
-			car.vy *= 1-loss
+func circle_contact(car, obstacle):
+	var delta = Vector2(obstacle.x-car.x,obstacle.y-car.y)
+	var reach = car.collision_radius_world+obstacle.z
+	if delta.length_squared() > reach*reach: return
+	var half = car.collision_half
+	var radius = obstacle.z/car.SCALE
+	if car.airborne and car.z > height_at(obstacle.x,obstacle.y)+obstacle.w: return
+	var local = delta.rotated(-car.heading)/car.SCALE
+	var lo = -half
+	var hi = half
+	if car.damage.worst > 0:
+		if local.x >= 0: hi.x -= car.damage.inset(Vector2(half.x,clampf(local.y,lo.y,hi.y)),true)
+		else: lo.x += car.damage.inset(Vector2(-half.x,clampf(local.y,lo.y,hi.y)),true)
+		if local.y >= 0: hi.y -= car.damage.inset(Vector2(clampf(local.x,lo.x,hi.x),half.y),false)
+		else: lo.y += car.damage.inset(Vector2(clampf(local.x,lo.x,hi.x),-half.y),false)
+	var point = local.clamp(lo,hi)
+	var offset = point-local
+	var distance = offset.length()
+	if distance >= radius: return
+	var normal
+	if distance > 0.00001:
+		normal = offset/distance
 	else:
-		var span = data.grid[4] * 2
-		if car.speed > 1:
-			var offset = Vector2(car.vx, car.vy) * (span/car.speed)
-			var ahead = height_at(car.x+offset.x, car.y+offset.y)
-			var behind = height_at(car.x-offset.x, car.y-offset.y)
-			var curvature = (ahead - 2*ground + behind)/(span*span)
-			if -curvature*car.speed*car.speed > gravity:
-				car.airborne = true
-				car.vz = (ahead-behind)*car.speed/(2*span)
-		if not car.airborne: car.vz = (ground-car.z)/dt
-		car.z = ground
-	if not car.airborne: align_car(car)
-	return impact
+		# Bei Überdeckung entlang der nächsten freien Seite trennen.
+		var gap = Vector2(minf(local.x-lo.x,hi.x-local.x),minf(local.y-lo.y,hi.y-local.y))
+		if gap.x <= gap.y:
+			normal = Vector2.LEFT if local.x-lo.x > hi.x-local.x else Vector2.RIGHT
+			distance = -gap.x
+		else:
+			normal = Vector2.DOWN if local.y-lo.y <= hi.y-local.y else Vector2.UP
+			distance = -gap.y
+		point = local+normal*distance
+	var correction = normal.rotated(car.heading)*(radius-distance)*car.SCALE
+	car.x += correction.x
+	car.y += correction.y
+	car.damage.contact(car,point,normal)

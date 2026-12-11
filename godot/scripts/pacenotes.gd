@@ -9,6 +9,7 @@ extends RefCounted
 ## Liegen zwei Ansagen dicht hintereinander, werden sie mit „in“ verbunden, sonst
 ## folgt der Abstand bis zur nächsten („Links 4 lang, 100, Rechts 3“).
 ## Angesagt wird so früh, dass bei jedem Tempo etwa LEAD_TIME Sekunden bleiben.
+## Rundkurse sind geschlossen, Bergprüfungen (course.open_stage) enden am Ziel.
 
 const SCALE = 10.5               # Welt-Einheiten je Meter (wie Car.SCALE)
 const G = 9.81
@@ -35,11 +36,14 @@ const LEAD_TIME = 3.2            # s Vorlauf der Ansage
 const LEAD_MIN = 60.0            # m
 const LEAD_MAX = 230.0           # m
 const SHOW_TIME = 3.0            # s, so lange steht eine Ansage im Bild
+const OPEN_END = 1e6             # m: hinter dem Ziel einer Bergprüfung liegt nichts mehr
 
 var notes = []                   # {index, s, text, kind}
 var calls = []                   # {index, s, text}
 var arc = PackedFloat32Array()   # Weg (m) vom Start bis zum Stützpunkt
-var length = 0.0                 # Rundenlänge (m)
+var length = 0.0                 # Rundenlänge (m); bei offenen Strecken künstlich groß
+var closed = true                # Rundkurs: Stützpunkte schließen sich zum Ring
+var count = 0                    # Zahl der Stützpunkte
 var next_call = 0
 var last_text = ""
 var shown = 0.0                  # Restzeit der Anzeige (s)
@@ -48,13 +52,15 @@ var said = []                    # Protokoll der Ansagen (für Tests)
 func _init(course):
 	var points = course.points
 	var n = points.size()
+	count = n
+	closed = not course.open_stage
 	arc.resize(n)
 	for i in range(1, n): arc[i] = arc[i-1] + points[i-1].distance_to(points[i])/SCALE
-	length = arc[n-1] + points[n-1].distance_to(points[0])/SCALE
+	length = arc[n-1] + (points[n-1].distance_to(points[0])/SCALE if closed else OPEN_END)
 	var curve = curvature(points)
 	for c in corners(curve): notes.append(c)
 	for c in crests(course): notes.append(c)
-	for i in n:
+	for i in range(0 if closed else 1, n):
 		var before = course.data.asphalt[posmod(i-1, n)]
 		if course.data.asphalt[i] != before:
 			notes.append({"index": i, "s": arc[i], "kind": "surface", "text": "Asphalt" if course.data.asphalt[i] else "Schotter"})
@@ -65,17 +71,22 @@ func _init(course):
 func ahead(from, to):
 	return fposmod(to - from, length)
 
+## Nachbar-Stützpunkt: auf dem Rundkurs ringförmig, sonst am Start bzw. Ziel festgehalten.
+func neighbour(i):
+	return posmod(i, count) if closed else clampi(i, 0, count-1)
+
 ## Krümmung je Stützpunkt (1/m, positiv = Rechtskurve).
 func curvature(points):
 	var n = points.size()
 	var dirs = PackedFloat32Array()
 	dirs.resize(n)
 	for i in n: dirs[i] = (points[(i+1)%n] - points[i]).angle()
+	if not closed: dirs[n-1] = dirs[n-2]
 	var k = PackedFloat32Array()
 	k.resize(n)
 	for i in n:
-		var a = posmod(i-SPAN, n)
-		var b = posmod(i+SPAN, n)
+		var a = neighbour(i-SPAN)
+		var b = neighbour(i+SPAN)
 		k[i] = angle_difference(dirs[a], dirs[b]) / maxf(ahead(arc[a], arc[b]), 0.1)
 	return k
 
@@ -88,11 +99,12 @@ func corners(k):
 	for i in n:
 		var a = absf(k[i])
 		if a < 1.0/CORNER_RADIUS: continue
-		if a >= absf(k[posmod(i-1, n)]) and a > absf(k[(i+1)%n]): peaks.append(i)
+		if a >= absf(k[neighbour(i-1)]) and (a > absf(k[neighbour(i+1)]) or i == neighbour(i+1)): peaks.append(i)
 	var merged = true
 	while merged and peaks.size() > 1:
 		merged = false
 		for j in peaks.size():
+			if not closed and j == peaks.size()-1: break
 			var p = peaks[j]
 			var q = peaks[(j+1) % peaks.size()]
 			if signf(k[p]) != signf(k[q]): continue
@@ -119,14 +131,14 @@ func corner(k, p):
 	var peak = absf(k[p])
 	var first = p
 	while true:
-		var b = posmod(first-1, n)
-		if signf(k[b]) != side or absf(k[b]) < CORE*peak or absf(k[b]) > absf(k[first]) + 1e-6: break
+		var b = neighbour(first-1)
+		if b == first or signf(k[b]) != side or absf(k[b]) < CORE*peak or absf(k[b]) > absf(k[first]) + 1e-6: break
 		first = b
 		if first == p: break
 	var last = p
 	while true:
-		var b = (last+1) % n
-		if signf(k[b]) != side or absf(k[b]) < CORE*peak or absf(k[b]) > absf(k[last]) + 1e-6: break
+		var b = neighbour(last+1)
+		if b == last or signf(k[b]) != side or absf(k[b]) < CORE*peak or absf(k[b]) > absf(k[last]) + 1e-6: break
 		last = b
 		if last == p: break
 	var angle = 0.0
@@ -172,8 +184,11 @@ func crests(course):
 	var lift = PackedFloat32Array()
 	lift.resize(n)
 	for i in n:
-		var a = posmod(i-CREST_SPAN, n)
-		var b = posmod(i+CREST_SPAN, n)
+		var a = neighbour(i-CREST_SPAN)
+		var b = neighbour(i+CREST_SPAN)
+		if a == i or b == i:
+			lift[i] = INF
+			continue
 		var ds = ahead(arc[a], arc[b])/2
 		var dd = (h[b] - 2*h[i] + h[a])/(ds*ds)
 		lift[i] = sqrt(G/-dd)*3.6 if dd < 0 else INF
@@ -215,7 +230,7 @@ func build_calls():
 			j += 1
 			text += " in " + notes[j].text
 		var gap = ahead(notes[j].s, notes[(j+1) % notes.size()].s)
-		if gap >= DISTANCE_MIN: text += ", %d" % (roundi(gap/10)*10 if gap < 100 else roundi(gap/50)*50)
+		if gap >= DISTANCE_MIN and (closed or j + 1 < notes.size()): text += ", %d" % (roundi(gap/10)*10 if gap < 100 else roundi(gap/50)*50)
 		calls.append({"index": first.index, "s": first.s, "text": text})
 		i = j + 1
 
@@ -237,15 +252,20 @@ func update(index, speed_ms, dt):
 	shown = maxf(0, shown - dt)
 	if calls.is_empty(): return ""
 	var s = arc[index]
+	if next_call >= calls.size(): return ""   # Bergprüfung: alles angesagt
 	var call = calls[next_call]
 	var d = ahead(s, call.s)
 	# schon vorbei (z. B. Abkürzung über die Wiese): überspringen ohne Ansage
 	if d > length/2:
-		next_call = (next_call + 1) % calls.size()
+		advance()
 		return ""
 	if d > clampf(speed_ms*LEAD_TIME, LEAD_MIN, LEAD_MAX): return ""
-	next_call = (next_call + 1) % calls.size()
+	advance()
 	last_text = call.text
 	shown = SHOW_TIME
 	said.append(call)
 	return call.text
+
+func advance():
+	next_call += 1
+	if closed: next_call %= calls.size()

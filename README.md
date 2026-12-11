@@ -1,26 +1,30 @@
 # 🏁 Rallye 3D – Schotterpiste
 
-Rallye 3D ist ein natives Godot-Spiel (GDScript). **Weiterentwickelt wird nur noch die Godot-Fassung.** Die ursprüngliche Browserfassung mit [Three.js](https://threejs.org/) liegt weiter im Repository: Aus ihr erzeugt der Konverter Strecke, Modelle und Fahrzeugdaten der Godot-Fassung, und ihre Fahrphysik ist die Referenz für den Physiktest. Der letzte Stand der reinen Browserfassung ist als Branch `archiv/browserfassung` und Tag `browserfassung-final` gesichert.
+Rallye 3D ist ein Rallyespiel in Godot. Die Fahrphysik läuft in GDScript. Alle drei Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in `godot/assets/vehicles.json`.
 
-Fahre drei Runden über eine Schotterpiste durch den Wald, drifte mit der Handbremse durch die Kurven und jage deine Bestzeit.
+Im Hauptmenü driftet der Gruppe-B-Wagen in Zeitlupe über die Schieferkehre, einen eigens entworfenen, rund 200 Meter langen Schotterkurs. Der Menüfahrer bremst vor der Kehre an, zieht kurz die Handbremse und lenkt gegen, sobald das Heck ausbricht. Reifenkräfte, Raddrehzahlen und Lastwechsel berechnet dieselbe Physik wie im Rennen. [Sechs Sekunden aus dem Hauptmenü ansehen](docs/menue-schieferkehre.webp)
+
+Beim Wechsel zwischen Hauptmenü, Garage und Rennen schließt und öffnet sich eine siebenblättrige Iris. Beim ersten Garagenbesuch zeigt ein Ladebildschirm den Aufbau der Werkstatt. Die Kamera fährt anschließend in einem kurzen Bogen zur Hebebühne. [Garageneinfahrt ansehen](docs/garageneinfahrt.webp)
+
+Auf dem Rundkurs wachsen Fichten, Kiefern und Birken in unterschiedlich dichten Beständen. Am Pikes Peak dünnt der Bergwald an der Baumgrenze aus, Maryhill behält seine offenen Wiesen. In der Nähe bestehen die Bäume aus Stämmen, Ästen und Zweigflächen. Für die Ferne erzeugt `tools/godot/bake_forest_lod.gd` Ansichten derselben Modelle. Unter **Einstellungen → Grafik → Baumdetails bis** lässt sich die Reichweite der detaillierten Bäume von 36 bis 168 m wählen (Standard 72 m). Dahinter geht jeder Baum über weitere 24 m in seine Fernansicht über. Die Baumtexturen, Fernansichten und Grashalme sind prozedurale Eigenwerke unter der Projektlizenz.
+
+Bei einem Unfall berechnet die Godot-Fassung den Impuls am Kontaktpunkt aus Masse, Trägheitsmoment und Anfahrwinkel. Die aufgenommene Energie staucht die getroffene Karosseriezone. Fronttreffer können Motorleistung kosten, Treffer am Rad verändern Spur, Grip und Bremswirkung. Harte Landungen belasten das Fahrwerk. Der Checkpoint-Reset erhält Schäden, ein neues Rennen beginnt mit repariertem Fahrzeug. Die Steifigkeiten und Schadensgrenzen sind Spielparameter. [Karosserien vor und nach einem versetzten Fronttreffer](docs/aufprallvergleich.webp)
+
+Wähle zwischen drei Runden auf der Schotterpiste, einem kurzen Asphaltanstieg auf den Maryhill Loops und der klassischen Schotterfahrt zum Gipfel des Pikes Peak.
 
 ## Mit Godot spielen
 
 1. Das Repository klonen (`git clone https://github.com/turboturke/rallye-spiel.git`), Branch `main`.
 2. In Godot **4.7.2** im Projektmanager **Importieren** wählen und `godot/project.godot` öffnen.
-3. **F5** startet das Hauptmenü. In der **Garage** das Auto wählen, abstimmen oder auf dem Rollenprüfstand messen. Im Hauptmenü startet **Fahren** das Rennen.
+3. **F5** startet das Hauptmenü. In der **Garage** das Auto wählen, abstimmen oder auf dem Rollenprüfstand messen. Unter **Streckenauswahl** eine Karte mit Höhenprofil ansehen und die Prüfung starten. **Fahren** wiederholt die zuletzt gewählte Strecke.
 
-Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug, Fahrzeugwahl, Abstimmung je Auto und Einstellungen (Lenkhilfe, Geisterauto, Schaltung, Beifahrer) in `user://rallye.cfg`, den Geist der Bestrunde je Fahrzeug in `user://rallye_ghost_<id>.dat`. Die Browserfassung verwendet weiterhin ihren eigenen lokalen Speicher.
+Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug und Strecke, Strecken- und Fahrzeugwahl, Abstimmung je Auto und die Einstellungen aller vier Reiter in `user://rallye.cfg`, den Geist des Rundkurses in `user://rallye_ghost_<auto>.dat` und die beste Bergfahrt in `user://rallye_ghost_<strecke>_<auto>.dat`.
 
-Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen. Für den direkten Start per Doppelklick steht die Browserfassung zur Verfügung.
+**Einstellungen** sind aus dem Hauptmenü und der Rennpause erreichbar. Unter **Gameplay** lassen sich Fahrhilfen und Kamerabewegung einstellen, unter **Grafik** Baumdetails, interne 3D-Auflösung, Kantenglättung und Bildratenlimit. Auf dem Desktop stehen zusätzlich **Fenstermodus** und **Fensterauflösung** zur Wahl. Beim eingebetteten Spielstart im Godot-Editor gelten die beiden Fensteroptionen für den nächsten Start in einem eigenen Spielfenster. Randloses Vollbild nutzt die Bildschirmauflösung. Beim Zurückwechseln und beim nächsten Start wird die letzte Fenstergröße wiederhergestellt, auch wenn sie am Rahmen geändert wurde. Im Webexport lässt sich bei Browserfreigabe zwischen Browserfenster und Vollbild wechseln. Die Spielfläche folgt der Browsergröße. **Sound** bietet getrennte Pegel für Motor und Turbo sowie eine Klangprobe. Unter **Eingabe** lassen sich die Totzonen für Lenkstick und Pedale sowie die fünf Fahrtasten ändern. Die Pfeiltasten bleiben als zweite Belegung verfügbar. Änderungen wirken sofort und werden gespeichert.
 
-## Browserfassung spielen (nicht mehr weiterentwickelt)
+Der Motorraum im Hintergrund ist ein prozedurales Eigenwerk unter der Projektlizenz. Das Bild lässt sich mit `godot --path godot --script ../tools/godot/bake_engine_bay.gd` aus Geometrie, Materialien und Werkstattbeleuchtung neu rendern.
 
-**Lokal:** `index.html` im Browser öffnen (Doppelklick genügt – kein Server und keine Installation nötig).
-
-**Online:** Über GitHub Pages (Settings → Pages → Branch `main`, Ordner `/ (root)`).
-
-Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
+Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen.
 
 ## Steuerung
 
@@ -38,14 +42,14 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 | ↑ ↓ + Enter (in Menüs) | Menüpunkt wählen (Fahren, Garage, Weiterfahren, Neustart, Hauptmenü) |
 | ← → (in der Garage) | Auto wählen                  |
 | Maus ziehen (in der Garage) | Um das Auto drehen     |
-| Q / E (nur Godot)  | Herunter- / Hochschalten (Einstellung „Schaltung: Manuell“) |
+| Q / E  | Herunter- / Hochschalten (Einstellung „Schaltung: Manuell“) |
 
-**Gamepad (nur Godot, Xbox- oder PlayStation-Belegung):**
+**Gamepad (Xbox- oder PlayStation-Belegung):**
 
 | Gamepad | Aktion |
 |---|---|
 | Linker Stick | Lenken (stufenlos) |
-| R2 / L2 (Pedale) | Gas / Bremse (stufenlos; mit halbem Druck blockieren die Räder nicht) |
+| R2 / L2 (Pedale) | Gas / Bremse (stufenlos) |
 | R1 / L1 (Schultertasten) | Hoch- / Herunterschalten (Einstellung „Schaltung: Manuell“) |
 | A bzw. ✕ (unten) | Handbremse |
 | Kreuz ← → | Kamera wechseln |
@@ -56,7 +60,8 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 | Back / Share | Ton an/aus |
 | In Menüs | Kreuz oder Stick wählt, A bzw. ✕ bestätigt, B bzw. ○ zurück |
 | Esc (in der Garage) | Eine Ebene zurück |
-| ← → / Enter (in den Einstellungen) | Lenkhilfe, Geisterauto, Schaltung bzw. Beifahrer umschalten |
+| Tab / Umschalt+Tab, Q / E oder LB / RB | Einstellungsreiter wechseln |
+| ↑ ↓, ← →, Enter (in den Einstellungen) | Zeile wählen, Wert ändern, Auswahl bestätigen |
 
 **Touch (nur Godot, Handy und Tablet):** Die Steuerung erscheint im Rennen auf Geräten mit Touchscreen bzw. nach der ersten Berührung.
 
@@ -73,7 +78,25 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 
 Der Beifahrer sagt die Strecke an: Kurven mit Richtung und Schwierigkeit von **1** (eng, unter ca. 45 km/h) bis **6** (schnell), „Haarnadel“, „lang“, Kuppen und Sprünge sowie Wechsel auf Asphalt oder Schotter. Liegen zwei Stellen dicht hintereinander, verbindet er sie mit „in“, sonst nennt er den Abstand in Metern („Rechts 2, 60“). Er spricht so früh, dass bei jedem Tempo etwa drei Sekunden bleiben.
 
-Der Aufschrieb entsteht beim Start aus der Streckengeometrie (`godot/scripts/pacenotes.gd`): Kurvenradius aus den Stützpunkten, Kuppen aus der Krümmung des Höhenprofils mit derselben Abhebebedingung wie die Fahrphysik. Die Ansage erscheint oben im Bild und wird mit der Sprachausgabe des Betriebssystems gesprochen (deutsche Stimme nötig, offline, z. B. „Anna“ unter macOS). In den **Einstellungen** unter **Beifahrer**: „Stimme und Text“, „Nur Text“ oder „Aus“. **M** schaltet auch die Stimme stumm.
+Der Aufschrieb entsteht beim Laden einer Strecke aus der Streckengeometrie, auf dem Rundkurs wie auf den Bergprüfungen (`godot/scripts/pacenotes.gd`): Kurvenradius aus den Stützpunkten, Kuppen aus der Krümmung des Höhenprofils mit derselben Abhebebedingung wie die Fahrphysik. Die Ansage erscheint oben im Bild und wird mit der Sprachausgabe des Betriebssystems gesprochen (deutsche Stimme nötig, offline, z. B. „Anna“ unter macOS). In den **Einstellungen** (Reiter **Gameplay**) unter **Beifahrer**: „Stimme und Text“, „Nur Text“ oder „Aus“. **M** schaltet auch die Stimme stumm.
+
+## Bergprüfungen in Godot
+
+**Maryhill Loops** führt auf 2,75 km Asphalt durch die engen Kehren der historischen Straße in Washington. **Pikes Peak · Klassik** verbindet auf 19,68 km den Start beim Fahrerlager mit dem Gipfel, auf Schotter und mit 1.433 m Höhenunterschied. Beide Prüfungen haben einen eigenen Start, ein Ziel und Zwischenzeiten. [Recherche, Datenquellen und Anleitung für weitere Strecken](docs/streckenbau.md)
+
+Im Wald säumen Gräser und Unterholz die Piste. Auf den Maryhill Loops dominieren trockene Büschelgräser und niedrige Sträucher. Am Pikes Peak gehen die Fichtenbestände in alpine Matten und Granitschutt über. Die Farben der beiden Berghänge stammen aus NAIP-Orthofotos, die Fernsicht aus dem Höhenraster. [Vier Fahraussichten vor und nach der Überarbeitung](docs/landschaft-vergleich.jpg)
+
+Die Mittellinien und Geländemodelle beruhen auf öffentlichen US-Bundesdaten von Census (TIGER/Line), USDA (NAIP) und USGS (3DEP). Das Menübild von Maryhill ist ein bearbeiteter NAIP-Ausschnitt, das Pikes-Peak-Bild eine verkleinerte Landsat-7-Aufnahme von NASA/Goddard Space Flight Center Scientific Visualization Studio. Beide sind US-Bundeswerke (Public Domain in den USA). Die Streckenmaterialien und die Landschaftsausstattung entstehen prozedural. [NAIP-Daten und Nutzungsrechte](https://catalog.data.gov/dataset/national-agriculture-imagery-program-naip-imagery), [NASA-Bildquelle](https://svs.gsfc.nasa.gov/2095/), [NASA-Medienrichtlinien](https://www.nasa.gov/nasa-brand-center/images-and-media/)
+
+## Grafikpipeline und Farbabstimmung
+
+Auf dem Desktop rendert Godot 4.7.2 mit Forward+. Temporale Kantenglättung (TAA) beruhigt feine Konturen während der Fahrt. SSAO betont den Kontakt zwischen Fahrzeug, Bühne und Boden. Screen-Space-Reflexionen ergänzen die Spiegelungen auf Lack und Metall. Bloom lässt helle Lichtquellen leicht überstrahlen. Auf der Strecke ergänzt dünner volumetrischer Nebel den Tiefennebel in der Ferne. Der Webexport und die Mobilkonfiguration nutzen Compatibility mit 2× MSAA. [Dieselben Kamerapositionen in beiden Renderern](docs/forward-plus.jpg)
+
+Die LUT verstärkt vor allem gedeckte Farbtöne und erhöht den Mitteltonkontrast leicht. Grau bleibt neutral. Die Farbanpassung erfolgt nach dem Tonemapping der 3D-Szene. HUD und Menüs liegen darüber. Das RGB-Raster mit 33 × 33 × 33 Einträgen ist als verlustfreie Texture3D eingebunden und lässt sich mit `python tools/godot/bake_color_lut.py` (Pillow) neu erzeugen. [Vergleichsbilder aus dem Spiel](docs/farbabstimmung.jpg)
+
+Das indirekte Werkstattlicht ist mit drei Lichtreflexionen vorberechnet. Boden, Decke, Wände und Bühnenbleche haben eigene UV2-Koordinaten für den Lichtatlas. Lichtproben entlang der Bühne beleuchten das Fahrzeug beim Wechsel. Direkte Beleuchtung und lokale Reflexionssonde bleiben dynamisch.
+
+Nach einem Umbau erzeugt `godot --path godot --script ../tools/godot/bake_workshop_gi.gd` die temporäre Szene `res://workshop/gi_backszene.tscn`. Im Godot-Editor diese Szene öffnen, den Knoten **Raumlicht** auswählen und **Lightmaps backen** anklicken. Das Spiel lädt den aktualisierten Atlas aus `workshop/raumlicht.exr` und die Flächenzuordnung und Lichtproben aus `workshop/raumlicht.lmbake`. Beide Dateien gehören mit den Import-Einstellungen ins Repository.
 
 ## Werkstatt in Godot
 
@@ -83,7 +106,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 
 ## Features
 
-- Prozeduraler Mischwald aus Fichten und Birken mit verzweigten Stämmen, Rindentexturen und einzeln gezeichneten Nadeln und Blättern. Baumformen und Texturen entstehen in `js/forest.js` aus festen Zufallswerten.
+- Prozeduraler Mischwald aus Fichten und Birken mit verzweigten Stämmen, Rindentexturen und einzeln gezeichneten Nadeln und Blättern.
 - 3D-Grafik mit Echtzeit-Schatten, Nebel und Bergpanorama
 - Hügeliges Gelände mit Kuppen, über die das Auto springt
 - Leitpfosten, die beim Anfahren umfliegen
@@ -95,13 +118,13 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
 - Lackierung in Weiß, Gelb und Grau
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
-- Die prozeduralen Pistentexturen entstehen in `js/surfaceMaterials.js`. Aus demselben Höhenfeld werden die Tangentenraum-Normalen für das Bump-Mapping abgeleitet. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
+- Die prozeduralen Pistentexturen verwenden ein gemeinsames Höhenfeld für Relief und Tangentenraum-Normalen. Godot nutzt zusätzlich die Höhe für Parallax-Mapping auf Schotter, Bankett und Asphalt. Eine Rauheitskarte bestimmt, wie die einzelnen Stellen Licht reflektieren.
 - Reifenspuren und Staubwolken
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
 - Rundenzeiten, Falschfahr-Warnung und Minikarte
-- Synthetischer Motorsound (Web Audio API)
-- Rekorde (beste Runde, bestes Rennen) werden im Browser gespeichert
+- Eigene Motorakustik für Fünfzylinder-Turbo und Vierzylinder-Sauger. Lastwechsel und Schaltpausen folgen dem Antrieb, die Kameraperspektive verändert die Mischung aus Auspuff und Ansaugung. [Hörbeispiele, Recherche und Klangmodell](docs/motorklang.md)
+- Bestzeiten je Fahrzeug und Strecke im lokalen Spielstand
 
 ## Fahrzeuge und Physik
 
@@ -117,7 +140,7 @@ Im Spiel tragen die Autos neutrale Namen, ohne Marken und Logos.
 | Radstand | 2224 mm |
 | 0–100 km/h | ca. 3,1 s auf Asphalt (Werksangabe), im Spiel ca. 3,5 s auf Asphalt und 4,2 s auf Schotter |
 | Höchstgeschwindigkeit | ca. 215 km/h (Rallye-Übersetzung) |
-| Bremsen | 5500 Nm gesamt, 74 % vorne; von 100 km/h ca. 44 m auf Asphalt (0,89 g) und 53 m auf Schotter (0,74 g) |
+| Bremsen | 5500 Nm gesamt, 74 % vorne; von 100 km/h ca. 44 m auf Asphalt (0,89 g) und 52 m auf Schotter (0,75 g) |
 
 ### Kompakt 16V (Vorbild: Corsa B GSi 16V, 1993–1994, mit Rallyefahrwerk)
 
@@ -130,9 +153,11 @@ Im Spiel tragen die Autos neutrale Namen, ohne Marken und Logos.
 | Fahrwerk | Rallyefahrwerk: straffere Federn und Dämpfer, ca. 30 mm höher, Schotterreifen 185/65 R14 |
 | 0–100 km/h | Serie 9,5 s; im Spiel ca. 9,8 s auf Asphalt (schwerer durch Käfig) und 11 s auf Schotter |
 | Höchstgeschwindigkeit | Serie 195 km/h, im Spiel ca. 194 km/h |
-| Bremsen | 4000 Nm gesamt, 80 % vorne; von 100 km/h ca. 45 m auf Asphalt und 54 m auf Schotter |
+| Bremsen | 4000 Nm gesamt, 80 % vorne; von 100 km/h ca. 46 m auf Asphalt und 54 m auf Schotter |
 
 Typisch Fronttriebler: Mit Gas schiebt er über die Vorderräder, beim Gaswegnehmen in der Kurve dreht das Heck leicht ein, und das kurveninnere Hinterrad wird in schnellen Kurven fast entlastet. Aus engen Kehren dreht das entlastete innere Vorderrad durch (offenes Differential).
+
+Quellen der Seriendaten: [auto-data.net](https://www.auto-data.net/en/opel-corsa-b-1.6i-16v-gsi-109hp-2120), [ultimatespecs.com](https://www.ultimatespecs.com/car-specs/Opel/3339/Opel-Corsa-B-16-GSi-16v.html). Getriebe: Übersetzungen des F13 laut [gearboxlist.com](https://gearboxlist.com/opel/f13/) (Werte eines 1,4-l-Corsa, für den GSi nicht bestätigt).
 
 ### WRC 2017 (Vorbild: World Rally Car nach dem Reglement 2017–2021, z. B. Fiesta WRC)
 
@@ -142,14 +167,13 @@ Typisch Fronttriebler: Mit Gas schiebt er über die Vorderräder, beim Gaswegneh
 | Motor | 1,6-l-Vierzylinder-Turbo mit 36-mm-Luftmengenbegrenzer, ca. 280 kW (380 PS), 450 Nm |
 | Antrieb | Allrad, mechanische Sperrdifferentiale vorne und hinten, Mitteldifferential mit Sperre, sequenzielles 6-Gang-Getriebe |
 | Radstand | 2493 mm, Länge 4,13 m, Breite 1,875 m |
-| Fahrwerk | Schotterabstimmung mit ca. 27 cm Federweg und hoher Bodenfreiheit: harte Landungen nach Sprüngen kosten kaum Tempo |
+| Fahrwerk | Schotterabstimmung mit 27 cm Federweg (15 cm Einfedern, 12 cm Ausfedern) und hoher Bodenfreiheit: Sprünge landet er weicher als die anderen Autos |
 | 0–100 km/h | im Spiel ca. 3,6 s auf Asphalt und 4,2 s auf Schotter (die Reifenhaftung begrenzt) |
+| Motorklang | eigenes Profil in `godot/audio/engines.json` (Zündfolge 1–3–4–2, gleich lange Krümmerrohre) |
 | Höchstgeschwindigkeit | ca. 200 km/h (Schotter-Übersetzung) |
 | Bremsen | 6000 Nm gesamt, 73 % vorne, Scheiben 300 mm (Schotter) |
 
 Quellen: Wikipedia [„Ford Fiesta WRC“](https://en.wikipedia.org/wiki/Ford_Fiesta_WRC), [juwra.com](https://www.juwra.com/). Übersetzungen, Schwerpunkt, Fahrwerk und Reifen sind plausible Schätzungen.
-
-Quellen der Seriendaten: [auto-data.net](https://www.auto-data.net/en/opel-corsa-b-1.6i-16v-gsi-109hp-2120), [ultimatespecs.com](https://www.ultimatespecs.com/car-specs/Opel/3339/Opel-Corsa-B-16-GSi-16v.html). Getriebe: Übersetzungen des F13 laut [gearboxlist.com](https://gearboxlist.com/opel/f13/) (Werte eines 1,4-l-Corsa, für den GSi nicht bestätigt).
 
 ### Fahrzeugmodelle
 
@@ -162,7 +186,7 @@ Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liege
 
 Änderungen für das Spiel (Pflichtangabe nach CC BY): Dreiecke stark reduziert, Räder und Lenkrad als eigene Teile, alle Marken- und Sponsorenlogos aus Textur und Geometrie entfernt, Lackierung des Gruppe-B-Autos von Orange und Rot auf Gelb umgefärbt, Kennzeichen und Startnummern ersetzt.
 
-Die Blender-Skripte in `tools/` wandeln die Vorlagen in Datendateien um (`js/model<Name>Data.js`). Farben, Kennzeichen (Kompakt: K XU 400) und Startnummern setzen `js/bodyGroupB.js` und `js/bodyCompact.js`. Neu erzeugen (Blender 4.x):
+Im Spiel werden die fertigen Godot-Szenen `groupB.scn` und `compact.scn` geladen. Für einen Neuimport wandeln die Blender-Skripte in `tools/` die Vorlagen in Zwischendateien um (`js/model<Name>Data.js`). Farben, Kennzeichen (Kompakt: K XU 400) und Startnummern setzen `js/bodyGroupB.js` und `js/bodyCompact.js`. Neu erzeugen (Blender 4.x):
 
 ```
 Blender -b --factory-startup -P tools/convert_groupb.py -- models/audi_quattro_race_car.glb js/modelGroupBData.js
@@ -170,58 +194,26 @@ Blender -b --factory-startup -P tools/convert_compact.py -- "models/Opel_Corsa_(
 Blender -b --factory-startup -P tools/build_wrc.py -- js/modelWrcData.js [vorschau.png]
 ```
 
-Die Lackierungen des WRC stehen in `CARS.wrc.liveries` (`js/cars.js`): Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
+Die Lackierungen des WRC stehen unter `wrc.liveries` in `godot/assets/vehicles.json`: Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 
 ### Physikmodell
 
-Das Modell rechnet mit vier einzelnen Rädern:
+An jedem Rad fragt die Simulation die Höhe, Neigung und den Belag der Fahrbahn ab. Auf dem Rundkurs folgt sie dem Höhenraster, auf den Bergprüfungen den Dreiecken der Strecke. Die vier Kontakte bewegen sich zwischen zwei Abtastungen mit der gemessenen Höhenänderung weiter. Im normalen Rennbetrieb werden die Kräfte 240-mal pro Sekunde integriert.
 
-- **Fahrwerk:** Federn, Stabilisatoren und Dämpfer lassen die Karosserie wanken und nicken. Daraus und aus den Wankzentren ergibt sich die Last auf jedem Rad. Das entlastete kurveninnere Rad hat weniger Haftung.
-- **Reifen:** Schräglaufwinkel und Längsschlupf teilen sich die Haftung (kombinierter Schlupf nach Pacejka). Stark belastete Reifen haften pro Kilogramm etwas schlechter.
-- **Räder und Antrieb:** Die Räder drehen sich wirklich: Sie drehen durch, wenn zu viel Moment ankommt, und blockieren mit der Handbremse. Kupplung, Automatikgetriebe, Turboloch und Sperrdifferentiale verteilen das Motormoment.
-- **Lenkung:** Wie bei einem locker gehaltenen Lenkrad drehen die Vorderräder durch den Nachlauf ein Stück in die Fahrtrichtung. Das fängt Drifts ab.
+- **Fahrwerk.** Das statische Gewicht verteilt sich nach Schwerpunktlage auf beide Achsen. Beim Einfedern kommen Federkraft und eine von der Relativgeschwindigkeit abhängige Dämpferkraft hinzu. Der Stabilisator reagiert auf die Differenz der Federwege einer Achse. Bei starker Kompression wird der Anschlag wirksam. Die Summe der Stützkräfte beschleunigt den Aufbau vertikal, ihre Hebelarme erzeugen Wank- und Nickmomente. Die Raddarstellung folgt dem Federweg.
+- **Reifen.** Längsschlupf und Schräglauf teilen sich die verfügbare Haftung. Belag, Radlast und Radschäden bestimmen die übertragbare Kraft jedes Reifens. Beim Bremsen am Straßenrand entsteht dadurch ein Giermoment. Ein abgehobenes Rad liefert weder Traktion noch Rollwiderstand.
+- **Kuppen und Landungen.** Versiegt die letzte Stützkraft, folgt der Wagen einer Flugbahn unter Schwerkraft. Beim Aufsetzen federn die Räder einzeln ein. Die Schließgeschwindigkeit beim Wiederkontakt bestimmt den Landestoß.
+- **Antrieb und Lenkung.** Drehmomentkurve, Ladedruck, Kupplung, Gangübersetzung und Differenzialsperren bestimmen das Moment an jedem Rad. Die Vorderräder lenken mit unterschiedlichem Kurvenradius ein. Die zuschaltbare Lenkhilfe unterstützt das Gegenlenken beim Drift.
 
-Getriebeübersetzungen, Fahrwerks- und Reifenwerte sind plausible Schätzungen.
+Das Modell ist für Rallyefahrten auf einem Höhenfeld ausgelegt. Es nähert die Aufbaubewegung bei kleinen Nick- und Wankwinkeln an. Reifen und Radträger haben rotierende Trägheit, aber keine eigene vertikale Masse. Reifenkennlinien, nutzbarer Federweg und Dämpfung sind Modellannahmen. Ein fachlicher Bezugspunkt für die Kräftebilanz ist die Beschreibung der vier Fahrwerksanlenkungen am Fahrzeugaufbau. [MathWorks, Vehicle Body 6DOF](https://www.mathworks.com/help/vdynblks/ref/vehiclebody6dof.html)
 
-**Bremsen:** Zur Bremsanlage des S1 E2 (Scheiben, Sättel) waren keine belastbaren Daten zu finden. Die Bremswerte sind deshalb aus der Fahrphysik abgeleitet: Das Bremsmoment liegt deutlich über dem, was die Reifen übertragen können (Gruppe B: ca. 3700 Nm für 1 g), sodass die Räder auf jedem Untergrund blockieren und die Haftung die Verzögerung begrenzt. Die Verteilung folgt der Achslast beim Bremsen (Schwerpunkthöhe und Radstand aus `js/cars.js`), damit die Vorderräder vor den Hinterrädern blockieren. Für Rallyeautos werden als Ausgangspunkt etwa 70 % vorne genannt ([HP Academy, „Rally car brake system design“](https://www.hpacademy.com/forum/brake-system-design-and-optimization/show/rally-car-brake-system-design/)); Hintergrund zur Bremskraftverteilung: [Wikipedia, „Brake bias“](https://en.wikipedia.org/wiki/Brake_bias).
+**Bremsen:** Zur Bremsanlage des S1 E2 (Scheiben, Sättel) waren keine belastbaren Daten zu finden. Die Bremswerte sind deshalb aus der Fahrphysik abgeleitet: Das Bremsmoment liegt deutlich über dem, was die Reifen übertragen können (Gruppe B: ca. 3700 Nm für 1 g), sodass die Räder auf jedem Untergrund blockieren und die Haftung die Verzögerung begrenzt. Die Verteilung folgt der Achslast beim Bremsen (Schwerpunkthöhe und Radstand aus `godot/assets/vehicles.json`), damit die Vorderräder vor den Hinterrädern blockieren. Für Rallyeautos werden als Ausgangspunkt etwa 70 % vorne genannt ([HP Academy, „Rally car brake system design“](https://www.hpacademy.com/forum/brake-system-design-and-optimization/show/rally-car-brake-system-design/)); Hintergrund zur Bremskraftverteilung: [Wikipedia, „Brake bias“](https://en.wikipedia.org/wiki/Brake_bias).
 
-## Projektstruktur
+## Am Projekt mitarbeiten
 
-```
-index.html          Einstiegspunkt
-css/style.css       HUD und Menüs
-lib/three.min.js    Three.js r149 (MIT-Lizenz)
-js/utils.js         Hilfsfunktionen
-js/input.js         Tastatureingabe
-js/track.js         Streckenverlauf, Untergründe, Baumpositionen, Minikarte
-js/cars.js          Fahrzeugdaten (Motor, Getriebe, Fahrwerk, Reifen)
-js/car.js           Fahrzeugphysik (vier Räder, Fahrwerk, Antriebsstrang)
-js/carGeometry.js   Modelldaten entpacken
-js/carModel.js      3D-Modell eines Autos (Räder, Wanken/Nicken, Kameras), Karosserie aus js/body*.js
-js/modelBody.js     Karosserie aus einem fertigen 3D-Modell (Materialien, Räder, Kennzeichen, Startnummern)
-js/bodyGroupB.js    Gruppe B: Farben, Startnummer, Kamerapunkte
-js/bodyCompact.js   Kompaktwagen: Farben, Kennzeichen, Startnummer, Kamerapunkte
-js/bodyWrc.js       WRC: Farben, Kennzeichen, Startnummer, Kamerapunkte
-js/model*Data.js    3D-Modelle als Daten (erzeugt von tools/convert_*.py bzw. tools/build_wrc.py)
-js/carSelect.js     Fahrzeugauswahl in der Garage
-js/settings.js      Einstellungen (Lenkhilfe, Geisterauto)
-js/ghost.js         Geisterauto der Bestrunde (Aufzeichnung, Speicher, Wiedergabe)
-js/menu.js          Menüpunkte (Hauptmenü, Pause, Ergebnis) und Kamera der Garage
-js/world.js         3D-Szenerie: Licht, Boden, Piste, Tore, Bäume, Berge
-js/effects.js       Staubpartikel und Reifenspuren
-js/scenery.js       Zuschauer und Streckendeko
-js/audio.js         Motorsound
-js/game.js          Spielablauf, Kamera, HUD
-tools/              Umwandlung von 3D-Modellen (Blender-Skripte, nicht Teil des Spiels)
-```
+Beim Start zeigt `godot/startup/loading.tscn` den Ladefortschritt bis zum Hauptmenü. Die Startkarte kombiniert den Streckenverlauf der Maryhill Loops mit dem vorhandenen NAIP-Luftbild (USDA, Public Domain in den USA). Die Spielszene ist `godot/main.tscn`. Die Skripte in `godot/scripts/` trennen Vierradphysik (`car.gd`), Streckenabfragen und Höhenmodell (`course.gd`), Rennablauf (`game.gd`), Geisterauto (`ghost_lap.gd` für Aufzeichnung, `ghost.gd` für Speicher und Darstellung), Eingabe von Tastatur und Gamepad (`controls.gd`), Darstellung und Audio. Die Physik behält den Maßstab von 10,5 Streckeneinheiten pro Meter und rechnet bei 60 Physiktakten pro Sekunde mit vier Teilschritten pro Takt.
 
-Three.js wird bewusst als klassische Skriptdatei (`lib/three.min.js`) eingebunden statt als ES-Modul. So funktioniert das Spiel auch direkt per Doppelklick aus dem Dateisystem.
-
-## An der Godot-Fassung mitarbeiten
-
-Die Hauptszene ist `godot/main.tscn`. Die Skripte in `godot/scripts/` trennen Vierradphysik (`car.gd`), Streckenabfragen und Höhenmodell (`course.gd`), Rennablauf (`game.gd`), Geisterauto (`ghost_lap.gd` für Aufzeichnung, `ghost.gd` für Speicher und Darstellung), Eingabe von Tastatur und Gamepad (`controls.gd`), Darstellung und Audio. Die Physik behält den Maßstab von 10,5 Streckeneinheiten pro Meter und rechnet bei 60 Physiktakten pro Sekunde mit vier Teilschritten pro Takt.
-
-Die gepackten Godot-Szenen unter `godot/assets/` übernehmen Geometrien, Materialien, Lackierungen, Kennzeichen, Startnummern und Platzierung aus der Browserfassung. Gleiche Objekte verwenden Godots `MultiMesh`. Die Fahrzeugmodelle wurden zusätzlich in das Godot-Szenenformat umgewandelt. Urheber, Lizenzen und frühere Bearbeitungen stehen oben unter **Fahrzeugmodelle**. Die Ziele und Prioritäten stehen weiterhin in [ROADMAP.md](ROADMAP.md).
+Die gepackten Modelle liegen in `godot/assets/`. Der Szenenexport liest die Fahrzeugmaße aus `vehicles.json`. Urheber, Lizenzen und frühere Bearbeitungen stehen oben unter **Fahrzeugmodelle**. Die Ziele und Prioritäten stehen weiterhin in [ROADMAP.md](ROADMAP.md).
 
 Das Interieur unter `godot/workshop/` ist eine prozedurale Eigenentwicklung des Projekts. Die Werkstatt kombiniert Tageslicht durch ausgesparte Fenster, Arbeitsleuchten und eine lokal begrenzte Reflexionssonde. Lack, Glas, Riffelblech, Holz und Beton erhalten eigene Rauheits- und Reliefverläufe. Die diffuse Verdeckung des Bodens wird aus der Hallengeometrie vorausberechnet. Nach Umbauten lässt sie sich mit `godot --path godot --script ../tools/godot/bake_workshop_floor.gd` neu erzeugen. Das Spiel lädt die fertige Textur aus dem Projekt.
 
@@ -233,7 +225,7 @@ godot --headless --path godot --script ../tools/godot/check_workshop.gd
 godot --path godot --script ../tools/godot/check_race.gd
 ```
 
-Der Physiktest vergleicht Beschleunigung, Höchstgeschwindigkeit und ein Fahrmanöver mit der JavaScript-Referenz. Der Renntest fährt mit Tastatureingaben drei Runden auf der Strecke und prüft Menübedienung, Pause, Fahrzeugwechsel und Rekorde mit einem temporären Spielstand.
+Der Physiktest prüft statische Achslasten, Beschleunigung, Bremsweg ab 100 km/h, asymmetrische Haftung, einen Lenkimpuls bei 150 km/h und die Reaktion auf eine einseitige Welle sowie eine Sprungkuppe. Der Renntest fährt mit Tastatureingaben drei Runden auf der Strecke und prüft Menübedienung, Pause, Fahrzeugwechsel und Rekorde mit einem temporären Spielstand.
 
 **Szenen nach Änderungen an den Original-Assets neu erzeugen.** Nur für diese Konvertierung werden Node.js und `@napi-rs/canvas` benötigt. Vom Repository-Verzeichnis aus in einer POSIX-Shell:
 

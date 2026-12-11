@@ -11,3 +11,4 @@ __pycache__/
 godot/.godot/
 build/godot-web/
 models/*/
+godot/workshop/gi_backszene.tscn

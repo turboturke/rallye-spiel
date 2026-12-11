@@ -3,7 +3,17 @@ extends Node3D
 const Car = preload("res://scripts/car.gd")
 const Setup = preload("res://workshop/setup.gd")
 const ServiceMenu = preload("res://workshop/service_menu.gd")
-const Workshop = preload("res://workshop/garage.tscn")
+const MenuFilm = preload("res://menu/drift_film.tscn")
+const WORKSHOP_PATH = "res://workshop/garage.tscn"
+const Loader = preload("res://startup/packed_loader.gd")
+const GARAGE_SHOT_SECONDS = 2.25
+const StageCourse = preload("res://stages/stage_course.gd")
+const WindowDisplay = preload("res://settings/window_display.gd")
+const Preferences = preload("res://settings/preferences.gd")
+const SettingsScreen = preload("res://settings/screen.gd")
+const Landscape = preload("res://stages/landscape.gd")
+const Catalog = preload("res://stages/catalog.gd")
+const Preview = preload("res://stages/preview.gd")
 const Course = preload("res://scripts/course.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Ghost = preload("res://scripts/ghost.gd")
@@ -16,32 +26,53 @@ const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
 const FOV = [62.0,62.0,72.0,66.0]
 const BOOST = [14.0,14.0,8.0,12.0]
-const MAIN = [["drive","Fahren"],["garage","Garage"],["settings","Einstellungen"]]
-const CODRIVER = ["Stimme und Text","Nur Text","Aus"]   # Beifahrer-Ansagen
+const MAIN = [["drive","Fahren"],["garage","Garage"],["settings","Einstellungen"],["tracks","Streckenauswahl"],["quit","Spiel beenden"]]
 const PAUSE = [["resume","Weiterfahren"],["drive","Neustart"],["settings","Einstellungen"],["main","Hauptmenü"]]
-const HELP = "↑ / W   Gas     ↓ / S   Bremsen und rückwärts\n← → / A D   Lenken     Leertaste   Handbremse\nC   Kamera     V halten   Rückblick     M   Ton\nQ / E   Schalten (Manuell)     R   Checkpoint     P / Esc   Pause\nGamepad   R2 / L2 Gas und Bremse · R1 / L1 Schalten · ✕ Handbremse\nKreuz ← → Kamera · ↓ Rückblick · ↑ Einstellungen"
+const HELP = "↑ / %s   Gas     ↓ / %s   Bremsen und rückwärts\n← → / %s %s   Lenken     %s   Handbremse\nC   Kamera     V halten   Rückblick     M   Ton\nQ / E   Schalten (Manuell)     R   Checkpoint     P / Esc   Pause\nGamepad   R2 / L2 Gas und Bremse · R1 / L1 Schalten · ✕ Handbremse\nKreuz ← → Kamera · ↓ Rückblick · ↑ Einstellungen"
 
-var save_path = "user://rallye.cfg"
-var course = Course.new()
+var staged_start = false
+var save_path = WindowDisplay.SAVE_PATH
+var display
+var circuit = Course.new()
+var course = circuit
+var catalog
+var preview = Preview.new()
+var landscape
+var stage_environment: Environment
 var car
 var scenery
 var ghost = Ghost.new()
 var controls = Controls.new()
 var pacenotes = Pacenotes.new(course)
-var codriver = 0               # Index in CODRIVER
 var voice = ""                 # Stimme für die Ansagen ("" = keine deutsche Stimme)
 var workshop
 var service
 var model: Node3D
+var motion = preload("res://scripts/vehicle_motion.gd").new()
+var bodywork
 var body: Node3D
 var wheels = []
 var pivots = []
 var steering: Node3D
 var views = {}
 var save_data = ConfigFile.new()
-var state = "menu"
+var menu_film
+var state = "menu":
+	set(value):
+		if state == "settings" and value != "settings":
+			settings_screen.hide()
+			$Sound.sample_time = 0
+			get_viewport().disable_3d = previous_disable_3d
+		if state == "menu" and value != "menu" and menu_film:
+			menu_film.hide()
+			$Sun.show()
+			camera.make_current()
+		state = value
 var paused_from = ""
 var settings_parent = "menu"
+var options
+var settings_screen
+var previous_disable_3d = false
 var countdown: float
 var elapsed = 0.0
 var laps = []
@@ -54,33 +85,72 @@ var surface: Dictionary
 var camera_mode = 0
 var cam_heading = 0.0
 var cam_target = Vector3.ZERO
+var chase_position = Vector3.ZERO
 var snap = true
 var looking_back = false
 var orbit = 0.0
 var orbit_pitch = 0.28
 var orbit_idle = 0.0
+var garage_shot = 0.0
 var shake_time = 0.0
 var landing_shake = 0.0
 var inputs = {"steer":0.0,"gas":0.0,"brake":0.0,"handbrake":false}
+@onready var iris = $Iris
 @onready var ui = $UI
 @onready var camera = $Camera
 
 func _ready():
-	save_data.load(save_path)
-	var id = save_data.get_value("garage","car","groupB")
+	if not staged_start:
+		prepare_landscape()
+		prepare_vehicle()
+		prepare_menu()
+
+func _exit_tree():
+	if display: display.flush()
+	if state == "settings": get_viewport().disable_3d = previous_disable_3d
+
+func prepare_landscape(feedback = Callable()):
+	if RenderingServer.get_current_rendering_method() == "forward_plus":
+		var daylight = $WorldEnvironment.environment
+		daylight.ssao_enabled = true
+		daylight.ssr_enabled = true
+		daylight.glow_enabled = true
+		daylight.volumetric_fog_enabled = true
+		daylight.ambient_light_energy = 0.88
+		$Sun.light_energy = 1.48
+	if not display:
+		save_data.load(save_path)
+		display = WindowDisplay.new(get_window(),save_data,save_path)
+	options = Preferences.new(self)
+	options.load_saved()
+	var forest_floor = preload("res://landscape/terrain_material.gd").create()
+	for i in range(2,7): $Track.get_node("Teil%d" % i).material_override = forest_floor
+	var forest_cover = Landscape.new()
+	$Track.add_child(forest_cover)
+	await forest_cover.dress_circuit(course,feedback)
 	scenery = Scenery.new(course,$Track)
+
+func prepare_vehicle():
+	var id = save_data.get_value("garage","car","groupB")
 	add_child(ghost)
 	ghost.setup(course,save_path)
-	ghost.set_enabled(save_data.get_value("settings","ghost",true))
-	codriver = clampi(int(save_data.get_value("settings","codriver",0)),0,CODRIVER.size()-1)
+	ghost.set_enabled(options.value("ghost"))
 	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
+
+func prepare_menu(feedback = Callable()):
 	ui.setup(course)
 	controls.touch = ui.touch
 	ui.touch.pressed.connect(touch_action)
 	service = ServiceMenu.new(self)
 	ui.hint_provider = service.hint
 	ui.action.connect(menu_action)
+	catalog = Catalog.new(circuit)
+	ui.root.add_child(preview)
+	preview.hide()
+	ui.selection_changed.connect(preview_track)
+	var track_id = save_data.get_value("rennen","strecke","circuit")
+	if catalog.entries.has(track_id): await select_course(track_id,feedback)
 	main_menu()
 
 func select_car(id):
@@ -90,8 +160,11 @@ func select_car(id):
 	configure_physics(id)
 	ghost.set_car(car.spec,MODELS[id])
 	model = MODELS[id].instantiate()
+	for mesh in model.find_children("*","MeshInstance3D",true,false):
+		mesh.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
 	add_child(model)
 	body = model.find_child("Body")
+	bodywork = preload("res://damage/bodywork.gd").new(body,Car.SCALE)
 	steering = model.find_child("Steering")
 	wheels.clear()
 	pivots.clear()
@@ -104,21 +177,23 @@ func select_car(id):
 	apply_livery()
 
 ## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
+## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
+## nur deren Lackfarbe gesetzt.
 func apply_livery():
 	var schemes = car.spec.get("liveries",[])
 	if schemes.is_empty(): return
 	var colors = schemes[livery_index() % schemes.size()].colors
-	var stack = [model]
-	while not stack.is_empty():
-		var node = stack.pop_back()
-		stack.append_array(node.get_children())
-		if not node is MeshInstance3D: continue
+	for node in model.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
 			var mat = node.mesh.surface_get_material(i)
-			if mat and colors.has(mat.resource_name):
+			if not mat or not colors.has(mat.resource_name): continue
+			var c = Color.hex((int(colors[mat.resource_name]) << 8) | 0xff)
+			c.a = mat.albedo_color.a
+			var active = node.get_surface_override_material(i)
+			if active is ShaderMaterial: active.set_shader_parameter("paint",c)
+			else:
 				var tinted = mat.duplicate()
-				var c = Color.hex((int(colors[mat.resource_name]) << 8) | 0xff)
-				tinted.albedo_color = Color(c.r,c.g,c.b,mat.albedo_color.a)
+				tinted.albedo_color = c
 				node.set_surface_override_material(i,tinted)
 
 func livery_index():
@@ -138,26 +213,69 @@ func switch_car(dir):
 	save_data.set_value("garage","car",car.spec.id)
 	persist()
 	reset_race()
-	garage()
+	show_garage()
 
 func configure_physics(id):
-	car = Car.new(Setup.build(course.data.cars[id],save_data.get_value("abstimmung",id,{})))
-	car.steer_assist = save_data.get_value("settings","assist",true)
-	car.manual = save_data.get_value("settings","manual",false)
+	car = Car.new(Setup.build(Car.VEHICLES.data[id],save_data.get_value("abstimmung",id,{})))
+	car.steer_assist = options.value("assist")
+	car.manual = options.value("manual")
+
+func select_course(track_id, feedback = Callable()):
+	if course.id == track_id: return
+	if landscape:
+		remove_child(landscape)
+		landscape.queue_free()
+		landscape = null
+	course = circuit
+	stage_environment = null
+	if track_id != circuit.id:
+		course = StageCourse.new(catalog.entries[track_id])
+		landscape = Landscape.new()
+		add_child(landscape)
+		await landscape.setup(course,$Track,feedback)
+		stage_environment = $WorldEnvironment.environment.duplicate()
+		stage_environment.fog_depth_begin = 3500
+		stage_environment.fog_depth_end = 85000
+	pacenotes = Pacenotes.new(course)
+	show_course()
+	ghost.setup(course,save_path)
+	ghost.set_car(car.spec,MODELS[car.spec.id])
+	ui.setup(course)
+
+func show_course():
+	$Track.visible = not course.open_stage
+	if landscape: landscape.show()
+	camera.environment = stage_environment
+	camera.far = 170000 if course.open_stage else 9000
+
+func track_menu():
+	state = "tracks"
+	var entries = []
+	for track_id in catalog.entries:
+		entries.append(["stage/"+track_id,catalog.entries[track_id].title])
+	entries.append(["main","Zurück"])
+	ui.menu("STRECKENAUSWAHL","Prüfung wählen und starten",entries,"",catalog.entries.keys().find(course.id))
+
+func preview_track(action):
+	if state != "tracks": return
+	if action.begins_with("stage/"):
+		preview.show_entry(catalog.entries[action.get_slice("/",1)])
+	else: preview.hide()
 
 func place_car(index):
 	pacenotes.sync(index)
 	car.reset(course.points[index],course.direction(index))
-	car.z = course.height_at(car.x,car.y)
-	course.align_car(car)
+	car.sample_road(course,0.0)
 	cam_heading = car.heading
 	snap = true
 	$Effects.prior.clear()
+	landing_shake = 0
 	pose(0)
 
 func reset_race():
-	place_car(3)
-	scenery.reset()
+	car.damage.repair()
+	place_car(0 if course.open_stage else 3)
+	if not course.open_stage: scenery.reset()
 	ghost.start_lap()
 	$Effects.clear()
 	laps.clear()
@@ -167,27 +285,37 @@ func reset_race():
 	lap_start = 0
 	countdown = COUNTDOWN
 	wrong_way = 0
-	landing_shake = 0
-	surface = course.data.surfaces.road
+	surface = course.surface(course.nearest(car.x,car.y))
 	message("",0)
 
 func leave_workshop():
 	if not workshop or not workshop.visible: return
 	service.close()
 	workshop.hide()
-	$Track.show()
+	show_course()
 	$Sun.show()
 	$Effects.show()
-	camera.environment = null
 
 func main_menu(selected = 0):
+	preview.hide()
 	leave_workshop()
 	state = "menu"
+	if not menu_film:
+		menu_film = MenuFilm.instantiate()
+		menu_film.position = Vector3(-26000,0,-26000)
+		add_child(menu_film)
+		menu_film.build($Track,Car.VEHICLES.data.groupB,course.data.surfaces,$WorldEnvironment.environment)
+	menu_film.show()
+	$Sun.hide()
+	menu_film.lens.make_current()
 	reset_race()
 	ui.set_hud(false)
-	ui.menu("RALLYE 3D","Schotterpiste · 3 Runden",MAIN,"Auto   %s\n\n%s" % [car.spec.name,HELP],selected)
+	var title = catalog.entries[course.id].title+(" · Bergprüfung" if course.open_stage else " · 3 Runden")
+	ui.menu("RALLYE 3D",title,MAIN,"Auto   %s\n\n%s" % [car.spec.name,HELP % [Controls.key_name(controls.keys.key_gas),
+		Controls.key_name(controls.keys.key_brake),Controls.key_name(controls.keys.key_left),Controls.key_name(controls.keys.key_right),Controls.key_name(controls.keys.key_handbrake)]],selected)
 
 func start_race():
+	preview.hide()
 	leave_workshop()
 	reset_race()
 	state = "countdown"
@@ -196,15 +324,39 @@ func start_race():
 	ui.race_hud(self)
 	message("3",1)
 
-func garage():
-	state = "garage"
+func enter_garage():
 	if not workshop:
-		workshop = Workshop.instantiate()
+		await garage_progress("Werkstatt laden …",0)
+		var packed = await Loader.fetch(get_tree(),WORKSHOP_PATH,garage_resource_progress)
+		if not packed:
+			message("Die Garage konnte nicht geladen werden.",4)
+			return
+		workshop = packed.instantiate()
+		workshop.staged_build = true
 		workshop.position = Vector3(-2000,0,-2000)
 		workshop.scale = Vector3.ONE*Car.SCALE
 		add_child(workshop)
+		await workshop.build(garage_progress)
+		await garage_progress("Fahrzeug auf die Hebebühne stellen …",0.97)
+	orbit = 0.88
+	orbit_pitch = 0.28
+	orbit_idle = 0
+	garage_shot = GARAGE_SHOT_SECONDS
+	show_garage()
+	update_garage_camera(0)
+	if iris.feedback.visible: await garage_progress("Garage bereit",1)
+
+func garage_resource_progress(fraction):
+	iris.progress.value = maxf(iris.progress.value,0.42*fraction)
+
+func garage_progress(status, fraction):
+	await iris.report("Garage",status,fraction)
+
+func show_garage():
+	state = "garage"
 	workshop.show()
 	$Track.hide()
+	if landscape: landscape.hide()
 	$Sun.hide()
 	$Effects.hide()
 	camera.environment = workshop.environment
@@ -217,72 +369,98 @@ func pause_menu(selected = 0):
 	state = "paused"
 	ui.menu("PAUSE","P oder Esc zum Weiterfahren",PAUSE,"",selected)
 
-func settings(selected = 0):
+func settings():
+	if not settings_screen:
+		settings_screen = SettingsScreen.new()
+		ui.root.add_child(settings_screen)
+		settings_screen.back.connect(menu_action.bind("back"))
+	previous_disable_3d = get_viewport().disable_3d
 	state = "settings"
-	ui.menu("EINSTELLUNGEN","",[["toggle","Lenkhilfe   ·   "+("An" if car.steer_assist else "Aus")],
-		["ghost","Geisterauto   ·   "+("An" if ghost.enabled else "Aus")],
-		["gearbox","Schaltung   ·   "+("Manuell" if car.manual else "Automatik")],
-		["codriver","Beifahrer   ·   "+CODRIVER[codriver]],["back","Zurück"]],
-		"Lenkhilfe: Das Auto lenkt im Drift selbst gegen.\nGeisterauto: Ein durchsichtiges Auto fährt deine\nBestrunde mit diesem Auto nach.\nSchaltung Manuell: Q / E bzw. L1 / R1 am Gamepad.\nBeifahrer: sagt Kurven (1 eng bis 6 schnell), Kuppen\nund Sprünge an%s.\n← → oder Enter zum Umschalten." % ("" if voice else " (keine deutsche Stimme im System:\nnur Text)"),selected)
+	ui.panel.hide()
+	get_viewport().disable_3d = true
+	settings_screen.open(options)
 
 func menu_action(id):
+	if iris.busy: return
 	match id:
-		"drive": start_race()
-		"main": main_menu(1 if state == "garage" else 0)
-		"garage":
-			orbit = 0.88
-			orbit_pitch = 0.28
-			orbit_idle = 0
-			garage()
+		"quit":
+			if state != "menu": return
+			if OS.has_feature("web"):
+				var page = JavaScriptBridge.get_interface("document")
+				var notice = page.createElement("p")
+				notice.textContent = "Spiel beendet. Du kannst diesen Tab schließen."
+				notice.style.cssText = "position:fixed;inset:0;display:grid;place-items:center;margin:0;background:#141d20;color:white;font:1.2rem system-ui;z-index:9999"
+				page.body.appendChild(notice)
+			get_tree().quit()
+		"drive": await iris.travel(start_race)
+		"main":
+			var selected = 1 if state == "garage" else (3 if state == "tracks" else 0)
+			await iris.travel(main_menu.bind(selected))
+		"tracks":
+			if state == "menu": await iris.travel(track_menu)
+			else: track_menu()
+		"garage": await iris.travel(enter_garage)
 		"switch": switch_car(1)
 		"settings":
 			settings_parent = state
-			settings()
+			if state == "menu": await iris.travel(settings)
+			else: settings()
 		"back":
 			if settings_parent == "paused": pause_menu(2)
-			else: main_menu(2)
-		"toggle":
-			car.steer_assist = not car.steer_assist
-			save_data.set_value("settings","assist",car.steer_assist)
-			persist()
-			settings()
-		"ghost":
-			ghost.set_enabled(not ghost.enabled)
-			save_data.set_value("settings","ghost",ghost.enabled)
-			persist()
-			settings(1)
-		"gearbox":
-			car.manual = not car.manual
-			save_data.set_value("settings","manual",car.manual)
-			persist()
-			settings(2)
-		"codriver":
-			codriver = (codriver+1) % CODRIVER.size()
-			save_data.set_value("settings","codriver",codriver)
-			persist()
-			settings(3)
+			else: await iris.travel(main_menu.bind(2))
 		"resume":
 			state = paused_from
 			ui.panel.hide()
 			snap = true
 		_:
 			if state == "garage": service.action(id)
+			elif state == "tracks" and id.begins_with("stage/"):
+				var track_id = id.get_slice("/",1)
+				await iris.travel(start_stage.bind(track_id))
+
+func start_stage(track_id):
+	await select_course(track_id,stage_feedback)
+	save_data.set_value("rennen","strecke",track_id)
+	persist()
+	start_race()
+
+func stage_feedback(caption, point, total):
+	await iris.report(catalog.entries[course.id].title,caption+" aufbauen …",float(point)/total)
 
 func persist():
+	display.store()
 	if save_data.save(save_path) == OK: return true
 	message("Spielstand konnte nicht gespeichert werden.",3)
 	return false
 
 func record(key):
-	return save_data.get_value(car.spec.id,key,0.0)
+	return save_data.get_value(record_section(),key,0.0)
+
+func record_section():
+	return course.id+"/"+car.spec.id if course.open_stage else car.spec.id
 
 func _input(event):
 	if not is_node_ready(): return
+	var stick_step = controls.track(event)
+	if iris.busy:
+		get_viewport().set_input_as_handled()
+		return
+	if state == "settings" and not settings_screen.binding.is_empty():
+		if event is InputEventKey and event.pressed and not event.echo:
+			settings_screen.capture(event.keycode)
+		elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+			settings_screen.capture(KEY_ESCAPE)
+		if event is InputEventKey or event is InputEventJoypadButton or event is InputEventJoypadMotion:
+			get_viewport().set_input_as_handled()
+			return
+	if state == "settings" and event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+		settings_screen.open_tab(settings_screen.tab+(-1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1))
+		get_viewport().set_input_as_handled()
+		return
 	if state == "garage" and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not ui.panel.get_global_rect().has_point(event.position):
 		orbit += event.relative.x*0.007
 		orbit_pitch = clampf(orbit_pitch+event.relative.y*0.007,0.06,0.48)
 		orbit_idle = 0
-	var stick_step = controls.track(event)
 	var in_menu = state not in ["countdown","racing"]
 	if stick_step != KEY_NONE and in_menu:
 		handle_key(stick_step)
@@ -325,9 +503,12 @@ func shift(dir):
 	else: car.shift(dir)
 
 func handle_key(key):
+	if iris.busy: return
 	if key == KEY_M:
-		$Sound.muted = not $Sound.muted
-		message("Ton aus" if $Sound.muted else "Ton an",0.8)
+		options.change("muted",not $Sound.muted)
+		if state == "settings": settings_screen.select(settings_screen.selected)
+		else: message("Ton aus" if $Sound.muted else "Ton an",0.8)
+	elif state == "settings": settings_screen.key(key)
 	elif key == KEY_C:
 		camera_mode = (camera_mode+1)%CAMERAS.size()
 		snap = true
@@ -339,13 +520,12 @@ func handle_key(key):
 		else:
 			paused_from = state
 			pause_menu()
-	elif state == "settings" and key == KEY_ESCAPE: menu_action("back")
-	elif state == "settings" and ui.selected < 4 and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]: ui.confirm()
-	elif state in ["menu","paused","finished","settings"]:
+	elif state == "tracks" and key == KEY_ESCAPE: menu_action("main")
+	elif state in ["menu","paused","finished","tracks"]:
 		if key in [KEY_UP,KEY_W]: ui.select(ui.selected-1)
 		elif key in [KEY_DOWN,KEY_S]: ui.select(ui.selected+1)
 		elif key in [KEY_ENTER,KEY_KP_ENTER]: ui.confirm()
-	elif state == "racing" and key == KEY_R: place_car((last_checkpoint+2)%course.points.size())
+	elif state == "racing" and key == KEY_R: place_car(last_checkpoint if course.open_stage else (last_checkpoint+2)%course.points.size())
 	elif key == KEY_E: shift(1)
 	elif key == KEY_Q: shift(-1)
 
@@ -354,15 +534,17 @@ func message(text, seconds):
 	message_time = seconds
 
 func _physics_process(dt):
-	if state == "paused" or (state == "settings" and settings_parent == "paused"): return
+	if iris.busy: return
+	if state in ["paused","settings"]: return
 	if message_time > 0:
 		message_time -= dt
 		if message_time <= 0: message("",0)
 	if state == "garage":
 		service.advance(dt)
 		return
-	if state in ["menu","settings"]:
-		scenery.update_people(dt,car)
+	if state == "menu": return
+	if state == "tracks":
+		if not course.open_stage: scenery.update_people(dt,car)
 		return
 	if state == "finished": return
 	if state == "countdown":
@@ -374,21 +556,21 @@ func _physics_process(dt):
 	var racing = state == "racing"
 	if racing: elapsed += dt
 	controls.read(inputs,racing)
+	var before = Vector2(car.x,car.y)
 	var near = course.nearest(car.x,car.y)
+	if racing: car.drive_on(course,dt,inputs,course.collide)
 	surface = course.data.surfaces.air if car.airborne else course.surface(near)
-	var slope = Vector2.ZERO if car.airborne else course.gradient(car.x,car.y)
-	car.update(dt,inputs,surface,slope)
-	course.collide(car)
-	var impact = course.vertical(car,dt)
-	landing_shake = maxf(landing_shake*exp(-6*dt),clampf(impact/150,0,1.5))
-	scenery.update_posts(dt,car)
-	scenery.update_people(dt,car)
-	$Effects.update(dt,car,course,surface,inputs.handbrake)
+	landing_shake = maxf(landing_shake*exp(-6*dt),clampf(car.landing_speed*Car.SCALE/150,0,1.5))
+	if not course.open_stage:
+		scenery.update_posts(dt,car)
+		scenery.update_people(dt,car)
+	$Effects.update(dt,car,inputs.handbrake)
 	pose(dt)
 	if racing:
 		ghost.record(elapsed-lap_start,car)
 		var after = course.nearest(car.x,car.y)
-		progress(after)
+		if course.open_stage: stage_progress(before,Vector2(car.x,car.y))
+		else: progress(after)
 		var call = pacenotes.update(int(after.x),car.speed/Car.SCALE,dt)
 		if call: announce(call)
 		var forward = Vector2.from_angle(course.direction(int(after.x)))
@@ -399,11 +581,12 @@ func _physics_process(dt):
 
 ## Beifahrer-Ansage: im Bild und, wenn gewählt und der Ton an ist, als Stimme.
 func announce(text):
-	if codriver == 2:
+	var mode = options.value("codriver")
+	if mode == "Aus":
 		ui.codriver_panel.hide()
 		return
 	ui.pacenote(text)
-	if codriver == 0 and voice and not $Sound.muted:
+	if mode == "Stimme und Text" and voice and not $Sound.muted:
 		DisplayServer.tts_speak(text,voice,80,1.0,1.25)
 
 ## Deutsche Stimme der Sprachausgabe des Systems (offline), sonst "".
@@ -412,6 +595,19 @@ func german_voice():
 		return ""
 	var voices = DisplayServer.tts_get_voices_for_language("de")
 	return voices[0] if not voices.is_empty() else ""
+
+func stage_progress(before, after):
+	var gates = course.data.checkpoints
+	var target = int(gates[next_checkpoint]) if next_checkpoint < gates.size() else course.points.size()-1
+	if not course.crosses_gate(before,after,target): return
+	last_checkpoint = target
+	if next_checkpoint < gates.size():
+		next_checkpoint += 1
+		if next_checkpoint%10 == 0: message("Zwischenzeit   "+ui.time_text(elapsed),1.2)
+		return
+	laps.append(elapsed)
+	ghost.finish_lap(elapsed,car)
+	finish()
 
 func progress(near):
 	if near.y >= course.data.roadWidth: return
@@ -437,12 +633,18 @@ func finish():
 	state = "finished"
 	var fastest = laps.min()
 	var new_record = record("best_race") <= 0 or elapsed < record("best_race")
-	if new_record: save_data.set_value(car.spec.id,"best_race",elapsed)
+	if new_record: save_data.set_value(record_section(),"best_race",elapsed)
 	if record("best_lap") <= 0 or fastest < record("best_lap"):
-		save_data.set_value(car.spec.id,"best_lap",fastest)
+		save_data.set_value(record_section(),"best_lap",fastest)
 	message("",0)
 	persist()
 	var rows = PackedStringArray()
+	if course.open_stage:
+		var result = "Prüfungsbestzeit   "+ui.record_text(record("best_race"))
+		if new_record: result += "\nNeue Bestzeit!"
+		ui.set_hud(false)
+		ui.menu("ZIEL!",catalog.entries[course.id].title,[["drive","Erneut starten"],["tracks","Streckenauswahl"],["main","Hauptmenü"]],"Zeit   "+ui.time_text(elapsed)+"\n"+result)
+		return
 	for i in laps.size():
 		rows.append("Runde %d     %s%s" % [i+1,ui.time_text(laps[i]),"   ★" if laps[i] == fastest else ""])
 	rows.append("\nRekord Rennen   "+ui.record_text(record("best_race")))
@@ -452,36 +654,42 @@ func finish():
 	ui.menu("ZIEL!","Gesamtzeit   "+ui.time_text(elapsed),[["drive","Neues Rennen"],["main","Hauptmenü"]],"\n".join(rows))
 
 func pose(dt):
-	model.position = Vector3(car.x,car.z,car.y)
-	model.rotation = Vector3(car.ground_roll,-car.heading,car.ground_pitch)
-	body.rotation = Vector3(car.body_roll*1.6,0,car.body_pitch*1.6)
-	for i in 4:
-		pivots[i].rotation.y = -car.steer_wheel[i]
-		wheels[i].rotation.z -= car.wheel_omega[i]*dt
-	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
+	motion.capture(self,dt)
+	bodywork.update(car.damage)
 
 func _process(dt):
 	ui.set_touch(ui.touch.active and state in ["countdown","racing"])
 	ui.touch.manual = car.manual
 	var testing = state == "garage" and service.bench.running
-	$Sound.synthesize(service.bench.motor if testing else car,testing or state in ["countdown","racing","finished"],dt)
-	if state == "paused" or (state == "settings" and settings_parent == "paused"): return
-	ghost.show_at(elapsed-lap_start,state in ["countdown","racing"],car,dt)
+	var film = state == "menu" and menu_film != null
+	var source = car
+	var view = camera_mode
+	if testing:
+		source = service.bench.motor
+		view = $Sound.View.BENCH
+	elif film:
+		source = menu_film.driver.car
+		view = $Sound.View.FILM
+	if source:
+		var audible = not iris.switching and (testing or film or state in ["countdown","racing"])
+		$Sound.synthesize(source,audible,dt,view)
+	if iris.switching: return
+	if state in ["paused","settings"]: return
+	var ghost_time = elapsed-lap_start
+	if state in ["countdown","racing","finished"]:
+		if not iris.busy:
+			motion.draw(self,1.0 if state == "finished" else Engine.get_physics_interpolation_fraction())
+		ghost_time = maxf(0,ghost_time-(1.0-motion.fraction)*motion.tick_seconds)
+	ghost.show_at(ghost_time,state in ["countdown","racing"],car,dt)
+	if state == "menu":
+		menu_film.advance(dt)
+		return
 	var k = car.spec.cameraScale
 	var center = model.position
 	if state == "garage":
-		orbit_idle += dt
-		if orbit_idle >= 5 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): orbit += 0.085*dt
-		var distance = 6.8*Car.SCALE
-		var eye = Vector3(cos(orbit)*cos(orbit_pitch),sin(orbit_pitch),sin(orbit)*cos(orbit_pitch))
-		var target = center+Vector3.UP*0.68*Car.SCALE
-		camera.position = target+eye*distance
-		var across = Vector3(-sin(orbit),0,cos(orbit))
-		camera.look_at(target+across*1.35*Car.SCALE)
-		camera.fov = 52
-		snap = true
+		update_garage_camera(0.0 if iris.busy and iris.aperture == 0 else dt)
 		return
-	if state in ["menu","settings"]:
+	if state == "tracks":
 		orbit += 0.25*dt
 		var target = center+Vector3.UP*12*k
 		camera.position = target+Vector3(cos(orbit)*cos(0.27),sin(0.27),sin(orbit)*cos(0.27))*135*k
@@ -494,7 +702,7 @@ func _process(dt):
 	if back != looking_back:
 		snap = true
 		looking_back = back
-	var ratio = clampf(car.speed/car.spec.maxSpeed,0,1)
+	var ratio = motion.speed_ratio
 	var fov = FOV[camera_mode]+BOOST[camera_mode]*ratio
 	camera.fov = fov if snap else lerpf(camera.fov,fov,1-exp(-3*dt))
 	shake_time += dt
@@ -506,19 +714,35 @@ func _process(dt):
 		camera.position = body.to_global(eye)
 		if cockpit:
 			var rough = {"Asphalt":0.03,"Schotter":0.1,"Bankett":0.25,"Wiese":0.4}.get(surface.name,0)
-			camera.position.y += (rough*ratio+landing_shake)*(sin(37*shake_time)+0.5*sin(61*shake_time))
+			camera.position.y += options.camera_shake*(rough*ratio+motion.landing)*(sin(37*shake_time)+0.5*sin(61*shake_time))
 		camera.look_at(body.to_global(look),body.global_basis.y.normalized())
 	else:
-		var angle = car.heading
-		if car.speed > 60 and car.forward_speed > 0: angle = lerp_angle(angle,atan2(car.vy,car.vx),0.35)
-		cam_heading = angle if snap else lerp_angle(cam_heading,angle,1-exp(-4*dt))
+		cam_heading = motion.chase_heading if snap else lerp_angle(cam_heading,motion.chase_heading,1-exp(-4*dt))
 		var front = Vector3(cos(cam_heading),0,sin(cam_heading))*(-1 if back else 1)
 		var wide = camera_mode == 1
 		var pos = center-front*(165 if wide else 95)*k+Vector3.UP*(100 if wide else 40)*k
 		var look = center+front*(60 if wide else 45)*k+Vector3.UP*(10 if wide else 14)*k
-		camera.position = pos if snap else camera.position.lerp(pos,1-exp(-10*dt))
+		chase_position = pos if snap else chase_position.lerp(pos,1-exp(-10*dt))
 		cam_target = look if snap else cam_target.lerp(look,1-exp(-12*dt))
-		camera.position.y = maxf(camera.position.y,course.height_at(camera.position.x,camera.position.z)+10)
-		camera.position.y += landing_shake*sin(shake_time*47)
+		chase_position.y = maxf(chase_position.y,course.height_at(chase_position.x,chase_position.z)+10)
+		camera.position = chase_position+Vector3.UP*options.camera_shake*motion.landing*sin(shake_time*47)
 		camera.look_at(cam_target)
 	snap = false
+
+func update_garage_camera(dt):
+	# Vom tieferen Blick auf die Fahrzeugfront in einem Bogen zur frei drehbaren Werkstattansicht.
+	garage_shot = maxf(0,garage_shot-dt)
+	var intro = smoothstep(0,1,garage_shot/GARAGE_SHOT_SECONDS)
+	if garage_shot == 0:
+		orbit_idle += dt
+		if orbit_idle >= 5 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): orbit += 0.085*dt
+	var azimuth = orbit-0.58*intro
+	var pitch = orbit_pitch-0.12*intro
+	var distance = (6.8+1.6*intro)*Car.SCALE
+	var eye = Vector3(cos(azimuth)*cos(pitch),sin(pitch),sin(azimuth)*cos(pitch))
+	var target = model.position+Vector3.UP*(0.68+0.12*intro)*Car.SCALE
+	camera.position = target+eye*distance
+	var across = Vector3(-sin(azimuth),0,cos(azimuth))
+	camera.look_at(target+across*(1.35-0.38*intro)*Car.SCALE)
+	camera.fov = 52+4*intro
+	snap = true

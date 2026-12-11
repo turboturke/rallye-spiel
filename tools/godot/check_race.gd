@@ -141,7 +141,8 @@ func screen(index, pos, down = null):
 		e = InputEventScreenTouch.new()
 		e.pressed = down
 	e.index = index
-	e.position = pos
+	# Fensterkoordinaten: ohne Bildschirm (--headless) ist das Fenster klein und wird hochskaliert.
+	e.position = root.get_final_transform() * pos
 	Input.parse_input_event(e)
 	Input.flush_buffered_events()
 
@@ -193,12 +194,12 @@ func check_pacenotes():
 	for i in 181: game._physics_process(DT)
 	game._physics_process(DT)
 	var shown = game.ui.codriver_panel.visible and game.ui.codriver.text == notes.calls[0].text
-	game.codriver = 2
+	game.options.change("codriver","Aus")
 	game.place_car(3)
 	game._physics_process(DT)
 	game.ui.race_hud(game)
 	var silent = notes.said.size() == 2 and not game.ui.codriver_panel.visible
-	game.codriver = 0
+	game.options.change("codriver","Stimme und Text")
 	check(shown and silent,"Erste Ansage am Start im Bild, Beifahrer abschaltbar")
 
 func check_track_features():
@@ -207,8 +208,8 @@ func check_track_features():
 	var surface = course.surface(Vector2(0,200))
 	check(surface.name == "Wiese" and surface.roll > course.data.surfaces.road.roll,"Rollwiderstand abseits der Piste")
 	var tree = course.data.colliders[0]
-	car.x = tree[0]+tree[2]+car.spec.radius-1
-	car.y = tree[1]
+	car.damage.repair()
+	car.reset(Vector2(tree[0]+tree[2]+car.spec.length/2-1,tree[1]),PI)
 	car.vx = -50
 	course.collide(car)
 	check(car.vx > 0,"Baumkontakt lenkt das Auto ab")
@@ -236,23 +237,19 @@ func check_track_features():
 	game.message("",0)
 	for i in 70: game._physics_process(DT)
 	check(game.wrong_way > 1 and game.ui.notice.text == "Falsche Richtung!","Falschfahrwarnung")
+	# Das Auto mit definierter Vertikalgeschwindigkeit freigeben, dann über den
+	# regulären Rennschritt Flug, Wiederkontakt und Ausschwingen beobachten.
+	game.place_car(3)
+	car.vz = 4*car.SCALE
 	var jumped = false
-	for i in course.points.size():
-		game.place_car(i)
-		forward = Vector2.from_angle(car.heading)
-		car.vx = forward.x*420
-		car.vy = forward.y*420
-		course.vertical(car,DT)
-		if car.airborne:
-			jumped = true
-			break
-	check(jumped,"Abheben an einer Kuppe")
-	for i in 240:
-		if not car.airborne: break
-		car.x += car.vx*DT
-		car.y += car.vy*DT
-		course.vertical(car,DT)
-	check(not car.airborne and is_equal_approx(car.z,course.height_at(car.x,car.y)),"Landung auf dem Gelände")
+	var landed = false
+	for i in 150:
+		game._physics_process(DT)
+		jumped = jumped or car.airborne
+		landed = landed or car.landing_speed > 1
+	check(jumped,"Ausfedern bis zum Kontaktverlust")
+	var ground_speed = Vector2(car.vx,car.vy).dot(course.gradient(car.x,car.y))
+	check(landed and not car.airborne and absf(car.vz-ground_speed) < car.SCALE*0.15,"Landung und Ausschwingen auf dem Gelände")
 	for i in 4:
 		game.camera_mode = i
 		game._process(DT)
@@ -266,8 +263,11 @@ func check_track_features():
 func livery_paint(model):
 	for node in model.find_children("*","MeshInstance3D",true,false):
 		for i in node.mesh.get_surface_count():
+			var base = node.mesh.surface_get_material(i)
+			if not base or base.resource_name != "carpaint": continue
 			var mat = node.get_surface_override_material(i)
-			if mat and mat.resource_name == "carpaint": return mat.albedo_color
+			if mat is ShaderMaterial: return mat.get_shader_parameter("paint")
+			return mat.albedo_color if mat else base.albedo_color
 	return Color.TRANSPARENT
 
 func run():
@@ -275,21 +275,25 @@ func run():
 	await create_timer(0.15).timeout
 	tap(KEY_DOWN)
 	tap(KEY_ENTER)
+	await game.iris.finished
 	check(game.state == "garage","Garage über Hauptmenü")
 	tap(KEY_RIGHT)
 	check(game.car.spec.id == "compact","Fahrzeugwechsel")
 	tap(KEY_ESCAPE)
+	await game.iris.finished
 	pad_tap(JOY_BUTTON_DPAD_UP)
 	axis(JOY_AXIS_LEFT_Y,1.0)
 	axis(JOY_AXIS_LEFT_Y,0.0)
 	var stick_menu = game.ui.selected == 1
 	pad_tap(JOY_BUTTON_A)
+	await game.iris.finished
 	var pad_garage = game.state == "garage"
 	pad_tap(JOY_BUTTON_DPAD_RIGHT)
 	var pad_wrc = game.car.spec.id == "wrc"
 	pad_tap(JOY_BUTTON_DPAD_LEFT)
 	var pad_car = pad_wrc and game.car.spec.id == "compact"
 	pad_tap(JOY_BUTTON_B)
+	await game.iris.finished
 	check(stick_menu and pad_garage and pad_car and game.state == "menu","Gamepad im Menü: Kreuz, Stick, ✕ und ○")
 	game.start_race()
 	tap(KEY_P)
@@ -308,6 +312,25 @@ func run():
 	tap(KEY_ENTER)
 	tap(KEY_ESCAPE)
 	check(ghost_off and game.ghost.enabled and game.state == "paused","Geisterauto im Pausemenü aus- und eingeschaltet")
+	tap(KEY_ENTER)
+	tap(KEY_TAB)
+	var detail_row = game.options.page(1).find("tree_detail_m")
+	for i in detail_row: tap(KEY_DOWN)
+	var woods = preload("res://landscape/woodland.gd")
+	check(woods.detail_metres == woods.DEFAULT_DETAIL,"Alter Spielstand erhält die Standard-Sichtweite")
+	tap(KEY_LEFT)
+	game.settings_screen.rows[detail_row].arrows[1].pressed.emit()
+	pad_tap(JOY_BUTTON_DPAD_RIGHT)
+	var band = woods.fade_range()
+	var cells = get_nodes_in_group("tree_lod")
+	var covered = not cells.is_empty()
+	for habitat in cells:
+		for pair in habitat.tree_batches:
+			covered = covered and pair[0].custom_aabb == pair[1].custom_aabb and is_equal_approx(pair[0].visibility_range_end,band.y+pair[2]) and pair[1].visibility_range_begin <= band.x-pair[2]+0.01
+	for material in woods.lod_materials:
+		covered = covered and material.get_shader_parameter("transition") == band
+	check(covered and woods.detail_metres == 84,"Tastatur, Maus und Gamepad aktualisieren beide Baumstufen und ihre Zellgrenzen")
+	tap(KEY_ESCAPE)
 	tap(KEY_ESCAPE)
 	for i in 181: game._physics_process(DT)
 	check(game.state == "racing","Countdown abgeschlossen")
@@ -399,6 +422,7 @@ func run():
 	await create_timer(0.5).timeout
 	load_game()
 	await create_timer(0.15).timeout
+	check(woods.detail_metres == 84,"Baumdetaildistanz nach Neustart")
 	check(game.car.spec.id == "compact" and not game.car.steer_assist,"Fahrzeug und Einstellung nach Neustart")
 	check(is_equal_approx(game.record("best_race"),result) and game.record("best_lap") > 0,"Rekorde nach Neustart")
 	check(game.ghost.best != null and is_equal_approx(game.ghost.best.time,game.record("best_lap")),"Geist nach Neustart geladen")
