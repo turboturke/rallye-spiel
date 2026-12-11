@@ -16,7 +16,8 @@ func check(condition, title):
 	if not condition: failed = true
 
 func press(key, enabled):
-	if keys.get(key,false) == enabled: return
+	# Godot lässt beim Fokusverlust des Fensters alle Tasten los: dann erneut drücken
+	if keys.get(key,false) == enabled and Input.is_key_pressed(key) == enabled: return
 	keys[key] = enabled
 	var event = InputEventKey.new()
 	event.keycode = key
@@ -130,6 +131,27 @@ func load_game():
 	root.add_child(game)
 	game.set_process(false)
 	game.set_physics_process(false)
+	game.voice = ""   # Test ohne Sprachausgabe
+
+## Aufschrieb der Strecke und Einstellung „Beifahrer“.
+func check_pacenotes():
+	var notes = game.pacenotes
+	var texts = " ".join(notes.calls.map(func(c): return c.text))
+	print("Aufschrieb · ",texts)
+	check(texts.count("Sprung") >= 3 and texts.count("Asphalt") == 2 and texts.count("Schotter") == 2
+		and texts.contains("Links") and texts.contains("Rechts"),"Aufschrieb mit Kurven, Sprüngen und Belagswechseln")
+	game.start_race()
+	notes.said.clear()
+	for i in 181: game._physics_process(DT)
+	game._physics_process(DT)
+	var shown = game.ui.codriver_panel.visible and game.ui.codriver.text == notes.calls[0].text
+	game.codriver = 2
+	game.place_car(3)
+	game._physics_process(DT)
+	game.ui.race_hud(game)
+	var silent = notes.said.size() == 2 and not game.ui.codriver_panel.visible
+	game.codriver = 0
+	check(shown and silent,"Erste Ansage am Start im Bild, Beifahrer abschaltbar")
 
 func check_track_features():
 	var course = game.course
@@ -253,7 +275,11 @@ func run():
 	check(game.camera_mode == 1 and game.get_node("Sound").muted,"Kamera und Ton umgeschaltet")
 	check_gamepad()
 	check_track_features()
+	check_pacenotes()
 	game.start_race()
+	game.pacenotes.said.clear()
+	var said = 0
+	var late_calls = 0
 	var record_laps = 0
 	var prev_gate = 0
 	var gates = 0
@@ -280,6 +306,11 @@ func run():
 		press(KEY_UP,c.speed < 95)
 		game._physics_process(DT)
 		if i % 600 == 0: await process_frame
+		if game.pacenotes.said.size() > said:
+			said = game.pacenotes.said.size()
+			var call = game.pacenotes.said.back()
+			var here = game.pacenotes.arc[int(game.course.nearest(game.car.x,game.car.y).x)]
+			if game.pacenotes.ahead(here,call.s) > game.pacenotes.LEAD_MAX+5: late_calls += 1
 		if game.state == "finished": break
 		if game.next_checkpoint > prev_gate: gates += 1
 		prev_gate = game.next_checkpoint
@@ -302,6 +333,12 @@ func run():
 	for key in keys: press(key,false)
 	check(game.state == "finished" and gates == 9 and game.laps.size() == 3,"Vollständiges Rennen mit neun Checkpoints")
 	check(had_asphalt,"Belagswechsel")
+	var notes = game.pacenotes
+	var in_order = true
+	for i in range(1,notes.said.size()):
+		if notes.calls.find(notes.said[i]) != (notes.calls.find(notes.said[i-1])+1) % notes.calls.size(): in_order = false
+	print("Beifahrer · ",notes.said.size()," Ansagen im Rennen, ",notes.calls.size()," je Runde")
+	check(in_order and late_calls == 0 and notes.said.size() >= 3*notes.calls.size()-1,"Beifahrer sagt jede Stelle der Reihe nach rechtzeitig an")
 	check(ghost_after_lap1,"Geist nach der ersten Runde gespeichert")
 	print("Geist · Vergleiche ",ghost_checks," · größte Abweichung ",ghost_error)
 	check(ghost_checks > 50 and ghost_error < 8.0,"Geist fährt die Spur der Bestrunde nach")

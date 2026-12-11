@@ -8,6 +8,7 @@ const Course = preload("res://scripts/course.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Ghost = preload("res://scripts/ghost.gd")
 const Controls = preload("res://scripts/controls.gd")
+const Pacenotes = preload("res://scripts/pacenotes.gd")
 const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
 	"wrc":preload("res://assets/wrc.scn")}
 const TOTAL_LAPS = 3
@@ -16,6 +17,7 @@ const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
 const FOV = [62.0,62.0,72.0,66.0]
 const BOOST = [14.0,14.0,8.0,12.0]
 const MAIN = [["drive","Fahren"],["garage","Garage"],["settings","Einstellungen"]]
+const CODRIVER = ["Stimme und Text","Nur Text","Aus"]   # Beifahrer-Ansagen
 const PAUSE = [["resume","Weiterfahren"],["drive","Neustart"],["settings","Einstellungen"],["main","Hauptmenü"]]
 const HELP = "↑ / W   Gas     ↓ / S   Bremsen und rückwärts\n← → / A D   Lenken     Leertaste   Handbremse\nC   Kamera     V halten   Rückblick     M   Ton\nQ / E   Schalten (Manuell)     R   Checkpoint     P / Esc   Pause\nGamepad   R2 / L2 Gas und Bremse · R1 / L1 Schalten · ✕ Handbremse\nKreuz ← → Kamera · ↓ Rückblick · ↑ Einstellungen"
 
@@ -25,6 +27,9 @@ var car
 var scenery
 var ghost = Ghost.new()
 var controls = Controls.new()
+var pacenotes = Pacenotes.new(course)
+var codriver = 0               # Index in CODRIVER
+var voice = ""                 # Stimme für die Ansagen ("" = keine deutsche Stimme)
 var workshop
 var service
 var model: Node3D
@@ -67,6 +72,8 @@ func _ready():
 	add_child(ghost)
 	ghost.setup(course,save_path)
 	ghost.set_enabled(save_data.get_value("settings","ghost",true))
+	codriver = clampi(int(save_data.get_value("settings","codriver",0)),0,CODRIVER.size()-1)
+	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
 	ui.setup(course)
 	service = ServiceMenu.new(self)
@@ -137,6 +144,7 @@ func configure_physics(id):
 	car.manual = save_data.get_value("settings","manual",false)
 
 func place_car(index):
+	pacenotes.sync(index)
 	car.reset(course.points[index],course.direction(index))
 	car.z = course.height_at(car.x,car.y)
 	course.align_car(car)
@@ -211,8 +219,9 @@ func settings(selected = 0):
 	state = "settings"
 	ui.menu("EINSTELLUNGEN","",[["toggle","Lenkhilfe   ·   "+("An" if car.steer_assist else "Aus")],
 		["ghost","Geisterauto   ·   "+("An" if ghost.enabled else "Aus")],
-		["gearbox","Schaltung   ·   "+("Manuell" if car.manual else "Automatik")],["back","Zurück"]],
-		"Lenkhilfe: Das Auto lenkt im Drift selbst gegen.\nGeisterauto: Ein durchsichtiges Auto fährt deine\nBestrunde mit diesem Auto nach.\nSchaltung Manuell: Q / E bzw. L1 / R1 am Gamepad.\n← → oder Enter zum Umschalten.",selected)
+		["gearbox","Schaltung   ·   "+("Manuell" if car.manual else "Automatik")],
+		["codriver","Beifahrer   ·   "+CODRIVER[codriver]],["back","Zurück"]],
+		"Lenkhilfe: Das Auto lenkt im Drift selbst gegen.\nGeisterauto: Ein durchsichtiges Auto fährt deine\nBestrunde mit diesem Auto nach.\nSchaltung Manuell: Q / E bzw. L1 / R1 am Gamepad.\nBeifahrer: sagt Kurven (1 eng bis 6 schnell), Kuppen\nund Sprünge an%s.\n← → oder Enter zum Umschalten." % ("" if voice else " (keine deutsche Stimme im System:\nnur Text)"),selected)
 
 func menu_action(id):
 	match id:
@@ -245,6 +254,11 @@ func menu_action(id):
 			save_data.set_value("settings","manual",car.manual)
 			persist()
 			settings(2)
+		"codriver":
+			codriver = (codriver+1) % CODRIVER.size()
+			save_data.set_value("settings","codriver",codriver)
+			persist()
+			settings(3)
 		"resume":
 			state = paused_from
 			ui.panel.hide()
@@ -315,7 +329,7 @@ func handle_key(key):
 			paused_from = state
 			pause_menu()
 	elif state == "settings" and key == KEY_ESCAPE: menu_action("back")
-	elif state == "settings" and ui.selected < 3 and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]: ui.confirm()
+	elif state == "settings" and ui.selected < 4 and key in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]: ui.confirm()
 	elif state in ["menu","paused","finished","settings"]:
 		if key in [KEY_UP,KEY_W]: ui.select(ui.selected-1)
 		elif key in [KEY_DOWN,KEY_S]: ui.select(ui.selected+1)
@@ -364,11 +378,29 @@ func _physics_process(dt):
 		ghost.record(elapsed-lap_start,car)
 		var after = course.nearest(car.x,car.y)
 		progress(after)
+		var call = pacenotes.update(int(after.x),car.speed/Car.SCALE,dt)
+		if call: announce(call)
 		var forward = Vector2.from_angle(course.direction(int(after.x)))
 		var dot = Vector2(car.vx,car.vy).dot(forward)/maxf(1,car.speed)
 		wrong_way = wrong_way+dt if car.speed > 80 and dot < -0.5 else 0
 		if wrong_way > 1 and message_time <= 0: message("Falsche Richtung!",0.5)
 	if state != "finished": ui.race_hud(self)
+
+## Beifahrer-Ansage: im Bild und, wenn gewählt und der Ton an ist, als Stimme.
+func announce(text):
+	if codriver == 2:
+		ui.codriver_panel.hide()
+		return
+	ui.pacenote(text)
+	if codriver == 0 and voice and not $Sound.muted:
+		DisplayServer.tts_speak(text,voice,80,1.0,1.25)
+
+## Deutsche Stimme der Sprachausgabe des Systems (offline), sonst "".
+func german_voice():
+	if DisplayServer.get_name() == "headless" or not ProjectSettings.get_setting("audio/general/text_to_speech",false):
+		return ""
+	var voices = DisplayServer.tts_get_voices_for_language("de")
+	return voices[0] if not voices.is_empty() else ""
 
 func progress(near):
 	if near.y >= course.data.roadWidth: return

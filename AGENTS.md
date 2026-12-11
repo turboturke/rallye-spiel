@@ -131,6 +131,7 @@ Wer keinen Browser bedienen kann, prüft mindestens die Syntax (`node --check js
 ## Godot-Fassung
 
 - Einstiegspunkt ist `godot/project.godot` (Godot 4.7.2, GDScript, Compatibility-Renderer). Mit `godot --path godot` starten. Die obigen JavaScript- und Three.js-Regeln gelten für die Browserfassung.
+- Beifahrer-Ansagen: `godot/scripts/pacenotes.gd` erzeugt den Aufschrieb aus `course.points` und dem Höhenprofil und gibt fällige Ansagen zurück; `game.gd` zeigt und spricht sie (`DisplayServer.tts_speak`, Projekteinstellung `audio/general/text_to_speech`). Ändert sich die Strecke, passt sich der Aufschrieb von selbst an.
 - Eingaben laufen über `godot/scripts/controls.gd` (Tastatur und Gamepad). Gas und Bremse sind dort Werte von 0 bis 1; die Tastatur liefert 0 oder 1, damit bleibt die Physik gleich der Browserfassung. Stufenlose Pedale und die manuelle Schaltung (`car.manual`, `car.shift`) gibt es nur in Godot; der Physiktest vergleicht mit der Browserfassung deshalb nur Tastatureingaben mit Automatik.
 - Fahrzeugdaten stehen in `js/cars.js` und, vom Konverter kopiert, unter `cars` in `godot/assets/course.json`. Wer einen Wert ändert, ändert beide gleich (oder erzeugt `course.json` neu) und trägt die neuen Referenzwerte aus `js/car.js` in `tools/godot/check_physics.gd` ein.
 - Für Änderungen am Fahrverhalten die Fahrzeugdaten, Einheiten und Schrittweite mit der Referenz in `js/car.js` und `js/cars.js` abgleichen. `tools/godot/check_physics.gd` prüft beide Fahrzeuge, `tools/godot/check_race.gd` fährt ein vollständiges Rennen über Tastatureingaben.

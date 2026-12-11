@@ -10,7 +10,7 @@ Fahre drei Runden über eine Schotterpiste durch den Wald, drifte mit der Handbr
 2. In Godot **4.7.2** im Projektmanager **Importieren** wählen und `godot/project.godot` öffnen.
 3. **F5** startet das Hauptmenü. In der **Garage** das Auto wählen, abstimmen oder auf dem Rollenprüfstand messen. Im Hauptmenü startet **Fahren** das Rennen.
 
-Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug, Fahrzeugwahl, Abstimmung je Auto und Einstellungen (Lenkhilfe, Geisterauto, Schaltung) in `user://rallye.cfg`, den Geist der Bestrunde je Fahrzeug in `user://rallye_ghost_<id>.dat`. Die Browserfassung verwendet weiterhin ihren eigenen lokalen Speicher.
+Mit Godot im Suchpfad genügt im Repository auch `godot --path godot`. Alle Szenen, Texturen und Fahrzeugdaten sind enthalten. Das Spiel läuft offline. Godot speichert Rekorde pro Fahrzeug, Fahrzeugwahl, Abstimmung je Auto und Einstellungen (Lenkhilfe, Geisterauto, Schaltung, Beifahrer) in `user://rallye.cfg`, den Geist der Bestrunde je Fahrzeug in `user://rallye_ghost_<id>.dat`. Die Browserfassung verwendet weiterhin ihren eigenen lokalen Speicher.
 
 Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen. Für den direkten Start per Doppelklick steht die Browserfassung zur Verfügung.
 
@@ -56,7 +56,13 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 | Back / Share | Ton an/aus |
 | In Menüs | Kreuz oder Stick wählt, A bzw. ✕ bestätigt, B bzw. ○ zurück |
 | Esc (in der Garage) | Eine Ebene zurück |
-| ← → / Enter (in den Einstellungen) | Lenkhilfe bzw. Geisterauto an/aus |
+| ← → / Enter (in den Einstellungen) | Lenkhilfe, Geisterauto, Schaltung bzw. Beifahrer umschalten |
+
+## Beifahrer in Godot
+
+Der Beifahrer sagt die Strecke an: Kurven mit Richtung und Schwierigkeit von **1** (eng, unter ca. 45 km/h) bis **6** (schnell), „Haarnadel“, „lang“, Kuppen und Sprünge sowie Wechsel auf Asphalt oder Schotter. Liegen zwei Stellen dicht hintereinander, verbindet er sie mit „in“, sonst nennt er den Abstand in Metern („Rechts 2, 60“). Er spricht so früh, dass bei jedem Tempo etwa drei Sekunden bleiben.
+
+Der Aufschrieb entsteht beim Start aus der Streckengeometrie (`godot/scripts/pacenotes.gd`): Kurvenradius aus den Stützpunkten, Kuppen aus der Krümmung des Höhenprofils mit derselben Abhebebedingung wie die Fahrphysik. Die Ansage erscheint oben im Bild und wird mit der Sprachausgabe des Betriebssystems gesprochen (deutsche Stimme nötig, offline, z. B. „Anna“ unter macOS). In den **Einstellungen** unter **Beifahrer**: „Stimme und Text“, „Nur Text“ oder „Aus“. **M** schaltet auch die Stimme stumm.
 
 ## Werkstatt in Godot
 

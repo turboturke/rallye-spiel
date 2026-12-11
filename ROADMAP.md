@@ -168,7 +168,7 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 - [x] 🔴 Geisterauto der eigenen Bestrunde – _umgesetzt in Godot (`godot/scripts/ghost.gd`, `ghost_lap.gd`, im Renntest geprüft) und in der Browserfassung (`js/ghost.js`): durchsichtiges Auto der schnellsten Runde je Auto (auch auf der Minikarte), gespeichert im Browser, in den Einstellungen abschaltbar; mit Testskript geprüft, im Browser noch anzuspielen_
 - [x] 🔴 Steuerung mit Gamepad – _umgesetzt in Godot (`godot/scripts/controls.gd`): Stick lenkt, R2/L2 als stufenlose Pedale, R1/L1 schalten, ✕ Handbremse, Kreuz für Kamera, Rückblick und Einstellungen, Menüs komplett bedienbar; mit simulierten Gamepad-Eingaben geprüft, mit echtem Gamepad noch anzuspielen_
 - [ ] 🟡 Steuerung per Touch auf Handy und Tablet
-- [ ] 🟡 Beifahrer-Ansagen der nächsten Kurve („Links 3, über Kuppe“)
+- [x] 🟡 Beifahrer-Ansagen der nächsten Kurve („Links 3, über Kuppe“) – _umgesetzt in Godot (`godot/scripts/pacenotes.gd`): Aufschrieb aus der Streckengeometrie (Kurven 1–6, Haarnadel, lang, Kuppen, Sprünge, Belagswechsel, Abstände), Ansage im Bild und per Sprachausgabe des Systems, Einstellung „Beifahrer“ (Stimme und Text, Nur Text, Aus); im Renntest geprüft, Stimme noch von Hand anzuhören_
 - [~] 🟢 Einstellungsmenü (Rundenzahl, Lautstärke, Grafikqualität) – _begonnen: „Einstellungen“ im Haupt- und Pausemenü mit Lenkhilfe und Geisterauto (`js/settings.js`); Rundenzahl, Lautstärke und Grafikqualität fehlen noch_
 
 ### v0.3 – Mehr Inhalte
