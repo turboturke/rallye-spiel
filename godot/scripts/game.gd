@@ -76,6 +76,8 @@ func _ready():
 	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
 	ui.setup(course)
+	controls.touch = ui.touch
+	ui.touch.pressed.connect(touch_action)
 	service = ServiceMenu.new(self)
 	ui.hint_provider = service.hint
 	ui.action.connect(menu_action)
@@ -294,6 +296,15 @@ func _input(event):
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	handle_key(event.keycode)
 
+## Knöpfe der Touch-Steuerung.
+func touch_action(id):
+	match id:
+		"pause": handle_key(KEY_ESCAPE)
+		"camera": handle_key(KEY_C)
+		"reset": handle_key(KEY_R)
+		"shift_up": shift(1)
+		"shift_down": shift(-1)
+
 ## Gamepad-Aktionen ohne passende Taste der Tastatur.
 func pad_action(id):
 	match id:
@@ -450,6 +461,8 @@ func pose(dt):
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
 
 func _process(dt):
+	ui.set_touch(ui.touch.active and state in ["countdown","racing"])
+	ui.touch.manual = car.manual
 	var testing = state == "garage" and service.bench.running
 	$Sound.synthesize(service.bench.motor if testing else car,testing or state in ["countdown","racing","finished"],dt)
 	if state == "paused" or (state == "settings" and settings_parent == "paused"): return

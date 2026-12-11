@@ -133,6 +133,54 @@ func load_game():
 	game.set_physics_process(false)
 	game.voice = ""   # Test ohne Sprachausgabe
 
+func screen(index, pos, down = null):
+	var e
+	if down == null:
+		e = InputEventScreenDrag.new()
+	else:
+		e = InputEventScreenTouch.new()
+		e.pressed = down
+	e.index = index
+	e.position = pos
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+## Touch-Steuerung: erscheint nach der ersten Berührung im Rennen, Lenken, Pedale, Pause.
+func check_touch():
+	var touch = game.ui.touch
+	var hidden = not touch.active or not touch.visible
+	game.start_race()
+	for i in 181: game._physics_process(DT)
+	game._process(DT)
+	var no_overlay = not touch.visible
+	screen(5,Vector2(640,360),true)
+	screen(5,Vector2(640,360),false)
+	game._process(DT)
+	var shown = touch.active and touch.visible
+	var b = touch.buttons()
+	var home = Vector2(200,500)
+	screen(0,home,true)
+	screen(0,home+Vector2(touch.STEER_RANGE*0.5,0))
+	screen(1,b.gas[0],true)
+	game.controls.read(game.inputs,true)
+	var steer_gas = is_equal_approx(game.inputs.steer,0.5) and game.inputs.gas == 1.0
+	screen(1,b.brake[0])
+	game.controls.read(game.inputs,true)
+	var slide = game.inputs.gas == 0.0 and game.inputs.brake == 1.0
+	screen(0,home,false)
+	screen(1,b.brake[0],false)
+	game.controls.read(game.inputs,true)
+	var released = game.inputs.steer == 0.0 and game.inputs.brake == 0.0
+	screen(2,b.pause[0],true)
+	screen(2,b.pause[0],false)
+	game._process(DT)
+	var paused = game.state == "paused" and not touch.visible
+	check(hidden and no_overlay and shown and steer_gas and slide and released and paused,
+		"Touch: nach erster Berührung sichtbar, Lenken, Gas, Pedalwechsel, Pause")
+	game.menu_action("resume")
+	touch.active = false
+	game._process(DT)
+
 ## Aufschrieb der Strecke und Einstellung „Beifahrer“.
 func check_pacenotes():
 	var notes = game.pacenotes
@@ -276,6 +324,7 @@ func run():
 	check_gamepad()
 	check_track_features()
 	check_pacenotes()
+	check_touch()
 	game.start_race()
 	game.pacenotes.said.clear()
 	var said = 0

@@ -58,6 +58,17 @@ Voraussetzung ist ein Browser mit WebGL-Unterstützung (alle aktuellen Browser).
 | Esc (in der Garage) | Eine Ebene zurück |
 | ← → / Enter (in den Einstellungen) | Lenkhilfe, Geisterauto, Schaltung bzw. Beifahrer umschalten |
 
+**Touch (nur Godot, Handy und Tablet):** Die Steuerung erscheint im Rennen auf Geräten mit Touchscreen bzw. nach der ersten Berührung.
+
+| Touch | Aktion |
+|---|---|
+| Linke Bildhälfte: Finger auflegen und seitlich ziehen | Lenken (stufenlos) |
+| GAS / BREMSE (rechts unten) | Gas / Bremse; ein Finger kann zwischen beiden rutschen |
+| HAND | Handbremse |
+| + / − | Schalten (Einstellung „Schaltung: Manuell“) |
+| II · KAM · CP (rechts oben) | Pause · Kamera wechseln · Zurück zum Checkpoint |
+| Menüs | Antippen; in der Garage zum Drehen über das Bild wischen |
+
 ## Beifahrer in Godot
 
 Der Beifahrer sagt die Strecke an: Kurven mit Richtung und Schwierigkeit von **1** (eng, unter ca. 45 km/h) bis **6** (schnell), „Haarnadel“, „lang“, Kuppen und Sprünge sowie Wechsel auf Asphalt oder Schotter. Liegen zwei Stellen dicht hintereinander, verbindet er sie mit „in“, sonst nennt er den Abstand in Metern („Rechts 2, 60“). Er spricht so früh, dass bei jedem Tempo etwa drei Sekunden bleiben.

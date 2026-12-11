@@ -2,6 +2,7 @@ extends CanvasLayer
 
 signal action(id)
 const Map = preload("res://scripts/minimap.gd")
+const Touch = preload("res://scripts/touch.gd")
 const GOLD = Color("#f5c542")
 const INK = Color("#172125")
 const LIGHT = Color("#cdd5d3")
@@ -20,6 +21,7 @@ var rpm = ProgressBar.new()
 var notice = Label.new()
 var codriver = Label.new()     # Beifahrer-Ansage
 var codriver_panel: PanelContainer
+var touch = Touch.new()         # Touch-Steuerung (Handy, Tablet)
 var times_panel: PanelContainer
 var dash_panel: PanelContainer
 
@@ -93,12 +95,19 @@ func _ready():
 	codriver_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	codriver_panel.offset_top = 18
 	codriver_panel.hide()
+	root.add_child(touch)
 	set_hud(false)
 
 func setup(course):
 	map.setup(course)
 	anchor(map,1,1,-map.size.x-18,-map.size.y-18)
 	map.size = Vector2(16,16)+Vector2(course.data.width,course.data.height)*map.factor
+
+## Touch-Steuerung ein- oder ausblenden; die Minikarte weicht dann nach rechts oben aus.
+func set_touch(on):
+	if touch.visible == on: return
+	touch.visible = on
+	anchor(map,1,0 if on else 1,-map.size.x-18,100 if on else -map.size.y-18)
 
 func set_hud(on):
 	for item in [times_panel,dash_panel,map]: item.visible = on
