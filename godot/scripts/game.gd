@@ -8,7 +8,8 @@ const Course = preload("res://scripts/course.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Ghost = preload("res://scripts/ghost.gd")
 const Controls = preload("res://scripts/controls.gd")
-const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn")}
+const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
+	"wrc":preload("res://assets/wrc.scn")}
 const TOTAL_LAPS = 3
 const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
@@ -91,6 +92,44 @@ func select_car(id):
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])
+	apply_livery()
+
+## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
+func apply_livery():
+	var schemes = car.spec.get("liveries",[])
+	if schemes.is_empty(): return
+	var colors = schemes[livery_index() % schemes.size()].colors
+	var stack = [model]
+	while not stack.is_empty():
+		var node = stack.pop_back()
+		stack.append_array(node.get_children())
+		if not node is MeshInstance3D: continue
+		for i in node.mesh.get_surface_count():
+			var mat = node.mesh.surface_get_material(i)
+			if mat and colors.has(mat.resource_name):
+				var tinted = mat.duplicate()
+				var c = Color.hex((int(colors[mat.resource_name]) << 8) | 0xff)
+				tinted.albedo_color = Color(c.r,c.g,c.b,mat.albedo_color.a)
+				node.set_surface_override_material(i,tinted)
+
+func livery_index():
+	return int(save_data.get_value("garage","livery_"+car.spec.id,0))
+
+func next_livery():
+	var schemes = car.spec.get("liveries",[])
+	if schemes.is_empty(): return
+	save_data.set_value("garage","livery_"+car.spec.id,(livery_index()+1) % schemes.size())
+	persist()
+	apply_livery()
+
+## Nächstes oder vorheriges Auto (dir = 1 bzw. -1) in der Reihenfolge von MODELS.
+func switch_car(dir):
+	var ids = MODELS.keys()
+	select_car(ids[posmod(ids.find(car.spec.id)+dir,ids.size())])
+	save_data.set_value("garage","car",car.spec.id)
+	persist()
+	reset_race()
+	garage()
 
 func configure_physics(id):
 	car = Car.new(Setup.build(course.data.cars[id],save_data.get_value("abstimmung",id,{})))
@@ -184,12 +223,7 @@ func menu_action(id):
 			orbit_pitch = 0.28
 			orbit_idle = 0
 			garage()
-		"switch":
-			select_car("compact" if car.spec.id == "groupB" else "groupB")
-			save_data.set_value("garage","car",car.spec.id)
-			persist()
-			reset_race()
-			garage()
+		"switch": switch_car(1)
 		"settings":
 			settings_parent = state
 			settings()

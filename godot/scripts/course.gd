@@ -79,6 +79,12 @@ func align_car(car):
 	car.ground_pitch = atan(slope.dot(front))
 	car.ground_roll = -atan(slope.dot(front.orthogonal()))
 
+const LANDING_DECEL = 4.0   # g, zulässige Verzögerung beim Einfedern
+
+func landing_absorb(car):
+	var travel = car.spec.get("suspensionTravel", 0.0)
+	return sqrt(2*LANDING_DECEL*car.G*travel)*car.SCALE if travel > 0 else 0.0
+
 func vertical(car, dt):
 	var ground = height_at(car.x, car.y)
 	var gravity = car.G * car.SCALE
@@ -87,7 +93,9 @@ func vertical(car, dt):
 		car.vz -= gravity*dt
 		car.z += car.vz*dt
 		if car.z <= ground:
-			impact = maxf(0, -car.vz)
+			# Federweg (spec.suspensionTravel) schluckt einen Teil der Sinkgeschwindigkeit,
+			# wie Game.updateVertical / landingAbsorb in der Browserfassung
+			impact = maxf(0, -car.vz - landing_absorb(car))
 			car.z = ground
 			car.vz = 0
 			car.airborne = false

@@ -32,11 +32,13 @@ Anleitung für KI-Agenten (und Menschen), die an **Rallye 3D** mitarbeiten. Lies
 | `js/car.js` | Fahrphysik mit vier Rädern und Fahrwerk (in der Ebene, plus Hangabtrieb) | `Car`, `PHYSICS`, `NO_SLOPE` |
 | `js/carGeometry.js` | Modelldaten entpacken (`decodeMeshes`), Seitenprojektion für Aufkleber | `CarGeometry` |
 | `js/carModel.js` | 3D-Modell eines Autos: Räder, Wanken/Nicken, Cockpit- und Motorhaubenkamera; Karosserie aus `CAR_BODIES[spec.model]` | `CarModel`, `CAR_BODIES` |
-| `js/modelBody.js` | Karosserie aus einem fertigen 3D-Modell: Materialien, Räder, Lenkrad, Kennzeichen, Startnummern | `buildModelBody` |
+| `js/modelBody.js` | Karosserie aus einem fertigen 3D-Modell: Materialien, Räder, Lenkrad, Kennzeichen, Startnummern, Lackierung aus `spec.liveries` | `buildModelBody` |
 | `js/modelGroupBData.js` | 3D-Modell des Gruppe-B-Autos mit bereinigter Lackierung (erzeugt von `tools/convert_groupb.py`, nicht von Hand bearbeiten) | `GROUP_B_MODEL_DATA` |
 | `js/bodyGroupB.js` | Gruppe-B-Auto: Farben, Startnummer, Kamerapunkte (Meter) | `GROUP_B_BODY` |
 | `js/modelCompactData.js` | 3D-Modell des Kompaktwagens als Daten (erzeugt von `tools/convert_compact.py`, nicht von Hand bearbeiten) | `COMPACT_MODEL_DATA` |
 | `js/bodyCompact.js` | Kompaktwagen: Farben, Kennzeichen, Startnummer, Kamerapunkte (Meter) | `COMPACT_BODY` |
+| `js/modelWrcData.js` | Eigenes 3D-Modell des World Rally Car (erzeugt von `tools/build_wrc.py` ohne Vorlage, nicht von Hand bearbeiten) | `WRC_MODEL_DATA` |
+| `js/bodyWrc.js` | WRC: Farben, Kennzeichen, Startnummer, Kamerapunkte; Lackierungen aus `spec.liveries` | `WRC_BODY` |
 | `js/forest.js` | Baumformen, Rinde und Zweigtexturen für den instanzierten Mischwald | `Forest`, `TreeMesh`, `FOREST` |
 | `js/surfaceMaterials.js` | Kachelbare Texturen für die vier Untergründe, Höhenfeld, Normalen und Rauheit | `SurfaceTile`, `SURFACE_TILES`, `tileNoise` |
 | `js/world.js` | 3D-Szenerie: Himmel, Licht, Boden, Piste, Tore, Bäume, Berge | `World`, `makeTexture` |

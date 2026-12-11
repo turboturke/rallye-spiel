@@ -74,7 +74,7 @@ Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuer
 - Rallyeauto mit lenkenden, drehenden Rädern, das in Kurven wankt und beim Bremsen nickt
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
 - Startmenü mit „Fahren“, „Garage“ und „Einstellungen“ (Lenkhilfe und Geisterauto an/aus; mit Lenkhilfe lenkt das Auto beim Driften von selbst gegen, ohne fängt man Drifts selbst ab); Pausemenü mit Weiterfahren, Neustart, Einstellungen und Rückkehr ins Hauptmenü
-- Zwei Autos zur Wahl (in der Garage mit ← →, das Auto lässt sich mit der Maus von allen Seiten ansehen): ein Gruppe-B-Allradler nach dem Vorbild des S1 E2 und ein kompakter Fronttriebler nach dem Vorbild des Corsa B GSi mit Rallyefahrwerk
+- Drei Autos zur Wahl (in der Garage mit ← →, das Auto lässt sich mit der Maus von allen Seiten ansehen): ein Gruppe-B-Allradler nach dem Vorbild des S1 E2, ein kompakter Fronttriebler nach dem Vorbild des Corsa B GSi mit Rallyefahrwerk und ein World Rally Car der Jahre 2017–2021 mit zwei Lackierungen (in der Godot-Garage unter „Lackierung“ wählbar)
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
 - Lackierung in Weiß, Gelb und Grau
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
@@ -117,11 +117,26 @@ Im Spiel tragen die Autos neutrale Namen, ohne Marken und Logos.
 
 Typisch Fronttriebler: Mit Gas schiebt er über die Vorderräder, beim Gaswegnehmen in der Kurve dreht das Heck leicht ein, und das kurveninnere Hinterrad wird in schnellen Kurven fast entlastet. Aus engen Kehren dreht das entlastete innere Vorderrad durch (offenes Differential).
 
+### WRC 2017 (Vorbild: World Rally Car nach dem Reglement 2017–2021, z. B. Fiesta WRC)
+
+| Wert | Im Spiel |
+|---|---|
+| Gewicht | 1190 kg Mindestgewicht + Fahrer (1270 kg) |
+| Motor | 1,6-l-Vierzylinder-Turbo mit 36-mm-Luftmengenbegrenzer, ca. 280 kW (380 PS), 450 Nm |
+| Antrieb | Allrad, mechanische Sperrdifferentiale vorne und hinten, Mitteldifferential mit Sperre, sequenzielles 6-Gang-Getriebe |
+| Radstand | 2493 mm, Länge 4,13 m, Breite 1,875 m |
+| Fahrwerk | Schotterabstimmung mit ca. 27 cm Federweg und hoher Bodenfreiheit: harte Landungen nach Sprüngen kosten kaum Tempo |
+| 0–100 km/h | im Spiel ca. 3,6 s auf Asphalt und 4,2 s auf Schotter (die Reifenhaftung begrenzt) |
+| Höchstgeschwindigkeit | ca. 200 km/h (Schotter-Übersetzung) |
+| Bremsen | 6000 Nm gesamt, 73 % vorne, Scheiben 300 mm (Schotter) |
+
+Quellen: Wikipedia [„Ford Fiesta WRC“](https://en.wikipedia.org/wiki/Ford_Fiesta_WRC), [juwra.com](https://www.juwra.com/). Übersetzungen, Schwerpunkt, Fahrwerk und Reifen sind plausible Schätzungen.
+
 Quellen der Seriendaten: [auto-data.net](https://www.auto-data.net/en/opel-corsa-b-1.6i-16v-gsi-109hp-2120), [ultimatespecs.com](https://www.ultimatespecs.com/car-specs/Opel/3339/Opel-Corsa-B-16-GSi-16v.html). Getriebe: Übersetzungen des F13 laut [gearboxlist.com](https://gearboxlist.com/opel/f13/) (Werte eines 1,4-l-Corsa, für den GSi nicht bestätigt).
 
 ### Fahrzeugmodelle
 
-Beide Autos verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`.
+Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell ist ein eigenes Werk dieses Projekts: `tools/build_wrc.py` baut es in Blender ohne Vorlage (runde Karosserie, kantige Kotflügelverbreiterungen, Heckflügel, Mehrspeichenfelgen, mittiger Auspuff im Heck, Cockpit mit Fahrer und Beifahrer). Es steht unter derselben Lizenz wie der übrige Code.
 
 | Auto | Vorlage | Urheber | Lizenz |
 |---|---|---|---|
@@ -135,7 +150,10 @@ Die Blender-Skripte in `tools/` wandeln die Vorlagen in Datendateien um (`js/mod
 ```
 Blender -b --factory-startup -P tools/convert_groupb.py -- models/audi_quattro_race_car.glb js/modelGroupBData.js
 Blender -b --factory-startup -P tools/convert_compact.py -- "models/Opel_Corsa_(Mk2)_(B)_3door_1998.obj" js/modelCompactData.js
+Blender -b --factory-startup -P tools/build_wrc.py -- js/modelWrcData.js [vorschau.png]
 ```
+
+Die Lackierungen des WRC stehen in `CARS.wrc.liveries` (`js/cars.js`): Farbe je Lackfeld des Modells (`carpaint`, `livery1` bis `livery3`, `flare`). Godot färbt diese Materialien beim Wechsel um.
 
 ### Physikmodell
 
@@ -166,7 +184,8 @@ js/carModel.js      3D-Modell eines Autos (Räder, Wanken/Nicken, Kameras), Karo
 js/modelBody.js     Karosserie aus einem fertigen 3D-Modell (Materialien, Räder, Kennzeichen, Startnummern)
 js/bodyGroupB.js    Gruppe B: Farben, Startnummer, Kamerapunkte
 js/bodyCompact.js   Kompaktwagen: Farben, Kennzeichen, Startnummer, Kamerapunkte
-js/model*Data.js    3D-Modelle als Daten (erzeugt von tools/convert_*.py)
+js/bodyWrc.js       WRC: Farben, Kennzeichen, Startnummer, Kamerapunkte
+js/model*Data.js    3D-Modelle als Daten (erzeugt von tools/convert_*.py bzw. tools/build_wrc.py)
 js/carSelect.js     Fahrzeugauswahl in der Garage
 js/settings.js      Einstellungen (Lenkhilfe, Geisterauto)
 js/ghost.js         Geisterauto der Bestrunde (Aufzeichnung, Speicher, Wiedergabe)

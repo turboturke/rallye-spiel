@@ -192,6 +192,14 @@ func check_track_features():
 		press(KEY_V,false)
 		game._process(DT)
 
+## Lackfarbe (Material „carpaint“) des Modells nach der Lackierung.
+func livery_paint(model):
+	for node in model.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var mat = node.get_surface_override_material(i)
+			if mat and mat.resource_name == "carpaint": return mat.albedo_color
+	return Color.TRANSPARENT
+
 func run():
 	load_game()
 	await create_timer(0.15).timeout
@@ -208,8 +216,9 @@ func run():
 	pad_tap(JOY_BUTTON_A)
 	var pad_garage = game.state == "garage"
 	pad_tap(JOY_BUTTON_DPAD_RIGHT)
-	pad_tap(JOY_BUTTON_DPAD_RIGHT)
-	var pad_car = game.car.spec.id == "compact"
+	var pad_wrc = game.car.spec.id == "wrc"
+	pad_tap(JOY_BUTTON_DPAD_LEFT)
+	var pad_car = pad_wrc and game.car.spec.id == "compact"
 	pad_tap(JOY_BUTTON_B)
 	check(stick_menu and pad_garage and pad_car and game.state == "menu","Gamepad im Menü: Kreuz, Stick, ✕ und ○")
 	game.start_race()
@@ -318,8 +327,12 @@ func run():
 	game.select_car("groupB")
 	check(game.record("best_race") == 0,"Rekorde je Auto getrennt")
 	check(game.ghost.best == null,"Geist je Auto getrennt")
+	game.select_car("wrc")
+	var paint = livery_paint(game.model)
+	game.next_livery()
+	check(game.livery_index() == 1 and paint == Color(0xf2f3f5ff) and livery_paint(game.model) != paint,"Lackierung des WRC wechselbar")
 	game.queue_free()
 	await create_timer(0.5).timeout
 	DirAccess.remove_absolute(save_file)
-	for id in ["groupB","compact"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
+	for id in ["groupB","compact","wrc"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
 	quit(1 if failed else 0)

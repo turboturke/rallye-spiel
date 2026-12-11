@@ -14,15 +14,18 @@
  *   rallyRaise: Höherlegung der Karosserie in m,
  *   view: Kamerapunkte (Modellkoordinaten, ohne Höherlegung),
  * }
+ * spec.liveries[spec.livery || 0].colors ersetzt die Farben einzelner Materialien (Lackierung).
  */
 function buildModelBody(shell, spec, data, cfg) {
   const G = CarGeometry;
   const livery = data.livery ? new THREE.TextureLoader().load(data.livery) : null;
   if (livery) livery.anisotropy = 4;
   const materials = {};
+  const scheme = (spec.liveries && spec.liveries[spec.livery || 0]) || { colors: {} };
   const material = (name) => {
     if (!materials[name]) {
-      const [color, shininess, opacity, textured] = cfg.materials[name] || cfg.materials.black;
+      const [base, shininess, opacity, textured] = cfg.materials[name] || cfg.materials.black;
+      const color = name in scheme.colors ? scheme.colors[name] : base;
       const params = { color: color === null ? cfg.paint : color, side: THREE.DoubleSide };
       if (textured && livery) params.map = livery;
       if (opacity < 1) Object.assign(params, { transparent: true, opacity, depthWrite: false });
