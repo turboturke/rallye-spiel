@@ -18,7 +18,9 @@ const Course = preload("res://scripts/course.gd")
 const Scenery = preload("res://scripts/scenery.gd")
 const Ghost = preload("res://scripts/ghost.gd")
 const Controls = preload("res://scripts/controls.gd")
-const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn")}
+const Pacenotes = preload("res://scripts/pacenotes.gd")
+const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
+	"wrc":preload("res://assets/wrc.scn")}
 const TOTAL_LAPS = 3
 const COUNTDOWN = 3.0
 const CAMERAS = ["Verfolger","Verfolger weit","Cockpit","Motorhaube"]
@@ -41,6 +43,8 @@ var car
 var scenery
 var ghost = Ghost.new()
 var controls = Controls.new()
+var pacenotes = Pacenotes.new(course)
+var voice = ""                 # Stimme für die Ansagen ("" = keine deutsche Stimme)
 var workshop
 var service
 var model: Node3D
@@ -133,10 +137,13 @@ func prepare_vehicle():
 	add_child(ghost)
 	ghost.setup(course,save_path)
 	ghost.set_enabled(options.value("ghost"))
+	voice = german_voice()
 	select_car(id if MODELS.has(id) else "groupB")
 
 func prepare_menu(feedback = Callable()):
 	ui.setup(course)
+	controls.touch = ui.touch
+	ui.touch.pressed.connect(touch_action)
 	service = ServiceMenu.new(self)
 	ui.hint_provider = service.hint
 	ui.action.connect(menu_action)
@@ -169,6 +176,46 @@ func select_car(id):
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
 		views[key] = Vector3(v[0],v[1],v[2])
+	apply_livery()
+
+## Lackierung des Autos: färbt die Lackfelder (Materialnamen aus spec.liveries) um.
+## Die Karosserie trägt verformbare Materialien (damage/bodywork.gd), dort wird
+## nur deren Lackfarbe gesetzt.
+func apply_livery():
+	var schemes = car.spec.get("liveries",[])
+	if schemes.is_empty(): return
+	var colors = schemes[livery_index() % schemes.size()].colors
+	for node in model.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var mat = node.mesh.surface_get_material(i)
+			if not mat or not colors.has(mat.resource_name): continue
+			var c = Color.hex((int(colors[mat.resource_name]) << 8) | 0xff)
+			c.a = mat.albedo_color.a
+			var active = node.get_surface_override_material(i)
+			if active is ShaderMaterial: active.set_shader_parameter("paint",c)
+			else:
+				var tinted = mat.duplicate()
+				tinted.albedo_color = c
+				node.set_surface_override_material(i,tinted)
+
+func livery_index():
+	return int(save_data.get_value("garage","livery_"+car.spec.id,0))
+
+func next_livery():
+	var schemes = car.spec.get("liveries",[])
+	if schemes.is_empty(): return
+	save_data.set_value("garage","livery_"+car.spec.id,(livery_index()+1) % schemes.size())
+	persist()
+	apply_livery()
+
+## Nächstes oder vorheriges Auto (dir = 1 bzw. -1) in der Reihenfolge von MODELS.
+func switch_car(dir):
+	var ids = MODELS.keys()
+	select_car(ids[posmod(ids.find(car.spec.id)+dir,ids.size())])
+	save_data.set_value("garage","car",car.spec.id)
+	persist()
+	reset_race()
+	show_garage()
 
 func configure_physics(id):
 	car = Car.new(Setup.build(Car.VEHICLES.data[id],save_data.get_value("abstimmung",id,{})))
@@ -191,6 +238,7 @@ func select_course(track_id, feedback = Callable()):
 		stage_environment = $WorldEnvironment.environment.duplicate()
 		stage_environment.fog_depth_begin = 3500
 		stage_environment.fog_depth_end = 85000
+	pacenotes = Pacenotes.new(course)
 	show_course()
 	ghost.setup(course,save_path)
 	ghost.set_car(car.spec,MODELS[car.spec.id])
@@ -217,6 +265,7 @@ func preview_track(action):
 	else: preview.hide()
 
 func place_car(index):
+	pacenotes.sync(index)
 	car.reset(course.points[index],course.direction(index))
 	car.sample_road(course,0.0)
 	cam_heading = car.heading
@@ -359,12 +408,7 @@ func menu_action(id):
 			if state == "menu": await iris.travel(track_menu)
 			else: track_menu()
 		"garage": await iris.travel(enter_garage)
-		"switch":
-			select_car("compact" if car.spec.id == "groupB" else "groupB")
-			save_data.set_value("garage","car",car.spec.id)
-			persist()
-			reset_race()
-			show_garage()
+		"switch": switch_car(1)
 		"settings":
 			settings_parent = state
 			if state == "menu": await iris.travel(settings)
@@ -437,6 +481,15 @@ func _input(event):
 		return
 	if not event is InputEventKey or not event.pressed or event.echo: return
 	handle_key(event.keycode)
+
+## Knöpfe der Touch-Steuerung.
+func touch_action(id):
+	match id:
+		"pause": handle_key(KEY_ESCAPE)
+		"camera": handle_key(KEY_C)
+		"reset": handle_key(KEY_R)
+		"shift_up": shift(1)
+		"shift_down": shift(-1)
 
 ## Gamepad-Aktionen ohne passende Taste der Tastatur.
 func pad_action(id):
@@ -527,11 +580,30 @@ func _physics_process(dt):
 		var after = course.nearest(car.x,car.y)
 		if course.open_stage: stage_progress(before,Vector2(car.x,car.y))
 		else: progress(after)
+		var call = pacenotes.update(int(after.x),car.speed/Car.SCALE,dt)
+		if call: announce(call)
 		var forward = Vector2.from_angle(course.direction(int(after.x)))
 		var dot = Vector2(car.vx,car.vy).dot(forward)/maxf(1,car.speed)
 		wrong_way = wrong_way+dt if car.speed > 80 and dot < -0.5 else 0
 		if wrong_way > 1 and message_time <= 0: message("Falsche Richtung!",0.5)
 	if state != "finished": ui.race_hud(self)
+
+## Beifahrer-Ansage: im Bild und, wenn gewählt und der Ton an ist, als Stimme.
+func announce(text):
+	var mode = options.value("codriver")
+	if mode == "Aus":
+		ui.codriver_panel.hide()
+		return
+	ui.pacenote(text)
+	if mode == "Stimme und Text" and voice and not $Sound.muted:
+		DisplayServer.tts_speak(text,voice,80,1.0,1.25)
+
+## Deutsche Stimme der Sprachausgabe des Systems (offline), sonst "".
+func german_voice():
+	if DisplayServer.get_name() == "headless" or not ProjectSettings.get_setting("audio/general/text_to_speech",false):
+		return ""
+	var voices = DisplayServer.tts_get_voices_for_language("de")
+	return voices[0] if not voices.is_empty() else ""
 
 func stage_progress(before, after):
 	var gates = course.data.checkpoints
@@ -595,6 +667,8 @@ func pose(dt):
 	bodywork.update(car.damage)
 
 func _process(dt):
+	ui.set_touch(ui.touch.active and state in ["countdown","racing"])
+	ui.touch.manual = car.manual
 	var testing = state == "garage" and service.bench.running
 	var source = car
 	var view = camera_mode

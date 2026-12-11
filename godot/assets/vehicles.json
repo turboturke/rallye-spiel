@@ -223,5 +223,140 @@
     "cgToRear": 1.513,
     "bumpTravel": 0.095,
     "droopTravel": 0.085
+  },
+  "wrc": {
+    "id": "wrc",
+    "name": "WRC 2017",
+    "description": "Allrad · 1,6-l-Turbo · 380 PS · 6 Gänge sequenziell",
+    "model": "wrc",
+    "length": 43.4,
+    "width": 19.7,
+    "radius": 15,
+    "wheelRadius": 3.47,
+    "visualTrack": 16.9,
+    "cameraScale": 0.9,
+    "mass": 1270,
+    "inertia": 1550,
+    "rollInertia": 420,
+    "pitchInertia": 1450,
+    "wheelbase": 2.493,
+    "cgToFront": 1.12,
+    "cgHeight": 0.5,
+    "trackFront": 1.61,
+    "trackRear": 1.61,
+    "tireRadius": 0.33,
+    "wheelInertia": 1.1,
+    "springFront": 38000,
+    "springRear": 40000,
+    "arbFront": 26000,
+    "arbRear": 8000,
+    "dampingRatio": 0.5,
+    "peakSlipAngleFront": 0.197,
+    "peakSlipAngleRear": 0.187,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1000,
+        180
+      ],
+      [
+        2500,
+        320
+      ],
+      [
+        3500,
+        430
+      ],
+      [
+        4000,
+        450
+      ],
+      [
+        5500,
+        450
+      ],
+      [
+        6000,
+        445
+      ],
+      [
+        6500,
+        410
+      ],
+      [
+        7000,
+        360
+      ],
+      [
+        7500,
+        310
+      ]
+    ],
+    "idleRpm": 1100,
+    "maxRpm": 7500,
+    "launchRpm": 5500,
+    "turboLag": 0.15,
+    "baseBoost": 0.8,
+    "engineInertia": 0.08,
+    "engineBrake": 40,
+    "gears": [
+      3.1,
+      2.25,
+      1.75,
+      1.42,
+      1.2,
+      1.03
+    ],
+    "reverseGear": 3.2,
+    "finalDrive": 4.5,
+    "driveEfficiency": 0.85,
+    "shiftUpRpm": 7100,
+    "shiftDownRpm": 4300,
+    "shiftTime": 0.05,
+    "frontDriveShare": 0.5,
+    "centerLock": 0.6,
+    "diffLockFront": 0.35,
+    "diffLockRear": 0.5,
+    "brakeTorque": 6000,
+    "brakeFront": 0.73,
+    "handbrakeTorque": 2600,
+    "dragCoeff": 0.55,
+    "maxSteer": 0.6,
+    "steerRate": 3.8,
+    "steerReturn": 5.0,
+    "steerSlipMargin": 0.22,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 10,
+    "cylinders": 4,
+    "turbo": true,
+    "maxSpeed": 587.1423163262477,
+    "cgToRear": 1.3729999999999998,
+    "bumpTravel": 0.15,
+    "droopTravel": 0.12,
+    "liveries": [
+      {
+        "name": "Blau-Weiß",
+        "colors": {
+          "carpaint": 15922165,
+          "livery1": 797291,
+          "livery2": 4037600,
+          "livery3": 797291,
+          "flare": 797291
+        }
+      },
+      {
+        "name": "Schwarz-Gelb",
+        "colors": {
+          "carpaint": 1974051,
+          "livery1": 2895411,
+          "livery2": 15909403,
+          "livery3": 15909403,
+          "flare": 1118483
+        }
+      }
+    ]
   }
 }

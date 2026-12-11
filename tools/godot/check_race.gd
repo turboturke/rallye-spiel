@@ -16,7 +16,8 @@ func check(condition, title):
 	if not condition: failed = true
 
 func press(key, enabled):
-	if keys.get(key,false) == enabled: return
+	# Godot lässt beim Fokusverlust des Fensters alle Tasten los: dann erneut drücken
+	if keys.get(key,false) == enabled and Input.is_key_pressed(key) == enabled: return
 	keys[key] = enabled
 	var event = InputEventKey.new()
 	event.keycode = key
@@ -130,6 +131,76 @@ func load_game():
 	root.add_child(game)
 	game.set_process(false)
 	game.set_physics_process(false)
+	game.voice = ""   # Test ohne Sprachausgabe
+
+func screen(index, pos, down = null):
+	var e
+	if down == null:
+		e = InputEventScreenDrag.new()
+	else:
+		e = InputEventScreenTouch.new()
+		e.pressed = down
+	e.index = index
+	# Fensterkoordinaten: ohne Bildschirm (--headless) ist das Fenster klein und wird hochskaliert.
+	e.position = root.get_final_transform() * pos
+	Input.parse_input_event(e)
+	Input.flush_buffered_events()
+
+## Touch-Steuerung: erscheint nach der ersten Berührung im Rennen, Lenken, Pedale, Pause.
+func check_touch():
+	var touch = game.ui.touch
+	var hidden = not touch.active or not touch.visible
+	game.start_race()
+	for i in 181: game._physics_process(DT)
+	game._process(DT)
+	var no_overlay = not touch.visible
+	screen(5,Vector2(640,360),true)
+	screen(5,Vector2(640,360),false)
+	game._process(DT)
+	var shown = touch.active and touch.visible
+	var b = touch.buttons()
+	var home = Vector2(200,500)
+	screen(0,home,true)
+	screen(0,home+Vector2(touch.STEER_RANGE*0.5,0))
+	screen(1,b.gas[0],true)
+	game.controls.read(game.inputs,true)
+	var steer_gas = is_equal_approx(game.inputs.steer,0.5) and game.inputs.gas == 1.0
+	screen(1,b.brake[0])
+	game.controls.read(game.inputs,true)
+	var slide = game.inputs.gas == 0.0 and game.inputs.brake == 1.0
+	screen(0,home,false)
+	screen(1,b.brake[0],false)
+	game.controls.read(game.inputs,true)
+	var released = game.inputs.steer == 0.0 and game.inputs.brake == 0.0
+	screen(2,b.pause[0],true)
+	screen(2,b.pause[0],false)
+	game._process(DT)
+	var paused = game.state == "paused" and not touch.visible
+	check(hidden and no_overlay and shown and steer_gas and slide and released and paused,
+		"Touch: nach erster Berührung sichtbar, Lenken, Gas, Pedalwechsel, Pause")
+	game.menu_action("resume")
+	touch.active = false
+	game._process(DT)
+
+## Aufschrieb der Strecke und Einstellung „Beifahrer“.
+func check_pacenotes():
+	var notes = game.pacenotes
+	var texts = " ".join(notes.calls.map(func(c): return c.text))
+	print("Aufschrieb · ",texts)
+	check(texts.count("Sprung") >= 3 and texts.count("Asphalt") == 2 and texts.count("Schotter") == 2
+		and texts.contains("Links") and texts.contains("Rechts"),"Aufschrieb mit Kurven, Sprüngen und Belagswechseln")
+	game.start_race()
+	notes.said.clear()
+	for i in 181: game._physics_process(DT)
+	game._physics_process(DT)
+	var shown = game.ui.codriver_panel.visible and game.ui.codriver.text == notes.calls[0].text
+	game.options.change("codriver","Aus")
+	game.place_car(3)
+	game._physics_process(DT)
+	game.ui.race_hud(game)
+	var silent = notes.said.size() == 2 and not game.ui.codriver_panel.visible
+	game.options.change("codriver","Stimme und Text")
+	check(shown and silent,"Erste Ansage am Start im Bild, Beifahrer abschaltbar")
 
 func check_track_features():
 	var course = game.course
@@ -188,6 +259,17 @@ func check_track_features():
 		press(KEY_V,false)
 		game._process(DT)
 
+## Lackfarbe (Material „carpaint“) des Modells nach der Lackierung.
+func livery_paint(model):
+	for node in model.find_children("*","MeshInstance3D",true,false):
+		for i in node.mesh.get_surface_count():
+			var base = node.mesh.surface_get_material(i)
+			if not base or base.resource_name != "carpaint": continue
+			var mat = node.get_surface_override_material(i)
+			if mat is ShaderMaterial: return mat.get_shader_parameter("paint")
+			return mat.albedo_color if mat else base.albedo_color
+	return Color.TRANSPARENT
+
 func run():
 	load_game()
 	await create_timer(0.15).timeout
@@ -207,8 +289,9 @@ func run():
 	await game.iris.finished
 	var pad_garage = game.state == "garage"
 	pad_tap(JOY_BUTTON_DPAD_RIGHT)
-	pad_tap(JOY_BUTTON_DPAD_RIGHT)
-	var pad_car = game.car.spec.id == "compact"
+	var pad_wrc = game.car.spec.id == "wrc"
+	pad_tap(JOY_BUTTON_DPAD_LEFT)
+	var pad_car = pad_wrc and game.car.spec.id == "compact"
 	pad_tap(JOY_BUTTON_B)
 	await game.iris.finished
 	check(stick_menu and pad_garage and pad_car and game.state == "menu","Gamepad im Menü: Kreuz, Stick, ✕ und ○")
@@ -263,7 +346,12 @@ func run():
 	check(game.camera_mode == 1 and game.get_node("Sound").muted,"Kamera und Ton umgeschaltet")
 	check_gamepad()
 	check_track_features()
+	check_pacenotes()
+	check_touch()
 	game.start_race()
+	game.pacenotes.said.clear()
+	var said = 0
+	var late_calls = 0
 	var record_laps = 0
 	var prev_gate = 0
 	var gates = 0
@@ -290,6 +378,11 @@ func run():
 		press(KEY_UP,c.speed < 95)
 		game._physics_process(DT)
 		if i % 600 == 0: await process_frame
+		if game.pacenotes.said.size() > said:
+			said = game.pacenotes.said.size()
+			var call = game.pacenotes.said.back()
+			var here = game.pacenotes.arc[int(game.course.nearest(game.car.x,game.car.y).x)]
+			if game.pacenotes.ahead(here,call.s) > game.pacenotes.LEAD_MAX+5: late_calls += 1
 		if game.state == "finished": break
 		if game.next_checkpoint > prev_gate: gates += 1
 		prev_gate = game.next_checkpoint
@@ -312,6 +405,12 @@ func run():
 	for key in keys: press(key,false)
 	check(game.state == "finished" and gates == 9 and game.laps.size() == 3,"Vollständiges Rennen mit neun Checkpoints")
 	check(had_asphalt,"Belagswechsel")
+	var notes = game.pacenotes
+	var in_order = true
+	for i in range(1,notes.said.size()):
+		if notes.calls.find(notes.said[i]) != (notes.calls.find(notes.said[i-1])+1) % notes.calls.size(): in_order = false
+	print("Beifahrer · ",notes.said.size()," Ansagen im Rennen, ",notes.calls.size()," je Runde")
+	check(in_order and late_calls == 0 and notes.said.size() >= 3*notes.calls.size()-1,"Beifahrer sagt jede Stelle der Reihe nach rechtzeitig an")
 	check(ghost_after_lap1,"Geist nach der ersten Runde gespeichert")
 	print("Geist · Vergleiche ",ghost_checks," · größte Abweichung ",ghost_error)
 	check(ghost_checks > 50 and ghost_error < 8.0,"Geist fährt die Spur der Bestrunde nach")
@@ -338,8 +437,12 @@ func run():
 	game.select_car("groupB")
 	check(game.record("best_race") == 0,"Rekorde je Auto getrennt")
 	check(game.ghost.best == null,"Geist je Auto getrennt")
+	game.select_car("wrc")
+	var paint = livery_paint(game.model)
+	game.next_livery()
+	check(game.livery_index() == 1 and paint == Color(0xf2f3f5ff) and livery_paint(game.model) != paint,"Lackierung des WRC wechselbar")
 	game.queue_free()
 	await create_timer(0.5).timeout
 	DirAccess.remove_absolute(save_file)
-	for id in ["groupB","compact"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
+	for id in ["groupB","compact","wrc"]: DirAccess.remove_absolute(save_file.get_basename()+"_ghost_"+id+".dat")
 	quit(1 if failed else 0)

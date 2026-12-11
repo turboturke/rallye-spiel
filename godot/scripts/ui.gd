@@ -3,6 +3,7 @@ extends CanvasLayer
 signal action(id)
 signal selection_changed(id)
 const Map = preload("res://scripts/minimap.gd")
+const Touch = preload("res://scripts/touch.gd")
 const GOLD = Color("#f5c542")
 const INK = Color("#172125")
 const LIGHT = Color("#cdd5d3")
@@ -19,6 +20,9 @@ var speed = Label.new()
 var surface = Label.new()
 var rpm = ProgressBar.new()
 var notice = Label.new()
+var codriver = Label.new()     # Beifahrer-Ansage
+var codriver_panel: PanelContainer
+var touch = Touch.new()         # Touch-Steuerung (Handy, Tablet)
 var times_panel: PanelContainer
 var dash_panel: PanelContainer
 
@@ -84,6 +88,15 @@ func _ready():
 	notice.anchor_right = 1
 	notice.anchor_top = 0.23
 	notice.anchor_bottom = 0.23
+	codriver_panel = hud_panel(codriver)
+	codriver.add_theme_font_size_override("font_size",26)
+	codriver.add_theme_color_override("font_color",GOLD)
+	codriver_panel.anchor_left = 0.5
+	codriver_panel.anchor_right = 0.5
+	codriver_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	codriver_panel.offset_top = 18
+	codriver_panel.hide()
+	root.add_child(touch)
 	set_hud(false)
 
 func setup(course):
@@ -92,8 +105,24 @@ func setup(course):
 	anchor(map,1,1,-map_size.x-18,-map_size.y-18)
 	map.size = map_size
 
+## Touch-Steuerung ein- oder ausblenden; die Minikarte weicht dann nach rechts oben aus.
+func set_touch(on):
+	if touch.visible == on: return
+	touch.visible = on
+	anchor(map,1,0 if on else 1,-map.size.x-18,100 if on else -map.size.y-18)
+
 func set_hud(on):
 	for item in [times_panel,dash_panel,map]: item.visible = on
+	if not on: codriver_panel.hide()
+
+## Beifahrer-Ansage oben in der Mitte anzeigen (blendet nach Pacenotes.SHOW_TIME aus).
+func pacenote(text):
+	codriver.text = text
+	var width = codriver_panel.get_combined_minimum_size().x
+	codriver_panel.offset_left = -width/2
+	codriver_panel.offset_right = width/2
+	codriver_panel.reset_size()
+	codriver_panel.show()
 
 func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
 	parameter_help = null
@@ -201,6 +230,7 @@ func race_hud(game):
 	map.ghost = game.ghost
 	map.checkpoint = game.next_checkpoint
 	map.queue_redraw()
+	if game.pacenotes.shown <= 0: codriver_panel.hide()
 
 static func time_text(seconds):
 	var ms = floori(seconds*1000)

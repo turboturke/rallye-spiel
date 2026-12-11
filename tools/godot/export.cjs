@@ -10,7 +10,7 @@ if (!output) throw new Error('Zielordner für Zwischendaten fehlt.');
 fs.mkdirSync(output, { recursive: true });
 const context = vm.createContext({ console, atob, WORLD_SCALE: 10.5, document: { createElement: () => createCanvas(1, 1) } });
 for (const name of ['lib/three.min', ...['utils','track','terrain','posts','scenery','surfaceMaterials','forest','world',
-  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','bodyGroupB','bodyCompact'
+  'carGeometry','modelBody','carModel','modelGroupBData','modelCompactData','modelWrcData','bodyGroupB','bodyCompact','bodyWrc'
 ].map(n => 'js/' + n)]) {
   vm.runInContext(fs.readFileSync(path.join(root, name + '.js'), 'utf8'), context);
 }
@@ -42,7 +42,7 @@ function exportScene(file, source) {
   function material(m) {
     if (!matIds.has(m)) {
       matIds.set(m, materials.length);
-      materials.push({ color: m.color.getHexString(), alpha: m.opacity, double: m.side === THREE.DoubleSide,
+      materials.push({ name: m.name, color: m.color.getHexString(), alpha: m.opacity, double: m.side === THREE.DoubleSide,
         cut: m.alphaTest, repeat: m.map?.wrapS === THREE.RepeatWrapping, rough: m.shininess ? Math.sqrt(2 / (m.shininess + 2)) : 1,
         normal: m.normalMap ? texture(m.normalMap) : -1,
         surface: m.roughnessMap ? texture(m.roughnessMap) : -1, heightScale: m.userData.heightScale || 0,

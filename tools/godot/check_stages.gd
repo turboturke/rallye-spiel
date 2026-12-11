@@ -66,6 +66,7 @@ func run():
 			if not is_finite(y) or y < c.meta.start_m-80 or y > c.meta.finish_m+80: failed = true
 		check(max_error < 0.1 and c.direction(end) == c.direction(end-1),"Mittellinie und offene Zielrichtung")
 		check(c.surface(c.nearest(c.points[2].x,c.points[2].y)).name == ("Asphalt" if stage=="maryhill" else "Schotter"),"Belag passt zur Beschreibung")
+		check_pacenotes(stage)
 		# Die vollständige Strecke segmentweise durch die reale Tor- und Ergebnislogik fahren.
 		g.state = "racing"
 		for i in range(1,c.points.size()):
@@ -91,6 +92,20 @@ func run():
 	g.select_course("circuit")
 	check(g.record("best_race") == 0 and g.ghost.best == null and g.get_node("Track").visible,"Rückkehr zur ursprünglichen Rundstrecke")
 	cleanup()
+
+## Beifahrer auf der offenen Prüfung: alle Ansagen einmal, in Fahrtrichtung, kein Rücksprung zum Start.
+func check_pacenotes(stage):
+	var notes = g.pacenotes
+	var ordered = true
+	for i in range(1,notes.calls.size()): ordered = ordered and notes.calls[i].s > notes.calls[i-1].s
+	notes.sync(0)
+	notes.said.clear()
+	for i in g.course.points.size(): notes.update(i,25.0,0.1)
+	var again = notes.update(0,25.0,0.1)
+	var texts = " ".join(notes.calls.map(func(c): return c.text))
+	print("Aufschrieb ",stage," · ",notes.calls.size()," Ansagen · ",texts.left(160))
+	check(not notes.closed and notes.calls.size() > 10 and ordered and notes.said.size() == notes.calls.size() and again == ""
+		and not notes.calls[-1].text.ends_with("0"),"Beifahrer-Aufschrieb der Bergprüfung · "+stage)
 
 func cleanup():
 	var stages = g.catalog.entries.keys()

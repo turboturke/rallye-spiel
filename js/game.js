@@ -355,11 +355,12 @@ class Game {
         car.z = ground;
         car.vz = 0;
         car.airborne = false;
-        // harte Landung kostet etwas Tempo
-        const loss = Utils.clamp(impact / 2000, 0, 0.15);
+        // harte Landung kostet etwas Tempo; Federweg (spec.suspensionTravel) fängt einen Teil ab
+        const hard = Math.max(0, impact - landingAbsorb(car.spec));
+        const loss = Utils.clamp(hard / 2000, 0, 0.15);
         car.vx *= 1 - loss;
         car.vy *= 1 - loss;
-        this.landingShake = Utils.clamp(impact / 150, 0, 1.5);
+        this.landingShake = Utils.clamp(hard / 150, 0, 1.5);
       }
     } else {
       // Abheben, wenn die Krümmung der Fahrbahn (2. Ableitung entlang der
@@ -796,6 +797,16 @@ function loadRecords() {
   } catch {
     return {};
   }
+}
+
+/**
+ * Sinkgeschwindigkeit (Welt-Einheiten/s), die das Fahrwerk bei der Landung
+ * ohne Tempoverlust schluckt: Bremsen der Karosserie mit LANDING_DECEL über den
+ * Federweg. Autos ohne Angabe zum Federweg schlucken nichts (wie bisher).
+ */
+const LANDING_DECEL = 4 * GRAVITY;   // m/s², zulässige Verzögerung beim Einfedern
+function landingAbsorb(spec) {
+  return spec.suspensionTravel ? Math.sqrt(2 * LANDING_DECEL * spec.suspensionTravel) * WORLD_SCALE : 0;
 }
 
 function saveRecords(records) {

@@ -110,7 +110,8 @@ func run():
 		"Prüfstand gibt Drehzahl und Last der laufenden Messung an den Kompaktmotor")
 	game.handle_key(KEY_ESCAPE)
 	check(not game.service.bench.running and game.service.last_runs.is_empty(),"Abgebrochener Lauf wird nicht als Vergleich gespeichert")
-	game.menu_action("switch")
+	game.handle_key(KEY_LEFT)
+	check(game.car.spec.id == "groupB","Fahrzeugwechsel mit ← zurück")
 	game.menu_action("dyno")
 	game.menu_action("run")
 	for i in 7200:
@@ -125,7 +126,7 @@ func run():
 	game.start_race()
 	check(game.state == "countdown" and not bench.running and game.get_node("Track").visible and not game.workshop.visible and not game.camera.environment and game.car.rpm == base.idleRpm,"Rennstart beendet die Messung und stellt Strecke und Fahrzeug wieder her")
 	dynamics(base)
-	for id in ["compact","groupB"]:
+	for id in ["compact","groupB","wrc"]:
 		var car_base = Car.VEHICLES.data[id]
 		var factory = Dyno.new()
 		var repeat = Dyno.new()

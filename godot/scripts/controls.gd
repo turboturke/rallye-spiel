@@ -13,6 +13,7 @@ extends RefCounted
 ##   Start / Options      Pause
 ##   Back / Share         Ton an/aus
 ## In Menüs: Kreuz oder linker Stick wählt, A bzw. ✕ bestätigt, B bzw. ○ zurück.
+## Touch-Steuerung: godot/scripts/touch.gd (Werte kommen über touch dazu).
 
 const STICK_DEADZONE = 0.15     # kleine Ausschläge des Sticks ignorieren
 const PEDAL_DEADZONE = 0.05     # Pedale liegen in Ruhe nicht immer genau bei 0
@@ -46,6 +47,7 @@ var stick_y = 0.0
 var gas_pedal = 0.0
 var brake_pedal = 0.0
 var pad_buttons = {}            # gehaltene Gamepad-Tasten
+var touch: Control              # Touch-Steuerung, wenn vorhanden
 
 ## Gamepad-Ereignis merken. Gibt für Menüschritte mit dem Stick die passende
 ## Taste zurück (KEY_UP/KEY_DOWN), sonst KEY_NONE.
@@ -71,17 +73,18 @@ static func deadzone(value, zone):
 	var size = absf(value)
 	return 0.0 if size <= zone else signf(value)*(size-zone)/(1-zone)
 
-## Fahreingaben füllen; Tastatur und Gamepad addieren sich.
+## Fahreingaben füllen; Tastatur, Gamepad und Touch addieren sich.
 func read(inputs, racing):
 	var key_left = Input.is_key_pressed(keys.key_left) or Input.is_key_pressed(KEY_LEFT)
 	var key_right = Input.is_key_pressed(keys.key_right) or Input.is_key_pressed(KEY_RIGHT)
 	var key_gas = Input.is_key_pressed(keys.key_gas) or Input.is_key_pressed(KEY_UP)
 	var key_brake = Input.is_key_pressed(keys.key_brake) or Input.is_key_pressed(KEY_DOWN)
-	var steer = float(key_right)-float(key_left)+deadzone(stick_x,stick_zone)
+	var on_screen = touch != null and touch.visible
+	var steer = float(key_right)-float(key_left)+deadzone(stick_x,stick_zone)+(touch.steer if on_screen else 0.0)
 	inputs.steer = clampf(steer,-1,1) if racing else 0.0
-	inputs.gas = maxf(float(key_gas),deadzone(gas_pedal,pedal_zone)) if racing else 0.0
-	inputs.brake = maxf(float(key_brake),deadzone(brake_pedal,pedal_zone)) if racing else 0.0
-	inputs.handbrake = racing and (Input.is_key_pressed(keys.key_handbrake) or held(JOY_BUTTON_A))
+	inputs.gas = maxf(maxf(float(key_gas),deadzone(gas_pedal,pedal_zone)),touch.gas if on_screen else 0.0) if racing else 0.0
+	inputs.brake = maxf(maxf(float(key_brake),deadzone(brake_pedal,pedal_zone)),touch.brake if on_screen else 0.0) if racing else 0.0
+	inputs.handbrake = racing and (Input.is_key_pressed(keys.key_handbrake) or held(JOY_BUTTON_A) or (on_screen and touch.handbrake))
 
 func look_back():
 	return Input.is_key_pressed(KEY_V) or held(JOY_BUTTON_DPAD_DOWN)

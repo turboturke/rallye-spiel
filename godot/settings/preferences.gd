@@ -3,7 +3,7 @@ const Woods = preload("res://landscape/woodland.gd")
 const Controls = preload("res://scripts/controls.gd")
 const TABS = ["Gameplay","Grafik","Sound","Eingabe"]
 const PAGES = [
-	["assist","ghost","manual","shake"],
+	["assist","ghost","manual","codriver","shake"],
 	["tree_detail_m","resolution","antialiasing","frame_limit"],
 	["muted","master_volume","motor_volume","turbo_volume","listen"],
 	["stick_zone","pedal_zone","key_gas","key_brake","key_left","key_right","key_handbrake","reset_keys"]
@@ -15,6 +15,7 @@ const OPTIONS = {
 	"assist":["Lenkhilfe","Lenkt im Drift leicht gegen und stabilisiert das Fahrzeug.",SWITCH,true,""],
 	"ghost":["Geisterauto","Zeigt deine persönliche Bestrunde als durchsichtiges Fahrzeug.",SWITCH,true,""],
 	"manual":["Schaltung","Manuell schaltest du mit Q und E oder den Schultertasten am Gamepad.",SWITCH,false,""],
+	"codriver":["Beifahrer","Sagt Kurven (1 eng bis 6 schnell), Kuppen und Sprünge an. Die Stimme kommt aus der Sprachausgabe des Systems.",["Stimme und Text","Nur Text","Aus"],"Stimme und Text",""],
 	"shake":["Kamerabewegung","Stärke der Erschütterungen durch Fahrbahn und Landungen.",LEVELS,100," %"],
 	"tree_detail_m":["Baumdetails bis","Reichweite der detaillierten Bäume. Danach beginnt die weiche Überblendung.",[],Woods.DEFAULT_DETAIL," m"],
 	"window_mode":["Fenstermodus","Randloses Vollbild nutzt die Auflösung des aktuellen Bildschirms.",[false,true],false,""],

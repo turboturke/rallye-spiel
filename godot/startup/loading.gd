@@ -7,6 +7,7 @@ const START_PACKS = [
 	["res://assets/track.scn", "Streckenmodell laden …"],
 	["res://assets/groupB.scn", "Gruppe B laden …"],
 	["res://assets/compact.scn", "Kompaktwagen laden …"],
+	["res://assets/wrc.scn", "WRC laden …"],
 ]
 
 var save_path = WindowDisplay.SAVE_PATH

@@ -103,6 +103,6 @@ def bake_turbo():
 
 
 if __name__ == "__main__":
-    for key in ("groupB", "compact"):
+    for key in ("groupB", "compact", "wrc"):
         bake_car(key, PROFILES[key])
     bake_turbo()

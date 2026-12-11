@@ -12,7 +12,8 @@ Das Spiel läuft in Godot 4.7.2 mit GDScript. Einstiegspunkt ist `godot/project.
 ## Rennen, Modelle und Strecken
 
 - `godot/scripts/game.gd` organisiert Menüs, Garage, Rennstart, Pause und Wertung. Auf dem Rundkurs zählen drei Runden mit geordneten Checkpoints. Bei den Bergprüfungen gilt die gerichtete Überquerung aller Tore bis zum Ziel.
-- `godot/scripts/controls.gd` verarbeitet Tastatur und Gamepad. Gas und Bremse liegen zwischen 0 und 1. Die Einstellungen und Rekorde werden lokal je nach Fahrzeug und Strecke gespeichert.
+- `godot/scripts/controls.gd` verarbeitet Tastatur, Gamepad und die Touch-Steuerung aus `touch.gd`. Gas und Bremse liegen zwischen 0 und 1. Die Einstellungen und Rekorde werden lokal je nach Fahrzeug und Strecke gespeichert.
+- `godot/scripts/pacenotes.gd` erzeugt die Beifahrer-Ansagen aus Streckenverlauf und Höhenprofil, auf Rundkurs und Bergprüfungen. Ändert sich eine Strecke, passt sich der Aufschrieb selbst an.
 - Modelle liegen unter `godot/assets/`. Fahrzeugnamen und Lackierungen im Spiel bleiben neutral. Für neue Assets eigene prozedurale Arbeiten oder eindeutig frei lizenzierte Vorlagen verwenden. Urheber, Lizenz und Bearbeitungen in der README dokumentieren. Quellen und Bauverfahren neuer Strecken gehören in [docs/streckenbau.md](docs/streckenbau.md).
 - Viele gleichartige Objekte über MultiMesh zeichnen. Keine Geometrien, Materialien oder Texturen pro Bild neu erzeugen.
 

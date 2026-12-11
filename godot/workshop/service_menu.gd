@@ -32,8 +32,12 @@ func overview(selected = 0):
 	var best = ui.record_text(game.record("best_race"))
 	var times = "Beste Runde   %s     Rennen   %s" % [ui.record_text(game.record("best_lap")),best]
 	if game.course.open_stage: times = "%s · Bestzeit   %s" % [game.course.meta.title,best]
-	ui.menu("GARAGE",game.car.spec.name,
-		[["switch","Fahrzeug wechseln"],["setup","Fahrzeugabstimmung"],["dyno","Leistungsprüfstand"],["main","Zum Hauptmenü"]],
+	var entries = [["switch","Fahrzeug wechseln"],["setup","Fahrzeugabstimmung"],["dyno","Leistungsprüfstand"]]
+	var schemes = game.car.spec.get("liveries",[])
+	if not schemes.is_empty():
+		entries.append(["livery","Lackierung   ·   "+schemes[game.livery_index() % schemes.size()].name])
+	entries.append(["main","Zum Hauptmenü"])
+	ui.menu("GARAGE",game.car.spec.name,entries,
 		"%s\n%s\n← → Fahrzeug wechseln · Maus ziehen zum Drehen" % [
 		game.car.spec.description,times],selected,true)
 
@@ -130,6 +134,9 @@ func action(id):
 			overview(1)
 		"cancel": overview(1)
 		"garage_home": overview(2)
+		"livery":
+			game.next_livery()
+			overview(3)
 		"dyno":
 			bench = Dyno.new()
 			reference = last_runs.get(base().id,PackedVector3Array())
@@ -147,7 +154,7 @@ func action(id):
 
 func key(code):
 	if code in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
-		if page == "": game.menu_action("switch")
+		if page == "": game.switch_car(-1 if code in [KEY_LEFT,KEY_A] else 1)
 		elif page == "fields":
 			var id = ui.buttons[ui.selected].get_meta("action")
 			if Setup.FIELDS.has(id): change(id,-1 if code in [KEY_LEFT,KEY_A] else 1)

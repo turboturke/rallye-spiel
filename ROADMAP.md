@@ -167,8 +167,8 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 - [x] 🟡 Manuelles Schalten als Option (z. B. Q/E), Ganganzeige ist schon vorhanden – _umgesetzt in Godot: Einstellung „Schaltung: Automatik/Manuell“, Q/E bzw. L1/R1, Drehzahlbegrenzer, kein Herunterschalten über die Höchstdrehzahl, im Stand bis in den Rückwärtsgang; im Renntest geprüft_
 - [x] 🔴 Geisterauto der eigenen Bestrunde – _umgesetzt in Godot (`godot/scripts/ghost.gd`, `ghost_lap.gd`, im Renntest geprüft): durchsichtiges Auto der schnellsten Runde je Auto (auch auf der Minikarte), im Spielstand gespeichert, in den Einstellungen abschaltbar_
 - [x] 🔴 Steuerung mit Gamepad – _umgesetzt in Godot (`godot/scripts/controls.gd`): Stick lenkt, R2/L2 als stufenlose Pedale, R1/L1 schalten, ✕ Handbremse, Kreuz für Kamera, Rückblick und Einstellungen, Menüs komplett bedienbar; mit simulierten Gamepad-Eingaben geprüft, mit echtem Gamepad noch anzuspielen_
-- [ ] 🟡 Steuerung per Touch auf Handy und Tablet
-- [ ] 🟡 Beifahrer-Ansagen der nächsten Kurve („Links 3, über Kuppe“)
+- [x] 🟡 Steuerung per Touch auf Handy und Tablet – _umgesetzt in Godot (`godot/scripts/touch.gd`): stufenloses Lenken durch Ziehen in der linken Bildhälfte, Gas, Bremse und Handbremse rechts (Finger kann zwischen den Pedalen rutschen), Pause, Kamera, Checkpoint und Schalten als Knöpfe, Menüs per Antippen, Querformat; mit simulierten Berührungen geprüft, auf einem echten Gerät (Android- oder Web-Export) noch anzuspielen_
+- [x] 🟡 Beifahrer-Ansagen der nächsten Kurve („Links 3, über Kuppe“) – _umgesetzt in Godot (`godot/scripts/pacenotes.gd`): Aufschrieb aus der Streckengeometrie (Kurven 1–6, Haarnadel, lang, Kuppen, Sprünge, Belagswechsel, Abstände), Ansage im Bild und per Sprachausgabe des Systems, Einstellung „Beifahrer“ (Stimme und Text, Nur Text, Aus); im Renntest geprüft, Stimme noch von Hand anzuhören_
 - [~] 🟢 Einstellungsmenü (Rundenzahl, Lautstärke, Grafikqualität) – _begonnen: „Einstellungen“ im Haupt- und Pausemenü mit Lenkhilfe und Geisterauto sowie Lautstärke und Grafikqualität (`godot/settings/`); die Rundenzahl ist offen_
 
 ### v0.3 – Mehr Inhalte
@@ -201,4 +201,4 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
      Der Maintainer entscheidet, ob ein Vorschlag nach oben in die Wünsche
      oder Meilensteine wandert oder gestrichen wird. -->
 
-_Noch keine Vorschläge._
+- **Drittes Auto: World Rally Car (2017–2021).** Allradler mit 380 PS und viel Federweg für Sprünge, eigenes prozedurales Modell (`tools/build_wrc.py`) mit Fahrer und Beifahrer und zwei in der Garage wählbaren Lackierungen. Umgesetzt im Branch `feature/fiesta-wrc`. Grund: Ein aktuelles Rallyeauto neben den beiden Klassikern; fertige Modelle auf Sketchfab erwiesen sich durchweg als Kopien aus Spielen.
