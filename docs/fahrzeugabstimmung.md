@@ -62,10 +62,35 @@ Gruppe B mit Werksgetriebe und Allroundreifen. Die letzte Spalte stammt aus eine
 | Motor | Motorleistung | Motormoment | Rollenleistung | Tempo nach 5 s |
 |---|---:|---:|---:|---:|
 | R2, 0,5 l, Sauger | 37,4 kW | 49 Nm | 30,1 kW | 35,1 km/h |
-| R5, 2,1 l, Werk | 351,9 kW | 480 Nm | 279,1 kW | 132,5 km/h |
-| V16, 10,0 l, Quad-Turbo, 2,5 bar | 1.518,2 kW | 2.662 Nm | 1.108,2 kW | 143,0 km/h |
+| R5, 2,1 l, Werk | 351,9 kW | 480 Nm | 279,1 kW | 132,7 km/h |
+| V16, 10,0 l, Quad-Turbo, 2,5 bar | 1.518,2 kW | 2.662 Nm | 1.108,2 kW | 144,7 km/h |
 
 Reproduzierbar aus dem Projektverzeichnis mit `godot --headless --path godot --script ../tools/godot/check_tuning.gd`.
+
+## Windkanal und Fahrleistungen
+
+**Windkanal.** Der Schieberegler wählt ganze km/h, die Pfeile ändern das Tempo in 5-km/h-Schritten. Unter **Strömung** lassen sich Rauch und Linien zusammen oder einzeln anzeigen. Bei Windstille verschwinden beide. Blau steht für Abtrieb und Gelb für Auftrieb. VL, VR, HL und HR bezeichnen die vier Räder in Fahrtrichtung. Bei gerader Anströmung ist die Verteilung pro Achse symmetrisch. **Übernehmen** speichert alle Änderungen am Entwurf. Mit **Zur Abstimmung** kannst du weiterarbeiten oder verwerfen.
+
+**Kräfte.** [Das Modell](../godot/workshop/aerodynamics.gd) multipliziert die wirksamen Flächen mit dem Staudruck `q = ½ ρ v²` bei 1,225 kg/m³ Luftdichte. Im Rennen bestimmt die vorwärts gerichtete Geschwindigkeitskomponente den Abtrieb. Der Widerstand folgt dem gesamten horizontalen Geschwindigkeitsvektor. Die Serienwerte für den Luftwiderstand enthalten die werksseitigen Anbauten bereits. Der Flügel ändert den Widerstand um den Unterschied zur Werkseinstellung. Der induzierte Anteil folgt [NASA Glenn, Induced Drag Coefficient](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/) mit einem angenommenen Wirkungsgrad von 0,78.
+
+Die [Fahrzeugdaten](../godot/assets/vehicles.json) enthalten geschätzte Abmessungen und Winkel. Die Modellgrenzen für beginnende Ablösung liegen bei 17° am Heckflügel und 11° am Diffusor. Der Splitter ragt bis zu 180 mm vor. Für die Hebelarme greifen die Kräfte 42 cm vor der Vorderachse, 27 cm hinter der Hinterachse sowie unter dem Fahrzeug zwischen Schwerpunkt und Hinterachse an. Die eingestellte Fahrhöhe beeinflusst Splitter und Unterboden. Die Werte sind Spielannahmen. Die Grafik behält das lackierte Fahrzeugmodell bei, die Einsteller ändern Kräfte und Strömung. Die beiden GPU-Bändergruppen folgen einer angenäherten Hüllkurve aus den gemessenen Fahrzeugprofilen. Die Bewegung läuft zur besseren Lesbarkeit verlangsamt. Wirbel, Rauch und Ablösung sind eine Visualisierung. Eine räumlich aufgelöste CFD-Berechnung, Seitenwind und Windschatten sind nicht enthalten.
+
+Die Anzeige isoliert den aerodynamischen Anteil der Radlast. Im Rennen greifen die Kraft und ihr Nickmoment am gefederten Aufbau an. Beschleunigung, Federung, Bodenwellen und Kurvenfahrt verändern die tatsächlichen Radlasten zusätzlich. In der Luft bleibt die Reifenlast null.
+
+**Getriebe.** Die automatische Auslegung sucht die Geschwindigkeit, bei der verfügbare Spitzenleistung am Rad und Fahrwiderstände auf trockenem Asphalt im Gleichgewicht liegen. Sie legt den höchsten Gang auf die Drehzahl dieser Leistung aus. Für den ersten Gang zählen auch Masse und maximales Drehmoment. Der Abstand der Gänge sinkt nach oben. Der vorletzte Gang muss rechtzeitig den Schaltpunkt erreichen. Das ist eine Auslegung für lange Geraden. Auf engen Prüfungen kann die kürzere Werksübersetzung günstiger sein. Nach einer Motoränderung lässt sich die Auslegung erneut auslösen. Umschalt vergrößert die Schrittweite der einzelnen Gänge von 0,01 auf 0,1. Die Reihenfolge bleibt auch an den Einstellgrenzen erhalten.
+
+**Traktion.** Die Regelung wertet den höchsten positiven Antriebsschlupf der belasteten Antriebsräder aus und reduziert das Motormoment. Stufe 10 zielt auf 84 % des Schlupfs bei maximaler Längskraft. Im dreisekündigen Schotterstart der Gruppe B sank der gemittelte positive Schlupf der beiden linken Räder von 1,37 auf 0,09. Der Wagen erreichte dabei 74,2 statt 73,4 km/h.
+
+**Beschleunigungstest.** Eine eigene Instanz des Rennwagens fährt mit Allroundreifen oder dem gewählten Reifensatz auf einer ebenen, trockenen Geraden mit Vollgas und Automatik. Die Simulation läuft im achtfachen Zeitraffer mit 240 Teilschritten je simulierter Sekunde. Die gelbe Kurve mittelt die Kurbelwellenleistung über 50 ms, die blaue zeigt das Tempo. Der Lauf endet nach einer Tempoänderung unter 0,15 km/h über fünf Sekunden oder spätestens nach 180 Sekunden. Ein Strich bedeutet, dass die Schwelle noch nicht erreicht wurde.
+
+| Fahrzeug mit Allroundreifen | Werk, km/h | Automatisch ausgelegt, km/h |
+|---|---:|---:|
+| Gruppe B | 214,2 | 299,6 |
+| Kompakt 16V | 193,5 | 193,4 |
+| WRC 2017 | 200,2 | 264,3 |
+| WRC 27 | 188,3 | 245,7 |
+
+Die sehr hohen Geschwindigkeiten extremer Umbauten sind Extrapolationen. Das Modell enthält keine Festigkeitsgrenzen für Reifen und Antriebsstrang. Reproduzierbar mit `godot --headless --path godot --script ../tools/godot/check_wind_tunnel.gd` und `godot --headless --path godot --script ../tools/godot/check_physics.gd`.
 
 ## Vom Servicepark ins Spiel
 

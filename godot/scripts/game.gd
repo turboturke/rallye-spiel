@@ -428,7 +428,7 @@ func reset_race():
 	message("",0)
 
 func leave_workshop():
-	if not workshop or not workshop.visible: return
+	if not workshop or (not workshop.visible and not service.tunnel): return
 	service.close()
 	workshop.hide()
 	show_course()
@@ -919,6 +919,9 @@ func _process(dt):
 	snap = false
 
 func update_garage_camera(dt):
+	if service.tunnel:
+		service.tunnel.frame(self,dt)
+		return
 	# Vom tieferen Blick auf die Fahrzeugfront in einem Bogen zur frei drehbaren Werkstattansicht.
 	garage_shot = maxf(0,garage_shot-dt)
 	var intro = smoothstep(0,1,garage_shot/GARAGE_SHOT_SECONDS)
