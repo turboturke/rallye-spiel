@@ -14,6 +14,9 @@ var torque = 0.0
 var peak_power = Vector2.ZERO   # Motordrehzahl und Rollenleistung
 var peak_torque = Vector2.ZERO
 var samples = PackedVector3Array()  # Motordrehzahl, kW, Nm
+var crank_power = Vector2.ZERO
+var crank_torque = Vector2.ZERO
+var crank_samples = PackedVector3Array()
 var elapsed = 0.0
 var remainder = 0.0
 
@@ -27,6 +30,9 @@ func start(spec):
 	wheel_speed = motor.rpm/(motor.gear_ratio(motor.gear)*Car.RPM)
 	drum_speed = wheel_speed*spec.tireRadius/RADIUS
 	samples.clear()
+	crank_samples.clear()
+	crank_power = Vector2.ZERO
+	crank_torque = Vector2.ZERO
 	peak_power = Vector2.ZERO
 	peak_torque = Vector2.ZERO
 	elapsed = 0
@@ -46,6 +52,10 @@ func step():
 	var contact_ratio = motor.spec.tireRadius/RADIUS
 	motor.wheel_omega.fill(wheel_speed)
 	motor.drivetrain(H)
+	var nm = motor.engine_torque
+	var kw = nm*motor.rpm*TAU/60000.
+	if kw>crank_power.y: crank_power = Vector2(motor.rpm,kw)
+	if nm>crank_torque.y: crank_torque = Vector2(motor.rpm,nm)
 	var wheel_moment = 0.0
 	var effective_inertia = INERTIA*contact_ratio*contact_ratio
 	for i in 4:
@@ -61,5 +71,6 @@ func step():
 	running = next_speed*motor.gear_ratio(motor.gear)*Car.RPM < motor.spec.maxRpm and alpha > 0
 	if samples.is_empty() or motor.rpm >= samples[-1].x+SAMPLE_RPM or not running:
 		samples.append(Vector3(motor.rpm,power,torque))
+		crank_samples.append(Vector3(motor.rpm,kw,nm))
 	wheel_speed = next_speed
 	elapsed += H

@@ -57,6 +57,7 @@ func set_car(car_spec, scene):
 	for i in 4:
 		wheels.append(model.find_child("Wheel%d" % i))
 		pivots.append(model.find_child("Pivot%d" % i))
+	preload("res://workshop/wheel_set.gd").fit(model,spec)
 	materials.clear()
 	make_transparent(model,{})
 	model.visible = false

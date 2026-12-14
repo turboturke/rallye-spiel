@@ -1,17 +1,84 @@
 # Fahrzeugabstimmung in der Rallye-Werkstatt
 
+## Umbauen und ausprobieren
+
+Wähle in der Garage **Motorwechsel**. Mit **Nächstes Paket** schaltest du durch neun Vorschläge vom 0,5-Liter-Zweizylinder bis zum 10-Liter-V16. Du kannst jede Zylinderzahl von 2 bis 16 und jeden Hubraum zwischen 0,5 und 10,0 Litern in 0,1-Liter-Schritten kombinieren. **Umschalt + ← / →** springt um einen Liter. Die Paketwahl behält Aufladung und Feinabstimmung bei. Für einen Sauger wählst du ausdrücklich **Saugmotor**.
+
+![Ein 6,5-Liter-V12 mit zwei Turbos im WRC 2017](spielbilder/motorwechsel.jpg)
+
+Für einen ersten Vergleich nimm den Gruppe-B-Wagen und wähle **Motorkennlinie**. Teste den unveränderten Entwurf auf dem Prüfstand, starte den Volllastlauf und warte bis zum Ende. Gehe zurück und stelle die Einlassnockenwelle versuchsweise auf +10°. Die türkise Drehmomentkurve steigt unten und fällt oben. Starte den zweiten Lauf. Wechsle bei **Diagramm** zwischen Motor und Rolle. **Esc** führt zum Entwurf zurück.
+
+Die blassen Linien im Editor zeigen die Werkskurven, auf dem Prüfstand den letzten vollständigen Lauf dieses Fahrzeugs. Gelb steht für Leistung in kW, Türkis für Drehmoment in Nm. Der Vergleich oben rechts bezieht sich auf die Spitzenwerte ab Werk. Die Drehzahlen beider Spitzen können sich unterscheiden.
+
+Über **Zur Abstimmung** kannst du weitere Baugruppen im selben Entwurf bearbeiten. **Übernehmen** speichert alle Änderungen dieses Autos. **Verwerfen und zurück** entfernt den Entwurf. Für den Serienzustand wähle **Abstimmung → Werkswerte laden → Übernehmen**. Alte Spielstände verwenden die Werkswerte für fehlende Einstellungen. Rekorde werden weiterhin je Fahrzeug, Strecke und Bedingungen gewertet. Ein Umbau legt keine eigene Bestenliste an. Bestehende Geister behalten ihre aufgezeichnete Fahrt und tragen die aktuell gewählten Räder.
+
+## Was die Motoreinstellungen bewirken
+
+![Vorschau der Kennlinie eines 5-Liter-V8 im Vergleich zum Serienmotor](spielbilder/motorkennlinie.jpg)
+
+| Einstellung | Bereich | Wirkung im Spiel |
+|---|---|---|
+| Ladedruck | 0 bis 2,5 bar Überdruck | Der Lader bestimmt, wie früh und wie lange dieser Druck zur Verfügung steht. Beim Sauger ist der Regler gesperrt. |
+| Einlassnockenwelle | −10 bis +10° | Früheres Öffnen verlagert das Drehmoment in Richtung niedriger Drehzahlen, späteres in Richtung hoher Drehzahlen. |
+| Zündwinkel | −6 bis +6° Versatz | Der günstigste Winkel hängt im Modell von Drehzahl und Ladedruck ab. Zu viel Vorzündung kostet ebenso Drehmoment wie zu wenig. |
+| Drehzahlgrenze | −800 bis +800 1/min | Verändert Begrenzer, Anfahrdrehzahl und automatische Schaltpunkte. Ein längeres Drehzahlband kann vor einer Kurve einen Schaltvorgang sparen. |
+
+Die Abstimmung orientiert sich an den Zusammenhängen zwischen [Ventilsteuerung und Zylinderfüllung](https://www.hpacademy.com/courses/efi-tuning-fundamentals/engine-management-system-tables-continuously-variable-valve-timing/) und dem [Zündwinkel für das maximale Drehmoment](https://www.hpacademy.com/courses/practical-standalone-tuning/step-8-steady-state-ignition-tuning-mbt-tuning-technique/). Die Zahlen und Druckverläufe sind Spielparameter. Sie eignen sich nicht für die Einstellung eines realen Motors.
+
+### Aufladung
+
+**Werk** behält das serienmäßige Aufladungsprinzip bei. Dazu kommen der Saugmotor und 17 Varianten mit Aufladung. Wechselt ein serienmäßiger Sauger auf einen Lader, setzt die Werkstatt zunächst 0,8 bar an.
+
+| Prinzip | Auswahl | Unterschied beim Fahren |
+|---|---|---|
+| Abgasturbine | Abgasturbo, Twin-Scroll, VTG | Unterschiedlicher Drehzahlbereich für den Druckaufbau und unterschiedliche Verzögerung beim Gasgeben. [Garrett zu Verdichterkennfeldern](https://www.garrettmotion.com/de/turbocharger-technology/how-a-turbo-works/expert/) |
+| Mehrere Turbos | Biturbo parallel oder sequenziell, zweistufig in Reihe, Tri- und Quad-Turbo | Parallele Lader teilen den Durchsatz. Bei gestaffeltem Betrieb setzen weitere Lader später ein. [BorgWarner zur zweistufigen Aufladung](https://www.borgwarner.com/docs/default-source/press-release-downloads/bw-00368_de_borgwarner_r2s_bi-vtg_turbocharger_bmw.pdf) |
+| Mechanischer Antrieb | Roots-, Schrauben-, Radialkompressor, G-Lader | Wenig Verzögerung, dafür Antriebsarbeit. Beim Radialverdichter steigt der Druck besonders stark mit der Drehzahl. [Eaton TVS](https://automotive.eaton.com/gb/en-gb/products/engine-solutions/superchargers/TVS-technology-applications/tvs-performance-automotive.html) · [Rotrex C38R](https://www.rotrex.com/wp-content/uploads/2024/10/Rotrex-Technical-Datasheet-C38R-Rev2.5.pdf) |
+| Kombiniert und elektrisch | Twincharger, Turbo mit E-Booster, E-Turbo, E-Kompressor | Ein mechanischer oder elektrischer Helfer überbrückt den langsamen Druckaufbau. Dem rein elektrischen Lader geht bei hohen Drehzahlen früher der Durchsatz aus. [BorgWarner zu elektrischer Aufladung](https://www.borgwarner.com/technologies/electric-boosting-technologies) |
+| Druckwellen | Druckwellenlader | Direkte Druckübertragung durch Abgaspulse, im Spiel mit kräftiger Mitte und abnehmendem Druck oben. |
+
+### Rechenmodell und Grenzen
+
+Ohne Motoränderung bleibt die hinterlegte Drehmomentkurve erhalten. Beim Tuning des Serienmotors skaliert das Verhältnis von neuer und ursprünglicher Zylinderfüllung diese Kurve. Bei geändertem Hubraum oder geänderter Zylinderzahl erzeugt [power_unit.gd](../godot/workshop/power_unit.gd) in Schritten von 100 1/min eine neue Volllastkurve. Für den Viertakter gilt mit dem [effektiven Mitteldruck](https://x-engineer.org/mean-effective-pressure-mep/) in bar und dem Hubraum in Litern `M = p_me · V · 100 / (4π)`. Die [Leistung](https://x-engineer.org/power-vs-torque/) folgt aus `P [kW] = M [Nm] · n [1/min] · 2π / 60000`. Die Simulation interpoliert dazwischen und berücksichtigt beim Fahren den zeitlichen Druckaufbau.
+
+Die Grundfüllung ist auf ungefähr 12 bar Mitteldruck beim Sauger ausgelegt. Der Einzelhubraum bestimmt über die angenommene Hublänge die Nenndrehzahl. Pro Liter Differenz zum Serienmotor rechnet das Modell mit 23 kg, pro Zylinder mit 4,5 kg. Motorträgheit, Motorbremse, Nick- und Gierträgheit ändern sich ebenfalls. Die statische Achslastverteilung bleibt gleich. Die Werkstatt erlaubt auch extreme Kombinationen ohne Bauraum- oder Reglementprüfung. Klopfen, thermische Grenzen, Kraftstoffqualität, elektrische Energiereserven und detaillierte Verdichterkennfelder werden vereinfacht oder ausgelassen.
+
+Die Motorraumansicht steht stellvertretend für den Umbau. Bis sechs Zylinder zeigt sie eine Reihe, darüber zwei Bänke. Sie variiert Zündanschlüsse und Laderbaugruppen. Der Klang nutzt die vorhandenen Aufnahmen mit angepasster Tonhöhe, bei großen Zylinderzahlen oktaviert. Die Ansichten sind keine maßhaltigen Konstruktionszeichnungen.
+
+### Räder, Höhe und Dämpfer
+
+| Räder und Reifen | Dämpfer und Höhe |
+|---|---|
+| ![Bronzefarbene 18-Zoll-Felge auf einem Asphaltreifen](spielbilder/radsatz.jpg) | ![Freigestelltes Federbein, Bremsscheibe und Radnabe](spielbilder/federbein.jpg) |
+
+Zur Serienfelge kommen vier Designs und Größen von 15 bis 18 Zoll. Die Radträgheit variiert je nach Ausführung. Größere Felgen lassen bei gleichem Abrollumfang weniger Reifenflanke und verringern im Modell den Schräglaufwinkel bei maximaler Seitenkraft. Die Auswahl der Reifen orientiert sich an [Michelins Rallye-Sortiment](https://www.michelinmotorsport.com/en/motorsport/browse-tyres/by-category/rally). Allround ist die bisherige Abstimmung. Schotter, Asphalt, Regen, Schnee und Schlamm verändern die Haftung je Kontaktpunkt. Bei Mischbelägen können die Räder unterschiedlich reagieren.
+
+Die Kamera schwenkt beim Wechsel der Achse zum jeweiligen Federbein. Die Druckstufe bremst das Einfedern, die Zugstufe das Ausfedern. Beide sind vorne und hinten von 60 bis 150 % des aus Feder und Aufbaudämpfung berechneten Werts einstellbar. Die Höhe ist in 5-mm-Schritten von −30 bis +40 mm wählbar. Das Modell verschiebt die Ruhelage im vorhandenen Gesamtfederweg. Eine höhere Karosserie hat mehr Einfederweg und weniger Ausfederweg. Die Zusammenhänge orientieren sich an der [Öhlins-Anleitung für verstellbare Federbeine](https://ohlins.com/storage/D5DE4F08CD203D98DDE70D7254535CD2EC967D4FDEFB866B8F91CE702E1B7170/688dda9c8332466583dab2eb1982cee1/pdf/media/2b7eb76094ce4f78b698946141e1ff39/MI_MEV%20MX00.pdf).
+
+## Vergleichsmessungen im Spiel
+
+Gruppe B mit Werksgetriebe und Allroundreifen. Die letzte Spalte stammt aus einer separaten Fahrt aus dem Stand mit Vollgas auf ebenem trockenem Asphalt. Die Traktion begrenzt, wie viel der Mehrleistung der Wagen beim Start nutzen kann.
+
+| Motor | Motorleistung | Motormoment | Rollenleistung | Tempo nach 5 s |
+|---|---:|---:|---:|---:|
+| R2, 0,5 l, Sauger | 37,4 kW | 49 Nm | 30,1 kW | 35,1 km/h |
+| R5, 2,1 l, Werk | 351,9 kW | 480 Nm | 279,1 kW | 132,5 km/h |
+| V16, 10,0 l, Quad-Turbo, 2,5 bar | 1.518,2 kW | 2.662 Nm | 1.108,2 kW | 143,0 km/h |
+
+Reproduzierbar aus dem Projektverzeichnis mit `godot --headless --path godot --script ../tools/godot/check_tuning.gd`.
+
 ## Vom Servicepark ins Spiel
 
 Peugeot Sport liefert für den 208 Rally4 unterschiedliche Asphalt- und Schotterkits. Dazu gehören Federn, Stabilisatoren für beide Achsen und Räder. Das Werkstatthandbuch führt für die hinteren Stabilisatoren Steifigkeiten in Nm/rad auf. Im Spiel werden deshalb die Radfederrate in N/mm und die zusätzliche Wanksteifigkeit des Stabilisators in kNm/rad getrennt eingestellt. Die Ausgangswerte stammen aus den jeweiligen Spielfahrzeugen. [Peugeot Sport, technische Spezifikation](https://www.media.stellantis.com/em-en/peugeot-sport/press/100th-delivery-the-peugeot-208-rally4-an-ongoing-international-success) · [208 Rally4 User Guide, Abschnitt 8.2](https://www.manualslib.com/manual/2872833/Peugeot-208-Rally-4-2021.html)
 
 | Baugruppe | Übliche Vorbereitung und Zweck | Umsetzung in der Werkstatt |
 |---|---|---|
-| Federung | Federn, Stabilisatoren und Fahrzeughöhe auf Belag, Bodenfreiheit und Lastwechsel abstimmen | Radfederrate und Wankstabilisator je Achse |
-| Dämpfer | Zug- und Druckstufe auf Aufbau- und Radbewegung abstimmen | Ein Dämpfungsmaß für die vier Radaufhängungen. Jeder Dämpfer reagiert auf die lokale Ein- und Ausfedergeschwindigkeit |
+| Federung | Federn, Stabilisatoren und Fahrzeughöhe auf Belag, Bodenfreiheit und Lastwechsel abstimmen | Radfederrate und Wankstabilisator je Achse, gemeinsame Fahrzeughöhe |
+| Dämpfer | Zug- und Druckstufe auf Aufbau- und Radbewegung abstimmen | Gemeinsames Dämpfungsmaß mit getrennter Druck- und Zugstufe pro Achse |
 | Achsgeometrie | Spur und Sturz beeinflussen Einlenken, Seitenführung und Reifenbelastung | Spur je Achse in Grad je Rad, positive Werte bedeuten Vorspur |
 | Bremsen | Bremsbalance an Haftung und dynamische Achslasten anpassen | Vorderachsanteil in Prozent, restliches Moment an der Hinterachse |
 | Kraftübertragung | Übersetzung je nach Beschleunigungsbedarf und längster Geraden wählen. Differenziale bestimmen, wie viel Drehzahlausgleich möglich ist | Achsübersetzung und Sperrwirkung an den angetriebenen Achsen, beim Allradler zusätzlich zwischen den Achsen |
-| Reifen | Druck, Mischung und Temperaturfenster auf Untergrund und erwartete Belastung abstimmen | Der vorhandene Reifen berechnet kombinierten Schlupf und lastabhängige Haftung. Reifentemperatur, Druck, Verschleiß und Sturzschub sind außerhalb dieses Modells |
+| Reifen | Druck, Mischung und Temperaturfenster auf Untergrund und erwartete Belastung abstimmen | Sechs Reifenvarianten, kombinierter Schlupf und lastabhängige Haftung. Temperatur, Druck und Sturzschub bleiben außen vor |
 
 Welche Einstellungen bei einem echten Auto verfügbar sind, hängt von Hardware und Reglement ab. Beim virtuellen Kompaktwagen lässt sich die serienmäßig offene Vorderachse innerhalb des Spielmodells sperren. [Peugeot Rally Cup, Technisches Reglement](https://www.peugeotrallycupiberia.com/wp-content/uploads/2020/08/Regulamento-Tecnico-Peugeot-Rally-Cup-Iberica-2020-EN.pdf) · [iRacing, FIA Cross Car Manual](https://s100.iracing.com/wp-content/uploads/2026/01/FIA-Cross-Car-V1.pdf)
 
@@ -35,6 +102,6 @@ Ein Volllastlauf beginnt 500 1/min über Leerlauf im vierten Gang bei aufgebaute
 
 `J_eff = Σ J_Rad+Antrieb + J_Rollen · (r_Reifen / r_Rolle)²`.
 
-Das Radmoment beschleunigt diese Trägheit in Schritten von 1/240 s. An den Rollen ergeben sich `M = J_Rollen · α_Rolle` und `P = M · ω_Rolle`. Das Diagramm zeigt kW und Nm an den Rollen über der Motordrehzahl. Die beiden Spitzen können bei unterschiedlichen Drehzahlen liegen. Das feste Lastmodell verwendet 0,15 m Rollenradius und 29 kg·m² gemeinsame Rollen- und Schwungmassenträgheit. Es setzt schlupffreien Kontakt voraus und enthält keine Schleppleistungsmessung oder atmosphärische Korrektur zur Rückrechnung auf Motorleistung.
+Das Radmoment beschleunigt diese Trägheit in Schritten von 1/240 s. An den Rollen ergeben sich `M = J_Rollen · α_Rolle` und `P = M · ω_Rolle`. Das Diagramm zeigt wahlweise kW und Nm an den Rollen oder an der Kurbelwelle über der Motordrehzahl. Die Motorwerte stammen direkt aus dem simulierten Antrieb. Die beiden Spitzen können bei unterschiedlichen Drehzahlen liegen. Das feste Lastmodell verwendet 0,15 m Rollenradius und 29 kg·m² gemeinsame Rollen- und Schwungmassenträgheit. Es setzt schlupffreien Kontakt voraus und enthält keine Schleppleistungsmessung oder atmosphärische Korrektur zur Rückrechnung auf Motorleistung.
 
 Auch bei realen Rollenprüfständen beeinflussen die eingestellte Last und die Drehzahlrampe den gemessenen Verlauf. Reproduzierbare Startbedingungen machen die Läufe innerhalb des Spiels vergleichbar. [*Influence of the Working Parameters of the Chassis Dynamometer on the Assessment of Tuning of Dual-Fuel Systems* (2022)](https://doi.org/10.3390/en15134869)

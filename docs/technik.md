@@ -10,6 +10,8 @@ Die LUT verstärkt vor allem gedeckte Farbtöne und erhöht den Mitteltonkontras
 
 Das indirekte Werkstattlicht ist mit drei Lichtreflexionen vorberechnet. Boden, Decke, Wände und Bühnenbleche haben eigene UV2-Koordinaten für den Lichtatlas. Lichtproben entlang der Bühne beleuchten das Fahrzeug beim Wechsel. Direkte Beleuchtung und lokale Reflexionssonde bleiben dynamisch.
 
+**Hinweis für macOS** · Godot 4.7.2 mit Forward+ und Metal meldete beim Beenden nach einem Garagenbesuch sieben nicht freigegebene Textur-RIDs. Das ließ sich bereits mit der isolierten Szene `workshop/garage.tscn` und einer Kamera reproduzieren. Ohne die Reflexionssonde verschwand die Meldung. Das Abschalten von SSR, Sondenschatten oder LightmapGI hatte keinen Einfluss. Die Messung beim Beenden erlaubt keine Aussage über einen laufenden Speicheranstieg.
+
 Nach einem Umbau erzeugt `godot --path godot --script ../tools/godot/bake_workshop_gi.gd` die temporäre Szene `res://workshop/gi_backszene.tscn`. Im Godot-Editor diese Szene öffnen, den Knoten **Raumlicht** auswählen und **Lightmaps backen** anklicken. Das Spiel lädt den aktualisierten Atlas aus `workshop/raumlicht.exr` und die Flächenzuordnung und Lichtproben aus `workshop/raumlicht.lmbake`. Beide Dateien gehören mit den Import-Einstellungen ins Repository.
 
 Schotter, Asphalt und Bankett lesen Normalen und Parallax-Höhen aus demselben prozeduralen Relief. [Fahraussichten der drei Strecken](landschaft-vergleich.jpg)
@@ -266,6 +268,7 @@ Das Interieur unter `godot/workshop/` ist eine prozedurale Eigenentwicklung des 
 ```sh
 godot --headless --path godot --script ../tools/godot/check_physics.gd
 godot --headless --path godot --script ../tools/godot/check_workshop.gd
+godot --headless --path godot --script ../tools/godot/check_tuning.gd
 godot --path godot --script ../tools/godot/check_race.gd
 ```
 

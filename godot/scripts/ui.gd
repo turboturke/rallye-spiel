@@ -12,8 +12,7 @@ var home = preload("res://menu/main_navigation.gd").new()
 var panel = PanelContainer.new()
 var stack = VBoxContainer.new()
 var buttons: Array[Button] = []
-var hint_provider: Callable
-var parameter_help: Label
+var dashboard
 var selected = 0
 var map = Map.new()
 var results = preload("res://scripts/results.gd").new()
@@ -136,7 +135,6 @@ func pacenote(text):
 func clear_menu():
 	home.clear()
 	panel.hide()
-	parameter_help = null
 	for child in stack.get_children():
 		stack.remove_child(child)
 		child.queue_free()
@@ -158,12 +156,12 @@ func main_menu(entries, car, track, weather, help, preferred):
 	home.configure(buttons,car,track,weather,help)
 	select(preferred)
 
-func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
+func menu(title, subtitle, entries, detail = "", preferred = 0):
 	clear_menu()
 	selected = preferred
 	panel.show()
 	panel.custom_minimum_size = Vector2(370,0)
-	anchor(panel,0,1 if garage else 0,28,-255 if garage else 28)
+	anchor(panel,0,0,28,28)
 	label(stack,title,34,GOLD)
 	var subtitle_label = label(stack,subtitle,19) if subtitle else null
 	if detail: label(stack,detail,15,LIGHT)
@@ -190,26 +188,10 @@ func menu(title, subtitle, entries, detail = "", preferred = 0, garage = false):
 				stepper.pressed.connect(action.emit.bind(entry[2+i]))
 				row.add_child(stepper)
 		else: stack.add_child(b)
-	if not garage: label(stack,"↑ ↓ wählen   ·   Enter bestätigen",13,LIGHT)
+	label(stack,"↑ ↓ wählen   ·   Enter bestätigen",13,LIGHT)
 	select(preferred)
 	panel.reset_size()
-	if garage: fit_garage()
-	panel.reset_size()
 	return subtitle_label
-
-func fit_garage():
-	if not is_node_ready() or panel.anchor_top != 1: return
-	panel.offset_top = -panel.get_combined_minimum_size().y-22
-	panel.reset_size()
-
-func parameter_hint():
-	panel.custom_minimum_size.x = 410
-	parameter_help = label(stack,"",14,LIGHT)
-	parameter_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	parameter_help.custom_minimum_size = Vector2(335,66)
-	parameter_help.size = parameter_help.custom_minimum_size
-	select(selected)
-	fit_garage()
 
 func select(index):
 	if buttons.is_empty(): return
@@ -218,9 +200,9 @@ func select(index):
 	if home.visible:
 		home.choose(selected)
 		return
-	if parameter_help:
-		parameter_help.text = hint_provider.call(buttons[selected].get_meta("action"))
-		fit_garage.call_deferred()
+	if dashboard and dashboard.visible:
+		dashboard.highlight(selected)
+		return
 	for i in buttons.size():
 		var active = i == selected
 		buttons[i].add_theme_stylebox_override("normal",box(GOLD if active else Color("#344044"),7))

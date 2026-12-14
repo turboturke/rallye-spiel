@@ -3,6 +3,8 @@ const POWER = Color("#f5c542")
 const TORQUE = Color("#6bd6c7")
 const MUTED = Color("#bfcacb")
 var bench
+var crank = false
+var preview = PackedVector3Array()
 var previous = PackedVector3Array()
 var max_rpm = 8000
 
@@ -14,10 +16,11 @@ func caption(x,y,s,color):
 	draw_string(ThemeDB.fallback_font,Vector2(x,y),s,HORIZONTAL_ALIGNMENT_LEFT,-1,12,color)
 
 func _draw():
-	var rect = Rect2(33,22,size.x-72,size.y-52)
+	var rect = Rect2(43,22,size.x-94,size.y-52)
 	var peaks = Vector2(50,100)
 	var sets = [previous]
-	if bench: sets.append(bench.samples)
+	if bench: sets.append(bench.crank_samples if crank else bench.samples)
+	else: sets.append(preview)
 	for points in sets:
 		for v in points:
 			peaks.x = maxf(peaks.x,ceilf(v.y/50)*50)
@@ -30,6 +33,8 @@ func _draw():
 		caption(0,y+3,str(roundi(peaks.x*i/2)),POWER)
 		caption(rect.end.x+4,y+3,str(roundi(peaks.y*i/2)),TORQUE)
 	var right = ceili(max_rpm/1000.0)*1000
+	for points in sets:
+		if not points.is_empty(): right = maxi(right,ceili(points[-1].x/1000.)*1000)
 	for rev in range(0,right+1,2000):
 		var x = rect.position.x+rect.size.x*rev/right
 		caption(x-5,rect.end.y+15,str(rev),MUTED)

@@ -92,6 +92,7 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	for i in 4:
 		wheels.append(hero.find_child("Wheel%d" % i))
 		pivots.append(hero.find_child("Pivot%d" % i))
+	preload("res://workshop/wheel_set.gd").fit(hero,spec)
 	if bodywork: bodywork.bind_wheels(wheels)
 	driver = Driver.new(road,spec,surfaces)
 	driver.car.water = water

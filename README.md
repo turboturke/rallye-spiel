@@ -225,9 +225,21 @@ Nach einem Umbau erzeugt `godot --path godot --script ../tools/godot/bake_worksh
 
 ## Werkstatt in Godot
 
-Die Garage hat eine Scherenhebebühne mit vier Rollenpaaren, Werkzeugwagen, Werkbänke und ein Reifenregal. Modelle und Oberflächen entstehen im Spiel prozedural.
+In der Garage kannst du alle vier Autos umbauen. Öffne **Motorwechsel** für einen neuen Motor oder wähle **Motorkennlinie**, wenn du den vorhandenen Motor abstimmen möchtest. Die Kamera fährt unter die geöffnete Haube. In der Vorschau siehst du sofort, wo Drehmoment und Leistung gegenüber dem Werkszustand steigen oder fallen.
 
-Unter **Fahrzeugabstimmung** eine Baugruppe wählen. Mit **← →**, dem Steuerkreuz oder den **− / +**-Schaltflächen einen Wert ändern. **Übernehmen** speichert alle Änderungen für das gewählte Auto. **Leistungsprüfstand → Volllastlauf starten** zeichnet Rollenleistung und Rollenmoment auf. Beim nächsten Lauf bleiben die vorigen Kurven zum Vergleich sichtbar. [Parameter, Quellen und Messverfahren](docs/fahrzeugabstimmung.md)
+| Motorwechsel im WRC 2017 | Gruppe B mit 5-Liter-V8 auf dem Prüfstand |
+|---|---|
+| [![V12 mit zwei Turbos und Kennlinien](docs/spielbilder/motorwechsel.jpg)](docs/spielbilder/motorwechsel.jpg) | [![Volllastlauf mit Motor- und Rollenwerten](docs/rollenpruefstand.jpg)](docs/rollenpruefstand.jpg) |
+
+- **Motor** · 2 bis 16 Zylinder, 0,5 bis 10 Liter, Sauger oder 17 Aufladungsvarianten. Ladedruck, Nockenwelle, Zündung und Begrenzer wirken im Rennen.
+- **Räder und Reifen** · Vier neue Felgendesigns, 15 bis 18 Zoll und sechs Reifenvarianten für wechselnde Bedingungen.
+- **Dämpfer und Höhe** · Bei abgenommenem Rad siehst du Federbein und Bremse. Stelle Druck- und Zugstufe je Achse sowie die Fahrzeughöhe ein.
+
+Ändere Werte mit **← / →**, dem Steuerkreuz oder **− / +**. Über **Zur Abstimmung** kombinierst du mehrere Änderungen. Einen Motorentwurf kannst du vor dem Speichern auf dem **Leistungsprüfstand** testen. **Übernehmen** speichert alle Änderungen für das gewählte Auto. [Bedienung, Kennlinien, Messwerte und Quellen](docs/fahrzeugabstimmung.md)
+
+**Messbeispiel im Spiel** · Beim Gruppe-B-Wagen hebt eine Einstellung von +30 mm den Schwerpunkt von 450 auf 480 mm. Ein- und Ausfederweg ändern sich von 115/105 auf 145/75 mm. Bei 0,15 m/s Ausfedergeschwindigkeit senken 125 % Zugstufe vorne die Radlast vorne rechts von 2.710 auf 2.584 N. Bei gleicher Einfedergeschwindigkeit senken 75 % Druckstufe hinten die Radlast hinten links von 2.989 auf 2.874 N. Der Abrollumfang bleibt bei Felgenwechseln gleich. Das Modell multipliziert die lokale Haftung zum Beispiel auf trockenem Asphalt mit 1,15 für Asphaltreifen und auf nassem Asphalt mit 1,20 für Regenreifen. Reproduzierbar mit [check_tuning.gd](tools/godot/check_tuning.gd).
+
+Motorraum, Haubenmechanik, Federbein, Bremsanlage und Radsätze sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes. Die Motorraumansicht nutzt die Geometrie aus dem Einstellungsmenü als Grundlage.
 
 ## Features
 
