@@ -50,7 +50,7 @@ const OPTIONS = {
 	"muted":["Stummschaltung","Schaltet den gesamten Spielton stumm. Auch während der Fahrt mit M.",SWITCH,false,""],
 	"master_volume":["Gesamtlautstärke","Regelt die Lautstärke aller Spielgeräusche.",LEVELS,100," %"],
 	"motor_volume":["Motor","Lautstärke des Motorgeräuschs beim Fahren und auf dem Prüfstand.",LEVELS,100," %"],
-	"turbo_volume":["Turbolader","Lautstärke von Verdichterpfeifen und Druckablass bei Fahrzeugen mit Turbolader.",LEVELS,100," %"],
+	"turbo_volume":["Aufladung","Lautstärke von Turbo, Kompressor, elektrischen Ladern und Druckablass.",LEVELS,100," %"],
 	"listen":["Klangprobe","Der gewählte Motor dreht kurz hoch und geht in den Schubbetrieb."],
 	"stick_zone":["Lenkstick · Totzone","Kleine Bewegungen um die Mittelstellung des Gamepad-Sticks ignorieren.",[0,5,10,15,20,25,30],15," %"],
 	"pedal_zone":["Pedale · Totzone","Unbeabsichtigtes Gas oder Bremsen bei ruhenden Gamepad-Triggern unterdrücken.",[0,5,10,15,20,25],5," %"],

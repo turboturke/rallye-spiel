@@ -2,6 +2,12 @@
 
 ## Noch nicht veröffentlicht
 
+### Motorakustik
+
+- Alle Motoren von zwei bis sechzehn Zylindern erhalten eigene Zündmuster. Der V8 bietet Crossplane und Flatplane mit getrennten Abgassträngen. Die Garage zeigt die Zündfolge und spielt den Entwurf mit **K** vor.
+- Turbo, Kompressor, elektrische Lader, kombinierte Systeme und Druckwellenlader folgen der eingebauten Aufladung. Der WRC 27 knattert beim Lupfen mit aufgebautem Ladedruck. Der Lautstärkeregler **Aufladung** übernimmt den bisherigen Turbowert.
+- [Hörvergleich mit dreizehn Spielaufnahmen und Messungen](docs/motorklang.md)
+
 ### Garage und Fahrzeugabstimmung
 
 - [Neue Garage](docs/fahrzeugabstimmung.md) mit schwenkender Kamera, animierter Motorhaube und Detailansichten von Motor, Radsatz, Bremse und Federbein.

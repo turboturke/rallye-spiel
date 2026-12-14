@@ -43,7 +43,7 @@ Ohne Motoränderung bleibt die hinterlegte Drehmomentkurve erhalten. Beim Tuning
 
 Die Grundfüllung ist auf ungefähr 12 bar Mitteldruck beim Sauger ausgelegt. Der Einzelhubraum bestimmt über die angenommene Hublänge die Nenndrehzahl. Pro Liter Differenz zum Serienmotor rechnet das Modell mit 23 kg, pro Zylinder mit 4,5 kg. Motorträgheit, Motorbremse, Nick- und Gierträgheit ändern sich ebenfalls. Die statische Achslastverteilung bleibt gleich. Die Werkstatt erlaubt auch extreme Kombinationen ohne Bauraum- oder Reglementprüfung. Klopfen, thermische Grenzen, Kraftstoffqualität, elektrische Energiereserven und detaillierte Verdichterkennfelder werden vereinfacht oder ausgelassen.
 
-Die Motorraumansicht steht stellvertretend für den Umbau. Bis sechs Zylinder zeigt sie eine Reihe, darüber zwei Bänke. Sie variiert Zündanschlüsse und Laderbaugruppen. Der Klang nutzt die vorhandenen Aufnahmen mit angepasster Tonhöhe, bei großen Zylinderzahlen oktaviert. Die Ansichten sind keine maßhaltigen Konstruktionszeichnungen.
+Die Motorraumansicht steht stellvertretend für den Umbau. Bis sechs Zylinder zeigt sie eine Reihe, darüber zwei Bänke. Sie variiert Zündanschlüsse und Laderbaugruppen. Unter **Motorwechsel** und **Motorkennlinie** spielt **K** den Entwurf vor. Jede Zylinderzahl hat eine eigene Zündfolge. Beim V8 kannst du zusätzlich zwischen Crossplane und Flatplane wählen. [Hörvergleich und Messwerte](motorklang.md) Die Ansichten sind keine maßhaltigen Konstruktionszeichnungen.
 
 ### Räder, Höhe und Dämpfer
 

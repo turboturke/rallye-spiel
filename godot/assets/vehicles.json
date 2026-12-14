@@ -367,6 +367,7 @@
   },
   "wrc27": {
     "id": "wrc27",
+    "antiLag": true,
     "name": "WRC 27",
     "description": "Allrad · 1,6-l-Turbo · 307 PS · 5 Gänge sequenziell",
     "model": "wrc27",
