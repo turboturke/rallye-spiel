@@ -22,14 +22,6 @@ Version 0.2.3.1 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung ver
 
 Zum Spielen brauchst du keine Internetverbindung. Unter **Updates** prüft das Spiel auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
-## Hauptmenü
-
-![Der Gruppe-B-Wagen driftet durch eine Staubwolke. Am unteren Bildrand stehen die Menüpunkte nebeneinander, oben rechts ist die Eifel mit drei Runden ausgewählt.](docs/spielbilder/hauptmenue.jpg)
-
-Eray fand, das Spiel sehe wie ein Mobile Game aus. Vermutlich lag dieser Eindruck am bisherigen Hauptmenü. Janne hatte die Idee, die Menüpunkte nebeneinander am unteren Bildschirmrand anzuordnen. So bleibt die Sicht auf den Drift frei.
-
-Oben rechts siehst du die gewählte Strecke, die Distanz bei Rundkursen sowie Tageszeit und Wetter. Über der Menüleiste stehen die Daten deines Garagenwagens. Mit **← / →**, **A / D** oder dem linken Stick wechselst du die Auswahl. **Enter** oder **A / ✕** bestätigt sie. Die Steuerungshilfe öffnest du mit **F1**, **Y / △** oder per Klick auf **Steuerung**.
-
 Der [Schriftzug](godot/menu/rallye.svg) und die [Menüsymbole](godot/menu/main_navigation.gd) sind Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes.
 
 ## Vier Strecken
