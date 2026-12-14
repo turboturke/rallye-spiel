@@ -346,6 +346,18 @@ Aus dem Reglement übernommen: Mindestgewicht 1230 kg ohne Besatzung, 33-mm-Begr
 
 Quellen: [WRCWings: What the 2027 Technical Regulations tell us about the WRC27 cars](https://www.wrcwings.tech/2026/10/27/what-the-2027-technical-regulations-tell-us-about-the-wrc27-cars/) (Zusammenfassung von Anhang J, Artikel 262), [WRCWings: Details des 2027er Testwagens](https://www.wrcwings.tech/2026/11/11/2027-toyota-gr-yaris-rally1-details/), [Grande Prêmio](https://grandepremio.com/en/rally/fia-overhauls-wrc-for-2027-with-new-titles-cheaper-rally1-cars-and-more-power/), [RTR Sports: Rally1 cars](https://rtrsports.com/en/blog/rally1-cars-2025/), Wikipedia [„Group Rally1“](https://en.wikipedia.org/wiki/Group_Rally1).
 
+### Rennfahrer im S1 und in der Garage
+
+| Am Steuer des Gruppe-B-Wagens | Beim Rundgang durch die Garage |
+|---|---|
+| ![Fahrer am Steuer des S1, durch das Seitenfenster gesehen](docs/spielbilder/rennfahrer-s1.jpg) | ![Fahrer auf dem Weg am Reifenregal vorbei](docs/spielbilder/rennfahrer-garage.jpg) |
+
+Im Rennen und im Menüfilm bewegt der Fahrer die Arme mit dem Lenkeinschlag und dreht den Kopf in die Kurve. In der Cockpitansicht bleiben die Handschuhe sichtbar. In der Garage ist der Fahrersitz leer. Dort geht der Fahrer zwischen Hebebühne, Werkzeugwagen und Werkbank um das Auto herum.
+
+Modell, Skelett, Texturen und Gehbewegung stammen aus der für das Projekt bereitgestellten Datei `Meshy_AI_racing_driver_rigged_20261214_animate.glb`. Sie enthält keine Angaben zum Urheber oder zur Lizenz für die Weitergabe. Vor einer öffentlichen Veröffentlichung sind die Nutzungsrechte zu klären. Die Sitzhaltung, die Armbewegungen und der Rundgang entstehen in `godot/scripts/racing_driver.gd`.
+
+Das Spiel lädt die gepackte Szene `godot/assets/racing_driver.scn` mit verkleinerten Texturen. Für einen erneuten Import die Originaldatei lokal als `models/rennfahrer.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_driver.gd` ausführen.
+
 ### Fahrzeugmodelle
 
 Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell entsteht ohne Vorlage aus dem Blender-Generator `tools/wrc27/rally_car_wrc27.py` (fiktiver Dreitürer nach den Eckmaßen des Rally1-Reglements ab 2027: Länge 4,30 m, Breite 1,87 m, Radstand 2,62 m; eingeformte Verbreiterungen, Heckflügel, Innenraum mit Käfig, sichtbares Fahrwerk). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code. `tools/convert_wrc27.py` übernimmt ihn unverändert und bereitet ihn für das Spiel auf: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Lackfelder für die Lackierungen, Fahrer und Beifahrer auf den Schalensitzen, Kennzeichen- und Startnummernflächen statt der Platzhalter-Decals, Dreiecke von rund 280 000 auf 100 000 reduziert. Das Reserverad unter dem Kofferraumboden, die Kollisionshülle und die Radträger entfallen.
