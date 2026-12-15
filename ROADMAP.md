@@ -2,7 +2,7 @@
 
 Diese Datei gehört dem **Maintainer**. Hier steht, wohin sich Rallye 3D entwickeln soll.
 
-**Stand [0.2.3.1](CHANGELOG.md) · 14. Dezember 2026** · [Release-Abgleich #117](https://github.com/turboturke/rallye-spiel/issues/117)
+**Stand [0.2.4](CHANGELOG.md) · 15. Dezember 2026** · [Release-Abgleich #126](https://github.com/turboturke/rallye-spiel/issues/126)
 
 **Status:** `[ ]` offen · `[~]` in Arbeit (Issue verlinken) · `[x]` erledigt
 **Priorität:** 🔴 hoch · 🟡 mittel · 🟢 niedrig
@@ -163,7 +163,7 @@ _Umgesetzt: „Kompakt 16V“ nach dem Vorbild des Corsa B GSi 16V (80 kW/109 PS
 **Hinweise:** Wie beim Gruppe-B-Auto gilt: Vor einer Veröffentlichung klären, ob die originalgetreue Form eines echten Autos rechtlich in Ordnung ist. Im Spiel heißt das Auto deshalb neutral „Kompakt 16V“.
 
 ### [x] 🟡 Vollständiges Startmenü mit „Fahren“ und „Garage“
-_Im [Hauptmenü](godot/scripts/game.gd) fährt das ausgewählte Auto die Schieferkehre in Zeitlupe. Wetter und Tageszeit folgen der Streckenauswahl. In der [Garage](godot/workshop/service_menu.gd) lassen sich Wagen, Lackierung und Abstimmung wählen und die Leistung auf dem Prüfstand messen. Die Desktop-Pakete bieten im Hauptmenü eine manuelle Update-Suche._
+_Im [Hauptmenü](godot/scripts/game.gd) fährt das ausgewählte Auto die Schieferkehre in Zeitlupe. Wetter und Tageszeit folgen der Streckenauswahl. In der [Garage](README.md#werkstatt-in-godot) lassen sich Wagen, Lackierung und Abstimmung wählen. Motorwechsel, Leistungsprüfstand, Beschleunigungstest und [Windkanal](README.md#windkanal-und-fahrleistungen) stehen für alle fünf Fahrzeuge bereit. Die Desktop-Pakete bieten im Hauptmenü eine manuelle Update-Suche._
 > „Ein vollständiges Startmenü mit der Auswahl Fahren und Garage. In der Garage ist mit den Pfeiltasten die Autoauswahl steuerbar.“
 
 **Ausgangslage:** Früher wurde das Auto direkt im Startbildschirm gewechselt. Ein richtiges Menü ist übersichtlicher und lässt Platz für weitere Punkte.
@@ -218,10 +218,10 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 ### v0.3 – Mehr Inhalte
 - [x] 🟡 Weitere Strecken und ein Menü zur Streckenwahl – _Die [Streckenauswahl](README.md#vier-strecken) zeigt Schotterpiste, Maryhill Loops, Pikes Peak · Klassik und Eifel · Mühlenbach mit Karte und Höhenprofil. Der [Streckenbau](docs/streckenbau.md) ist dokumentiert._
 - [x] 🟡 Wetter und Tageszeit (Regen, Schnee, Abenddämmerung)
-  - [x] [Dämmerung](https://github.com/turboturke/rallye-spiel/pull/77) mit Scheinwerfern, Lichtkegeln, dynamischen Schatten und Bremslicht an allen vier Autos.
+  - [x] [Dämmerung](https://github.com/turboturke/rallye-spiel/pull/77) mit Scheinwerfern, Lichtkegeln, dynamischen Schatten und Bremslicht an allen fünf Autos.
   - [x] [Regen](https://github.com/turboturke/rallye-spiel/pull/81) bei Tag und Dämmerung auf allen vier Strecken und im Menüfilm. Die Pfützen verändern Haftung und Rollwiderstand je Rad. Auf Schotter fliegt Schlamm, auf Asphalt sprüht Wasser. [Spritzschmutz](https://github.com/turboturke/rallye-spiel/pull/86) sammelt sich an Karosserie und Felgen.
   - [x] [Schnee](README.md#fahren-im-schnee) auf allen vier Strecken und im Menüfilm. Schneefall, Schneewälle, Pulverschnee und Profilspuren begleiten die Fahrt. Haftung und Rollwiderstand hängen von der Schneetiefe ab. Eigene Zeiten und Geister für den Winter.
-- [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften – _Gruppe B, Kompakt 16V, WRC 2017 und WRC 27 stehen in der Garage zur Wahl. Alle vier haben eigene Antriebs- und Fahrwerksdaten._
+- [x] 🟢 Mehrere Autos mit unterschiedlichen Fahreigenschaften – _Gruppe B, Kompakt 16V, WRC 2017, WRC 27 und [Futuro 2000 GLX](README.md#futuro-2000-glx) stehen in der Garage zur Wahl. Alle fünf haben eigene Antriebs- und Fahrwerksdaten. Beim Futuro lässt sich zusätzlich die Hinterachslenkung anpassen._
 - [x] 🟢 Zuschauer und mehr Streckendeko – _Auf der Schotterpiste stehen 457 [animierte Zuschauer](https://github.com/turboturke/rallye-spiel/pull/79). Im Menüfilm verfolgen acht Gruppen den Drift, zwölf weitere Menschen stehen auf der Fahrbahn. Sie laufen zur Seite oder weichen mit einem Hechtsprung aus. Bei Regen tragen einige am Rand Schirme. Absperrbänder, Pavillons, Richtungstafeln und Strohballen markieren Zuschauerbereiche und Kurven._
 
 ### v1.0 – Fertiges Spiel
