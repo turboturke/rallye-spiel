@@ -24,6 +24,10 @@ Das Spiel läuft in Godot 4.7.2 mit GDScript. Einstiegspunkt ist `godot/project.
 3. Änderungen am zentralen Spielablauf klein halten. Vor dem Pull Request auf den aktuellen Stand von `main` rebasen. Im Pull Request Änderungen, Zweck, Issue und Tests dokumentieren. Keine persönlichen Daten in Commits, Code oder Issues.
 4. Ziele, Wünsche und Prioritäten der [Roadmap](ROADMAP.md) gehören dem Maintainer. Status aktualisieren und neue Vorschläge unter „Vorschläge von Mitwirkenden“ eintragen.
 
+## Releases
+
+Für jede GitHub-Release die drei Pakete für macOS, Windows und Browser aus demselben Commit bauen und zusammen veröffentlichen. Das Web-ZIP über einen lokalen Webserver bis zum Menüfilm testen. Anleitung und gemeinsamer Veröffentlichungsbefehl unter [Release-Pakete bauen](docs/technik.md#release-pakete-bauen).
+
 ## Testen
 
 Aus dem Repository-Verzeichnis:

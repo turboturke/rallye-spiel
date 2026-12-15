@@ -1,6 +1,6 @@
 # Rallye 3D – Schotterpiste
 
-**[Rallye 3D 0.2.4 für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/tag/v0.2.4)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
+**[Rallye 3D 0.2.4 für macOS, Windows und Browser herunterladen](https://github.com/turboturke/rallye-spiel/releases/tag/v0.2.4)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
 
 ![Der schwarze Futuro 2000 GLX zieht beim Drift durch die Schieferkehre eine breite Staubfahne hinter sich her.](docs/spielbilder/futuro-drift.jpg)
 
@@ -23,7 +23,15 @@ Der **[Futuro 2000 GLX](#futuro-2000-glx)** bringt 4.000 PS auf alle vier Räder
 
 ## Losfahren
 
-**Schon installiert?** Öffne im Hauptmenü **Updates**. Alternativ kannst du die neue Version direkt herunterladen. Die gespeicherten Rekorde, Abstimmungen und Einstellungen bleiben erhalten.
+**Im Browser spielen** · Das [Web-ZIP](https://github.com/turboturke/rallye-spiel/releases/download/v0.2.4/Rallye3D-0.2.4-web.zip) vollständig entpacken. Im entpackten Ordner mit Python 3 einen lokalen Webserver starten und [das Spiel öffnen](http://127.0.0.1:8000/). Unter Windows kannst du `python3` durch `py` ersetzen.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+Der Browser benötigt WebGL 2 und WebAssembly. Das Spiel läuft über den lokalen Server auch ohne Internet. Ein Doppelklick auf `index.html` reicht nicht aus. Spielstände liegen im Browserprofil und sind an die Webadresse gebunden.
+
+**Desktop bereits installiert?** Öffne im Hauptmenü **Updates**. Alternativ kannst du die neue Version direkt herunterladen. Die gespeicherten Rekorde, Abstimmungen und Einstellungen bleiben erhalten.
 
 1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
