@@ -6,6 +6,8 @@ In **Garage → Motorwechsel** kannst du den Entwurf über **Klangprobe** oder *
 
 ## Hörvergleich aus dem Spiel
 
+Beim [NEBULA XR-4000 im Futuro 2000 GLX](audio/nebula-xr-4000.m4a) hörst du neben der Zündfolge des V12 zwei leicht gegeneinander verstimmte Verdichterwellen und ein gefiltertes Strömungsgeräusch. Drehzahl und Ladedruck bestimmen die Tonhöhe. Wenn du das Gas wegnimmst, läuft die Turbine nach. Der Lautstärkeregler für die Aufladung erfasst auch diese Stimme. Die Schleife entsteht offline mit `godot --headless --path godot --script ../tools/godot/bake_nebula.gd`.
+
 Wähle acht Zylinder, fünf Liter Hubraum und einen Saugmotor. Schalte zwischen **Crossplane** und **Flatplane** um. Achte beim gleichmäßig gehaltenen Gas auf das tiefe Pulsieren unter dem höheren Motorton. Wähle dann den Roots-Kompressor und vergleiche sein drehzahlgebundenes Singen mit dem Auslaufen des Turbos beim Lupfen.
 
 | Vergleich | Aus dem Godot-Mixer aufgenommen |

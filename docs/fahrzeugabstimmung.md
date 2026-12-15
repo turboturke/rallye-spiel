@@ -55,6 +55,12 @@ Zur Serienfelge kommen vier Designs und Größen von 15 bis 18 Zoll. Die Radträ
 
 Die Kamera schwenkt beim Wechsel der Achse zum jeweiligen Federbein. Die Druckstufe bremst das Einfedern, die Zugstufe das Ausfedern. Beide sind vorne und hinten von 60 bis 150 % des aus Feder und Aufbaudämpfung berechneten Werts einstellbar. Die Höhe ist in 5-mm-Schritten von −30 bis +40 mm wählbar. Das Modell verschiebt die Ruhelage im vorhandenen Gesamtfederweg. Eine höhere Karosserie hat mehr Einfederweg und weniger Ausfederweg. Die Zusammenhänge orientieren sich an der [Öhlins-Anleitung für verstellbare Federbeine](https://ohlins.com/storage/D5DE4F08CD203D98DDE70D7254535CD2EC967D4FDEFB866B8F91CE702E1B7170/688dda9c8332466583dab2eb1982cee1/pdf/media/2b7eb76094ce4f78b698946141e1ff39/MI_MEV%20MX00.pdf).
 
+## Hinterachslenkung im Futuro 2000 GLX
+
+Öffne **Garage → Abstimmung → Achsgeometrie → Hinterachslenkung**. Ab Werk lenkt die Hinterachse mit 4 % des vorderen Lenkwinkels mit. Bei 20° vorn sind das 0,8° hinten, jeweils bezogen auf die Achsmitte. Die beiden Räder einer Achse erhalten leicht unterschiedliche Winkel, damit sie um denselben Kurvenmittelpunkt rollen. Die Vorspur lässt sich davon unabhängig einstellen.
+
+Mit **←** kommst du über **Aus** bis zu **10 % Gegenlenken** für engere Kurven. Mit **→** erreichst du bis zu **10 % Mitlenken** für ruhigere Richtungswechsel. Bestätige mit **Übernehmen**. Der Menüfahrer verwendet anschließend dieselbe Einstellung.
+
 ## Vergleichsmessungen im Spiel
 
 Gruppe B mit Werksgetriebe und Allroundreifen. Die letzte Spalte stammt aus einer separaten Fahrt aus dem Stand mit Vollgas auf ebenem trockenem Asphalt. Die Traktion begrenzt, wie viel der Mehrleistung der Wagen beim Start nutzen kann.

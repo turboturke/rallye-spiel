@@ -32,6 +32,7 @@ var airborne: bool
 var landing_speed: float
 var yaw_rate: float
 var steer_angle: float
+var rear_steer: float
 var steer_assist = true
 var manual = false   # manuelle Schaltung (shift), sonst Automatik
 var brake_declutch = true   # Einstellung: beim Bremsen auskuppeln (Motor fällt in den Leerlauf)
@@ -105,6 +106,7 @@ func _init(data):
 	spec = data
 	aero = Aero.new(spec)
 	traction = spec.get("traction",0.)
+	rear_steer = spec.get("rearSteer",0.)
 	collision_half = Vector2(spec.length,spec.width)*0.5/SCALE
 	collision_radius_world = collision_half.length()*SCALE
 	var s = spec
@@ -474,10 +476,12 @@ func step(h, inputs, surface, slope):
 	var returning = absf(target) < absf(steer_angle) or signf(target) != signf(steer_angle)
 	steer_angle = move_toward(steer_angle, target, h * (s.steerReturn if returning else s.steerRate))
 	var tangent = tan(steer_angle)
-	for i in 2:
-		steer_wheel[i] = toe[i]+damage.alignment[i]+atan(s.wheelbase * tangent / (s.wheelbase - wheel_y[i] * tangent))
-
-	for i in range(2,4): steer_wheel[i] = toe[i]+damage.alignment[i]
+	# Gemeinsamer Momentanpol beider Achsen. Mitlenken vergrößert den Kurvenradius.
+	var rear_tangent = tan(steer_angle*rear_steer)
+	for i in 4:
+		var axle = tangent if i<2 else rear_tangent
+		var radius = s.wheelbase-wheel_y[i]*(tangent-rear_tangent)
+		steer_wheel[i] = toe[i]+damage.alignment[i]+atan(s.wheelbase*axle/radius)
 
 	# Pedale 0 … 1 (Tastatur liefert true/false); mit Automatik ist im Rückwärtsgang die Bremse das Gas
 	var gas = clampf(float(inputs.gas), 0, 1)

@@ -10,12 +10,13 @@ const GROUPS = {
 	"Motorwechsel": ["cylinders","displacement","charger","flatplane"],
 	"Motorkennlinie": ["boostBar","cam","ignition","limiter"],
 	"Räder und Reifen": ["rim","rimInch","compound"],
-	"Achsgeometrie": ["toeFront","toeRear"],
+	"Achsgeometrie": ["toeFront","toeRear","rearSteer"],
 	"Bremsen und Antrieb": ["brakeFront","finalDrive","diffLockFront","centerLock","diffLockRear"],
 	"Getriebe": ["finalDrive","ratio1","ratio2","ratio3","ratio4","ratio5","ratio6","traction"],
 	"Windkanal": ["wingTrim","splitterTrim","diffuserTrim"],
 }
 const FIELDS = {
+	"rearSteer": {"name":"Hinterachslenkung","step":.02,"min":-5,"max":5,"scale":100,"unit":"%","help":"Anteil des vorderen Lenkwinkels. Gegenlenken macht den Wagen agiler, Mitlenken stabilisiert ihn."},
 	"traction": {"name":"Traktionskontrolle","step":.1,"min":0,"max":10,"scale":100,"unit":"%","help":"Reduziert bei Schlupf das Antriebsmoment. Höhere Werte greifen früher ein."},
 	"wingTrim": {"name":"Heckflügel","step":1,"min":0,"max":26,"scale":1,"unit":"°","help":"Ab 17° kann die Strömung abreißen."},
 	"splitterTrim": {"name":"Frontsplitter","step":.005,"min":0,"max":36,"scale":1000,"unit":"mm","help":"Überstand der Frontlippe."},
@@ -94,6 +95,7 @@ const FIELDS = {
 }
 
 static func available(base, key):
+	if key=="rearSteer": return base.has(key)
 	if key in Transmission.KEYS: return Transmission.KEYS.find(key)<base.gears.size()
 	if key in ["centerLock","diffLockRear"]: return base.frontDriveShare < 1
 	return FIELDS.has(key)
@@ -105,6 +107,7 @@ static func origin(base,key):
 	return base.get(key,0.0)
 
 static func maximum(base,key,steps={}):
+	if key in ["rearSteer","traction","charger"]: return FIELDS[key].max-roundi(origin(base,key)/FIELDS[key].step)
 	if key in Transmission.KEYS: return Transmission.limits(base,steps,Transmission.KEYS.find(key)).y
 	if key=="finalDrive": return floori((7.5-base.finalDrive)*10.+.0001)
 	if key.ends_with("Trim"): return FIELDS[key].max-roundi(origin(base,key)/FIELDS[key].step)
@@ -115,6 +118,8 @@ static func maximum(base,key,steps={}):
 	return last
 
 static func minimum(base, key,steps={}):
+	if key=="charger" and base.has(key): return 1-int(base.charger)
+	if key in ["rearSteer","traction"]: return FIELDS[key].min-roundi(origin(base,key)/FIELDS[key].step)
 	if key in Transmission.KEYS: return Transmission.limits(base,steps,Transmission.KEYS.find(key)).x
 	if key=="finalDrive": return ceili((2.-base.finalDrive)*10.-.0001)
 	if key.ends_with("Trim"): return -roundi(origin(base,key)/FIELDS[key].step)
@@ -138,12 +143,18 @@ static func clean(base, raw):
 	return settings
 
 static func value(base, steps, key):
+	if key in ["traction","rearSteer"]:
+		var step = FIELDS[key].step
+		return (roundi(origin(base,key)/step)+steps.get(key,0))*step
 	return origin(base,key)+steps.get(key,0)*FIELDS[key].step
 
 static func display(base, steps, key):
 	var v = value(base,steps,key)
 	if key in Transmission.KEYS: return String.num(v,3).replace(".",",")
 	match key:
+		"rearSteer":
+			if is_zero_approx(v): return "Aus"
+			return "%s  %.0f %%" % ["Mitlenken" if v>0 else "Gegenlenken",absf(v)*100.]
 		"traction": if v==0: return "Aus"
 		"flatplane": return "Flatplane" if v else "Crossplane"
 		"charger": return Power.TYPES[int(v)]

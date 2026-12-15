@@ -87,7 +87,7 @@ In der Schieferkehre im Hauptmenü verfolgen acht Gruppen den Drift in Zeitlupe.
 | --- | --- |
 | [![Drei Runden in der Eifel bei Dämmerung und Regen.](docs/spielbilder/tageszeit.jpg)](docs/spielbilder/tageszeit.jpg) | [![Die Zusatzscheinwerfer des Gruppe-B-Wagens spiegeln sich in der Pfütze vor der Kurve.](docs/spielbilder/abenddrift.jpg)](docs/spielbilder/abenddrift.jpg) |
 
-Alle vier Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
+Alle fünf Autos schalten bei Dämmerung automatisch das Licht ein. Beim Anbremsen leuchten die Rücklichter heller. Am Ausgang einer Kurve siehst du, wie die Scheinwerfer dem Wagen folgen und die Schatten von Pfosten über die Strecke wandern. [Lichtverteilung und weitere Fahraufnahmen](docs/technik.md#abenddaemmerung)
 
 ## Fahren im Regen
 
@@ -225,7 +225,7 @@ Nach einem Umbau erzeugt `godot --path godot --script ../tools/godot/bake_worksh
 
 ## Werkstatt in Godot
 
-In der Garage kannst du alle vier Autos umbauen. Öffne **Motorwechsel** für einen neuen Motor oder wähle **Motorkennlinie**, wenn du den vorhandenen Motor abstimmen möchtest. Die Kamera fährt unter die geöffnete Haube. In der Vorschau siehst du sofort, wo Drehmoment und Leistung gegenüber dem Werkszustand steigen oder fallen.
+In der Garage kannst du alle fünf Autos umbauen. Öffne **Motorwechsel** für einen neuen Motor oder wähle **Motorkennlinie**, wenn du den vorhandenen Motor abstimmen möchtest. Die Kamera fährt unter die geöffnete Haube. In der Vorschau siehst du sofort, wo Drehmoment und Leistung gegenüber dem Werkszustand steigen oder fallen.
 
 | Motorwechsel im WRC 2017 | Gruppe B mit 5-Liter-V8 auf dem Prüfstand |
 |---|---|
@@ -267,7 +267,7 @@ Motorraum, Haubenmechanik, Federbein, Bremsanlage und Radsätze sind prozedurale
 - Auskuppeln beim Bremsen (Einstellungen, Gameplay): An (Standard) wie bisher, blockierende Räder lassen den Motor in den Leerlauf fallen. Aus: Bei Bremse oder Handbremse bleibt die Drehzahl beim Tempo des Wagens, mit Gas dreht der Motor bis zur Schaltdrehzahl hoch und schiebt über die schleifende Kupplung mit (`Car.holding_revs`)
 - Schadensmodell (Einstellungen, Gameplay): Aus: Zusammenstöße prallen weiter ab, verformen aber nichts und schwächen weder Spur, Bremsen noch Motor; harte Landungen nutzen die Reifen nicht ab. Beim Ausschalten wird vorhandener Schaden repariert
 - Hauptmenü mit Fahren, Garage, Einstellungen, Streckenauswahl und Beenden. Im Desktop-Paket kannst du zusätzlich nach Updates suchen.
-- Vier Fahrzeuge in der Garage. Der Kompakt 16V hat Frontantrieb. Der Gruppe-B-Wagen, der WRC 2017 und der WRC 27 haben Allradantrieb.
+- Fünf Fahrzeuge in der Garage. Der Kompakt 16V hat Frontantrieb. Der Gruppe-B-Wagen, beide WRC und der Futuro 2000 GLX haben Allradantrieb.
 - Realistische Fahrphysik mit vier Rädern, Federung und Reifenschlupf (siehe unten)
 - Der Gruppe-B-Wagen fährt in Weiß, Gelb und Grau. Beim WRC 2017 und WRC 27 kannst du die Lackierung in der Garage wechseln.
 - Vier Untergründe mit unterschiedlicher Haftung. Auf Schotter liegen lose Steine zwischen den verdichteten Radspuren. Asphalt zeigt feine Körnung und abgeriebene Markierungen, am Bankett geht der Splitt in Gras über.
@@ -346,7 +346,28 @@ Aus dem Reglement übernommen: Mindestgewicht 1230 kg ohne Besatzung, 33-mm-Begr
 
 Quellen: [WRCWings: What the 2027 Technical Regulations tell us about the WRC27 cars](https://www.wrcwings.tech/2026/10/27/what-the-2027-technical-regulations-tell-us-about-the-wrc27-cars/) (Zusammenfassung von Anhang J, Artikel 262), [WRCWings: Details des 2027er Testwagens](https://www.wrcwings.tech/2026/11/11/2027-toyota-gr-yaris-rally1-details/), [Grande Prêmio](https://grandepremio.com/en/rally/fia-overhauls-wrc-for-2027-with-new-titles-cheaper-rally1-cars-and-more-power/), [RTR Sports: Rally1 cars](https://rtrsports.com/en/blog/rally1-cars-2025/), Wikipedia [„Group Rally1“](https://en.wikipedia.org/wiki/Group_Rally1).
 
-### Rennfahrer im S1 und in der Garage
+### Futuro 2000 GLX
+
+| Futuro 2000 GLX auf Schotter | NEBULA XR-4000 unter der geöffneten Haube |
+|---|---|
+| ![Keilförmige Karosserie in schwarzem Metallic mit pinken Leuchtstreifen und Turbinenfelgen](docs/spielbilder/futuro-field.jpg) | ![Beleuchteter V12 mit zwölf Ansaugkanälen und vier Turboladern](docs/spielbilder/futuro-nebula.jpg) |
+| ![Fahrer hinter der getönten Seitenscheibe](docs/spielbilder/futuro-pilot.jpg) | ![Digitales Instrument für Geschwindigkeit, Gang und Drehzahl im Cockpit](docs/spielbilder/futuro-digital.jpg) |
+
+Der Futuro ist ein fiktiver Kompaktwagen im Stil der Achtzigerjahre. Sein [Turbinenklang beim Beschleunigen und Schalten](docs/audio/nebula-xr-4000.m4a) kommt direkt aus dem Audiomixer des Spiels. Unter **Garage → Abstimmung → Achsgeometrie → Hinterachslenkung** wählst du in Zweierschritten zwischen 10 % Gegenlenken, Aus und 10 % Mitlenken. **Übernehmen** speichert die Einstellung für Rennen und Menüfilm. Ab Werk lenken die Hinterräder mit 4 % des vorderen Lenkwinkels mit.
+
+| Werksabstimmung | Annahmen und Messwerte im Spiel |
+|---|---|
+| Motor | 9,6-l-V12 mit vier Turboladern, 4.000 PS (2.942 kW) bei 8.000 U/min, 3.840 Nm bei 6.900 U/min |
+| Antrieb | Sechs Gänge, Allrad mit 42 % vorn und 58 % hinten, Traktionskontrolle 70 % |
+| Fahrwerk | 1.490 kg, Radstand 2,42 m, Spur 1,52 m, Schwerpunkt 0,445 m hoch, Reifenradius 0,346 m |
+| Federung | 49,4 kN/m vorn, 47,6 kN/m hinten, 98 mm Einfederweg und 88 mm Ausfederweg |
+| 0–100 km/h | 3,25 s auf Asphalt und 3,80 s auf Schotter |
+| Bremsweg ab 100 km/h | 43,5 m auf Asphalt und 51,7 m auf Schotter |
+| Höchstgeschwindigkeit | 431,8 km/h bei einer simulierten Geradeausfahrt auf ebenem Asphalt |
+
+Die technische Auslegung ist frei gewählt. Die Messwerte stammen aus `tools/godot/check_physics.gd` und `tools/godot/check_futuro.gd`. Der zweite Test prüft auch den Rundlauf der Räder, die Lenkreaktion und das Speichern der Abstimmung.
+
+### Rennfahrer im S1, im Futuro und in der Garage
 
 | Am Steuer des Gruppe-B-Wagens | Beim Rundgang durch die Garage |
 |---|---|
@@ -359,6 +380,8 @@ Modell, Skelett, Texturen und Gehbewegung stammen aus der für das Projekt berei
 Das Spiel lädt die gepackte Szene `godot/assets/racing_driver.scn` mit verkleinerten Texturen. Für einen erneuten Import die Originaldatei lokal als `models/rennfahrer.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_driver.gd` ausführen.
 
 ### Fahrzeugmodelle
+
+Die Vorlage für den Futuro ist die bereitgestellte Datei `Meshy_AI_retro_80s_scifi_hot_hatch_car_20261214_texture.glb`. Urheber und Weitergabelizenz sind in den Metadaten nicht angegeben. Die Nutzungsrechte sind vor einer öffentlichen Weitergabe zu klären. Der Import glättet Türen, Haube und Dach, trennt die Scheiben aus der Außenhaut und erzeugt Radhäuser, Reifen, Turbinenfelgen und Innenraum neu. Das Spiel ergänzt Rauchglas, Metallic-Lack, Lichtbänder und den Motorraum. Zum Neubau die Quelle als `models/futuro.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_futuro.gd` ausführen. Für das Spiel genügen die gepackten Ressourcen.
 
 Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell entsteht ohne Vorlage aus dem Blender-Generator `tools/wrc27/rally_car_wrc27.py` (fiktiver Dreitürer nach den Eckmaßen des Rally1-Reglements ab 2027: Länge 4,30 m, Breite 1,87 m, Radstand 2,62 m; eingeformte Verbreiterungen, Heckflügel, Innenraum mit Käfig, sichtbares Fahrwerk). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code. `tools/convert_wrc27.py` übernimmt ihn unverändert und bereitet ihn für das Spiel auf: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Lackfelder für die Lackierungen, Fahrer und Beifahrer auf den Schalensitzen, Kennzeichen- und Startnummernflächen statt der Platzhalter-Decals, Dreiecke von rund 280 000 auf 100 000 reduziert. Das Reserverad unter dem Kofferraumboden, die Kollisionshülle und die Radträger entfallen.
 
@@ -391,7 +414,7 @@ Die Godot-Modelle des WRC 2017 und WRC 27 erhalten in einem [zweiten Arbeitsschr
 
 ### Physikmodell
 
-Alle vier Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in [vehicles.json](godot/assets/vehicles.json). Die Fahrphysik läuft in GDScript.
+Alle fünf Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in [vehicles.json](godot/assets/vehicles.json). Die Fahrphysik läuft in GDScript.
 
 Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Beide Motoren anhören](docs/motorklang.md)
 

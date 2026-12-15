@@ -136,7 +136,7 @@ func show_at(t, shown, car, dt):
 	body.rotation = Vector3(state.body_roll*1.6,0,state.body_pitch*1.6)
 	var omega = state.speed/(spec.tireRadius*car.SCALE)
 	for i in 4:
-		if i < 2: pivots[i].rotation.y = -state.steer_angle
+		pivots[i].rotation.y = -state.steer_angle*(1. if i<2 else spec.get("rearSteer",0.))
 		wheels[i].rotation.z -= omega*dt
 	if steering: steering.rotation.x = state.steer_angle*spec.steeringRatio
 	# In der Nähe des eigenen Autos ausblenden, damit der Geist nicht die Sicht verdeckt

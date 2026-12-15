@@ -129,7 +129,7 @@ func fields(selected = 0):
 			enabled and n>Setup.minimum(base(),key,draft),enabled and n<Setup.maximum(base(),key,draft)])
 	if category=="Getriebe": entries.append(["sprint_draft","Beschleunigung testen"])
 	if motor: entries.append(["test_draft","Entwurf auf dem Prüfstand testen"])
-	if category in ["Motorwechsel","Motorkennlinie","Räder und Reifen","Dämpfer und Höhe","Getriebe"]:
+	if category in ["Motorwechsel","Motorkennlinie","Räder und Reifen","Dämpfer und Höhe","Getriebe","Achsgeometrie"]:
 		entries.append(["apply","Übernehmen"])
 	entries.append(["categories","Zur Abstimmung"])
 	dashboard.present(category,"Entwurf" if draft!=saved() else "Gespeichert",entries,selected,preview,"",motor)

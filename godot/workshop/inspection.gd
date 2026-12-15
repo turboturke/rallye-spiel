@@ -5,12 +5,13 @@ const Bay = preload("res://workshop/engine_bay.gd")
 const S = 10.5
 # Scharnier, Vorderkante, halbe Breite, Unterkante und Scharnierhöhe in Metern.
 const LIMITS = {"groupB":[.73,1.77,.57,.60,.90],"compact":[.91,1.47,.50,.795,.97],
-	"wrc":[.99,1.93,.56,.88,1.04],"wrc27":[.86,1.69,.55,.735,1.01]}
+	"wrc":[.99,1.93,.56,.88,1.04],"wrc27":[.86,1.69,.55,.735,1.01],
+	"futuro":[.85,1.735,.428,.52,.89]}
 var hinge: Node3D
 var assembly: Node3D
 var motor
 var original = []
-var signature = Vector2i.ZERO
+var signature = Vector3i.ZERO
 var angle = 0.0
 var opening = false
 var focus = 0.0
@@ -47,6 +48,10 @@ func open(game,s):
 				for movable in [false,true]:
 					var mat = ShaderMaterial.new()
 					mat.shader = HOOD
+					if source.shader==game.bodywork.FUTURO:
+						mat.shader = source.shader
+						for key in ["relief","finish_map"]:
+							mat.set_shader_parameter(key,source.get_shader_parameter(key))
 					for key in ["mesh_to_body","body_to_mesh","paint","livery","roughness","specular","metal","coat","coat_roughness","cutout","single_decal","glow","silt"]:
 						var value = source.get_shader_parameter(key)
 						if value!=null: mat.set_shader_parameter(key,value)
@@ -65,12 +70,16 @@ func open(game,s):
 			lining.box(Vector3(length*(.5+side*.44),-.065,0),Vector3(.028,.028,width*.9),"darksteel")
 		hinge.add_child(lining.bay)
 		lining.bay.scale = Vector3.ONE*S
-		lining.bay.rotation.z = atan((maxf(bounds[3],.74)+.025-bounds[4])/length)
+		var lip = .60 if s.id=="futuro" else maxf(bounds[3],.74)+.025
+		lining.bay.rotation.z = atan((lip-bounds[4])/length)
 		assembly = Node3D.new()
 		body.add_child(assembly)
 		assembly.position = Vector3((bounds[0]+bounds[1])*.5,bounds[4]-.49,0)*S
 		assembly.rotation.y = PI*.5
 		assembly.scale = Vector3(bounds[2]/.81,.80,(bounds[1]-bounds[0])/1.31)*S
+		if s.id=="futuro":
+			assembly.position.y = .307*S
+			assembly.scale.y = .728*S
 		var light = OmniLight3D.new()
 		light.position = Vector3(.04,.96,.35)
 		light.light_energy = 1.4
@@ -79,10 +88,11 @@ func open(game,s):
 		assembly.add_child(light)
 	var kind = int(s.get("charger",0))
 	if not kind: kind=2 if s.turbo else 1
-	var key = Vector2i(s.cylinders,kind)
+	var key = Vector3i(s.cylinders,kind,int(preload("res://workshop/power_unit.gd").is_nebula(s)))
 	if signature!=key:
 		if motor: motor.free()
-		motor = Bay.new().assemble(key.x,key.y)
+		var kit = preload("res://workshop/nebula_bay.gd").new() if key.z else Bay.new()
+		motor = kit.assemble(key.x,key.y)
 		assembly.add_child(motor)
 		signature = key
 
@@ -98,7 +108,7 @@ func close_hood():
 	hinge = null
 	assembly = null
 	motor = null
-	signature = Vector2i.ZERO
+	signature = Vector3i.ZERO
 	opening = false
 	angle = 0.
 
@@ -114,7 +124,7 @@ func frame(dt, category):
 		if not opening and angle==0: close_hood()
 
 func select_axle(game, key):
-	if key.ends_with("Rear"): rear_selected = true
+	if key.ends_with("Rear") or key=="rearSteer": rear_selected = true
 	elif key.ends_with("Front") or key in ["rideHeight","dampingRatio"]: rear_selected = false
 	if not strut: return
 	var index = 3 if rear_selected else 1

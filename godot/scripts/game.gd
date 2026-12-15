@@ -24,7 +24,8 @@ const Ghost = preload("res://scripts/ghost.gd")
 const Controls = preload("res://scripts/controls.gd")
 const Pacenotes = preload("res://scripts/pacenotes.gd")
 const MODELS = {"groupB":preload("res://assets/groupB.scn"), "compact":preload("res://assets/compact.scn"),
-	"wrc":preload("res://assets/wrc.scn"), "wrc27":preload("res://assets/wrc27.scn")}
+	"wrc":preload("res://assets/wrc.scn"), "wrc27":preload("res://assets/wrc27.scn"),
+	"futuro":preload("res://assets/futuro.scn")}
 const DEFAULT_LAPS = 3
 const MAX_LAPS = 99
 const COUNTDOWN = 3.0
@@ -249,10 +250,10 @@ func select_car(id):
 	body = model.find_child("Body")
 	bodywork = preload("res://damage/bodywork.gd").new(body,Car.SCALE)
 	pilot = null
-	if id=="groupB":
+	if id in ["groupB","futuro"]:
 		pilot = RacingDriver.new()
 		body.add_child(pilot)
-		pilot.sit()
+		pilot.sit(id)
 	steering = model.find_child("Steering")
 	wheels.clear()
 	pivots.clear()
@@ -261,8 +262,9 @@ func select_car(id):
 		pivots.append(model.find_child("Pivot%d" % i))
 	preload("res://workshop/wheel_set.gd").fit(model,car.spec)
 	if weather==Weather.RAIN: bodywork.bind_wheels(wheels)
-	for key in course.data.views[id]:
-		var v = course.data.views[id][key]
+	var cameras = car.spec.get("views",course.data.views.get(id))
+	for key in cameras:
+		var v = cameras[key]
 		views[key] = Vector3(v[0],v[1],v[2])
 	apply_livery()
 	lights = preload("res://rendering/vehicle_lights.gd").new(model,id)
@@ -849,6 +851,8 @@ func finish():
 
 func pose(dt):
 	motion.capture(self,dt)
+	if bodywork.display:
+		bodywork.display.set_shader_parameter("values",Vector3(car.speed/Car.SCALE*3.6,car.gear,car.rpm/car.spec.maxRpm))
 	bodywork.update(car.damage)
 	bodywork.soil($Effects.sediment)
 	lights.brake(car.brake_level > 0.05)

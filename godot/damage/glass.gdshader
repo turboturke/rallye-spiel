@@ -6,6 +6,7 @@ uniform bool front_lens = false;
 varying float longitudinal;
 #include "res://damage/crumple.gdshaderinc"
 uniform bool windscreen = false;
+uniform bool smoked = false;
 void fragment() {
 	vec4 base = texture(livery, UV) * paint;
 	ALBEDO = base.rgb;
@@ -21,4 +22,12 @@ void fragment() {
 	}
 	ROUGHNESS = roughness;
 	SPECULAR = specular;
+	if (smoked) {
+		// Dunkle Außenschicht mit starker Spiegelung, entspiegelte Innenseite.
+		float rim = pow(1.0-clamp(abs(dot(NORMAL,VIEW)),0.0,1.0),3.0);
+		ALPHA = FRONT_FACING ? mix(.79,.98,rim) : .085+.13*rim;
+		SPECULAR = FRONT_FACING ? .98 : .09;
+		ROUGHNESS = FRONT_FACING ? .067 : .3;
+		METALLIC = FRONT_FACING ? .13 : 0.;
+	}
 }

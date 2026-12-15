@@ -21,6 +21,8 @@ var rotor = AudioStreamPlayer.new()
 var relief = AudioStreamPlayer.new()
 var pop = AudioStreamPlayer.new()
 var kind = 1
+var nebula = false
+var shaft = 0.
 var charge = 0.0
 var armed = false
 var release_level = 0.0
@@ -46,6 +48,8 @@ func setup(parent):
 func select(spec):
 	stop()
 	kind = Power.mode(spec)
+	nebula = Power.is_nebula(spec)
+	if nebula: rotor.stream = preload("res://audio/nebula.res")
 	if kind==0: kind = 2 if spec.turbo else 1
 	if kind in ROTOR:
 		var sample = AudioStreamWAV.new()
@@ -63,6 +67,7 @@ func stop():
 		voice.stop()
 		voice.volume_linear = 0.
 	charge = 0.
+	shaft = 0.
 	release_level = 0.
 	overrun_left = 0.
 	armed = false
@@ -79,6 +84,13 @@ func mix(spec, rpm, pedal, boost, shifting, audible, dt, level, exhaust_level):
 	var idle_flow = .085*u*pedal if kind in TURBINES else 0.
 	var power = maxf(charge*(.16+.84*pedal),idle_flow)
 	var handover = smoothstep(.34,.69,u)
+	if nebula:
+		# Träge Welle mit Nachlauf beim Schalten. Quad-Turbo und V12 bleiben hörbar.
+		var demand = .43*u+.57*charge
+		shaft = lerpf(shaft,demand,1.-exp(-dt/(.115 if demand>shaft else .48)))
+		if audible and not rotor.playing: rotor.play()
+		rotor.pitch_scale = .58+shaft*1.66
+		rotor.volume_linear = level*(.071+.35*shaft+.116*power)
 	if kind in ROTOR:
 		var electric = ROTOR[kind]==Rotor.ELECTRIC
 		var fraction = 1.

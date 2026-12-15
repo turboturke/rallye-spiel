@@ -42,7 +42,43 @@ void fragment() {
 	CLEARCOAT = coat;
 	CLEARCOAT_ROUGHNESS = coat_roughness;
 	EMISSION = lamp + glow*base.rgb;
-	if (dot(sediment,vec4(1.0))>0.0 && glow==0.0 && dot(lamp,lamp)==0.0) {
+	bool luminous = glow>0.0 || dot(lamp,lamp)>0.0;
+	#ifdef FUTURO
+	// Der GLX hat nur einen Texturatlas. Lichtbänder aus Farbe und Einbauort ableiten.
+	vec2 surface = texture(finish_map,UV).gb;
+	ROUGHNESS = clamp(surface.x,0.22,0.92);
+	METALLIC = min(surface.y,0.82);
+	NORMAL_MAP = texture(relief,UV).rgb;
+	float pink = smoothstep(.055,.37,min(base.r,base.b)-base.g);
+	float blue = smoothstep(.07,.42,base.b-base.r);
+	float lens = 0.0;
+	if (shell_m.x>1.72 && shell_m.y>.40 && abs(shell_m.z)>.40) {
+		lens = max(blue, smoothstep(.45,.9,min(base.r,base.g)));
+	} else if (shell_m.x< -1.78 && shell_m.y<.85 && abs(shell_m.z)>.26) {
+		lens = max(pink, smoothstep(.45,.9,min(base.r,base.b)));
+	}
+	EMISSION = vec3(1.,.04,.42)*pink*1.6 + vec3(.035,.38,1.)*blue*1.1 + lamp*lens;
+	luminous = pink+blue+lens>.25;
+	float paint_mask = 1.-smoothstep(.028,.12,max(base.r,base.b)-base.g);
+	paint_mask *= 1.-smoothstep(.12,.45,max(base.b,base.r));
+	NORMAL_MAP_DEPTH = mix(.54,.075,paint_mask);
+	// Schräges Raster mit versetzten Einschlüssen verhindert regelmäßige Punktreihen.
+	vec3 cell = mat3(vec3(.8,.6,0.),vec3(-.48,.64,.6),vec3(.36,-.48,.8))*shell_m*186.;
+	vec3 seed = grain(floor(cell));
+	float spot = 1.-smoothstep(.056,.274,length(fract(cell)-.27-.46*seed));
+	float detail = 1.-smoothstep(.5,1.8,length(fwidth(cell)));
+	vec3 facet = normalize(NORMAL+.47*((seed.x-.5)*TANGENT+(seed.y-.5)*BINORMAL));
+	float glint = pow(max(0.,dot(facet,VIEW)),14.);
+	float flake = detail*spot*seed.z*paint_mask;
+	ALBEDO = mix(base.rgb,vec3(.004,.005,.007)+base.rgb*.155,paint_mask);
+	ALBEDO += vec3(.57,.71,.88)*flake*(.51+glint);
+	METALLIC = mix(METALLIC,.72,paint_mask);
+	ROUGHNESS = mix(ROUGHNESS,.31-.20*flake,paint_mask);
+	CLEARCOAT = .74*paint_mask;
+	CLEARCOAT_ROUGHNESS = .16;
+	NORMAL_MAP.xy += (seed.xy-.5)*flake*1.35;
+	#endif
+	if (dot(sediment,vec4(1.0))>0.0 && !luminous) {
 		float rear = 1.-smoothstep(-1.78,-.60,shell_m.x);
 		float side = smoothstep(-.30,.30,shell_m.z);
 		vec2 layer = mix(sediment.xz,sediment.yw,side);

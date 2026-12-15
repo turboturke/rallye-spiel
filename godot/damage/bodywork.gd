@@ -3,6 +3,7 @@ extends RefCounted
 const SHELL = preload("res://damage/shell.gdshader")
 # Einseitige Flächen (Lack mit Innenverkleidung dahinter) behalten ihre Rückseitenausblendung.
 const SHELL_SINGLE = preload("res://damage/shell_single.gdshader")
+const FUTURO = preload("res://damage/futuro.gdshader")
 const GLASS = preload("res://damage/glass.gdshader")
 const ZONES = preload("res://damage/crash.gd").ZONES
 var materials: Array[ShaderMaterial] = []
@@ -12,6 +13,7 @@ var wheel_finishes = []
 var grime = Vector4.ZERO
 var revision = -1
 var source
+var display: ShaderMaterial
 
 func _init(body, scale):
 	anchors.resize(ZONES)
@@ -22,7 +24,16 @@ func _init(body, scale):
 			var original = node.get_active_material(i) as StandardMaterial3D
 			if not original: continue
 			var m = ShaderMaterial.new()
-			if original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA: m.shader = GLASS
+			if node.name=="Kombiinstrument":
+				display = m
+				m.shader = preload("res://rendering/futuro_display.gdshader")
+				node.set_surface_override_material(i,m)
+				continue
+			if original.resource_name.begins_with("futuro_"):
+				m.shader = FUTURO
+				m.set_shader_parameter("relief",original.normal_texture)
+				m.set_shader_parameter("finish_map",original.roughness_texture)
+			elif original.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA: m.shader = GLASS
 			elif original.cull_mode == BaseMaterial3D.CULL_BACK: m.shader = SHELL_SINGLE
 			else: m.shader = SHELL
 			m.set_shader_parameter("mesh_to_body",to_body)
@@ -32,6 +43,7 @@ func _init(body, scale):
 			m.set_shader_parameter("specular",original.metallic_specular)
 			if m.shader == GLASS:
 				m.set_shader_parameter("windscreen",original.get_meta("windscreen",false))
+				m.set_shader_parameter("smoked",original.get_meta("smoked",false))
 			else:
 				m.set_shader_parameter("silt",preload("res://landscape/schotter_relief.png"))
 				m.set_shader_parameter("metal",original.metallic)

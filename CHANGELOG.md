@@ -2,6 +2,12 @@
 
 ## Noch nicht veröffentlicht
 
+### Futuro 2000 GLX
+
+- Fünftes Fahrzeug mit schwarzem Metallic-Lack, Rauchglas, animiertem Rennfahrer und digitalen Instrumenten. Die Karosserie wurde geglättet und die Turbinenfelgen wurden konzentrisch neu aufgebaut.
+- Unter der beweglichen Haube sitzt der NEBULA XR-4000. Der 9,6-Liter-V12 liefert mit vier Turboladern 4.000 PS und hat eine eigene Turbinenstimme.
+- Die Hinterachslenkung lässt sich unter **Abstimmung → Achsgeometrie** von 10 % Gegenlenken bis 10 % Mitlenken einstellen. Rennen und Menüfilm übernehmen die gespeicherte Abstimmung.
+
 ### Rennfahrer
 
 - Im Gruppe-B-Wagen sitzt jetzt im Rennen und im Menüfilm ein animierter Fahrer. Seine Hände folgen der Lenkbewegung. In der Garage geht er um die Hebebühne herum.
