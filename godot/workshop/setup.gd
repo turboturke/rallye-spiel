@@ -1,5 +1,6 @@
 extends RefCounted
 ## Schrittweiten beziehen sich auf die SI-Werte der unveränderten Fahrzeugdaten.
+const Transmission = preload("res://workshop/transmission.gd")
 const Power = preload("res://workshop/power_unit.gd")
 const RIMS = ["Werk","Rallye · Weiß","Sprint · Bronze","Sport · Graphit","Cross · Silber"]
 const TIRES = ["Allround","Schotter","Asphalt","Regen","Schnee","Schlamm"]
@@ -11,8 +12,20 @@ const GROUPS = {
 	"Räder und Reifen": ["rim","rimInch","compound"],
 	"Achsgeometrie": ["toeFront","toeRear"],
 	"Bremsen und Antrieb": ["brakeFront","finalDrive","diffLockFront","centerLock","diffLockRear"],
+	"Getriebe": ["finalDrive","ratio1","ratio2","ratio3","ratio4","ratio5","ratio6","traction"],
+	"Windkanal": ["wingTrim","splitterTrim","diffuserTrim"],
 }
 const FIELDS = {
+	"traction": {"name":"Traktionskontrolle","step":.1,"min":0,"max":10,"scale":100,"unit":"%","help":"Reduziert bei Schlupf das Antriebsmoment. Höhere Werte greifen früher ein."},
+	"wingTrim": {"name":"Heckflügel","step":1,"min":0,"max":26,"scale":1,"unit":"°","help":"Ab 17° kann die Strömung abreißen."},
+	"splitterTrim": {"name":"Frontsplitter","step":.005,"min":0,"max":36,"scale":1000,"unit":"mm","help":"Überstand der Frontlippe."},
+	"diffuserTrim": {"name":"Diffusor","step":1,"min":0,"max":19,"scale":1,"unit":"°","help":"Ab 11° nimmt die Wirkung wieder ab."},
+	"ratio1": {"name":"1. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
+	"ratio2": {"name":"2. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
+	"ratio3": {"name":"3. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
+	"ratio4": {"name":"4. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
+	"ratio5": {"name":"5. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
+	"ratio6": {"name":"6. Gang","step":.01,"scale":1,"unit":"","help":"Kürzer mit größerer Zahl. Umschalt ändert in Zehnteln."},
 	"flatplane": {"name":"V8-Kurbelwelle","step":1,"min":0,"max":1,"scale":1,"unit":"","help":"Crossplane lässt die beiden Abgasstränge ungleichmäßig pulsieren. Flatplane wechselt gleichmäßig zwischen den Bänken."},
 	"cylinders": {"name":"Zylinder","step":1,"min":2,"max":16,"scale":1,"unit":"","help":"Bis sechs Zylinder in Reihe, darüber als V-Motor. Mehr Zylinder erhöhen Masse und Trägheit."},
 	"displacement": {"name":"Hubraum","step":0.1,"min":5,"max":100,"scale":1,"unit":"l","help":"Mehr Volumen liefert mehr Drehmoment. Große Einzelzylinder senken die Nenndrehzahl. Umschalt + Pfeil für ganze Liter."},
@@ -63,7 +76,7 @@ const FIELDS = {
 		"help":"Mehr Bremsmoment vorne entlastet die Hinterradbremsen. Die Vorderräder blockieren eher."
 	},
 	"finalDrive": {
-		"name":"Achsübersetzung", "step":0.1, "min":-7, "max":7, "scale":1, "unit":": 1",
+		"name":"Achsübersetzung", "step":0.1, "min":2., "max":7.5, "scale":1, "unit":": 1",
 		"help":"Ein größerer Wert erhöht das Radmoment und senkt die Geschwindigkeit je Gang."
 	},
 	"diffLockFront": {
@@ -81,21 +94,30 @@ const FIELDS = {
 }
 
 static func available(base, key):
+	if key in Transmission.KEYS: return Transmission.KEYS.find(key)<base.gears.size()
 	if key in ["centerLock","diffLockRear"]: return base.frontDriveShare < 1
 	return FIELDS.has(key)
 
 static func origin(base,key):
+	if key in Transmission.KEYS: return base.gears[Transmission.KEYS.find(key)]
+	if key.ends_with("Trim"): return base.aero[key.trim_suffix("Trim")]
 	if key in ["bumpFront","bumpRear","reboundFront","reboundRear"]: return 1.0
 	return base.get(key,0.0)
 
-static func maximum(base,key):
+static func maximum(base,key,steps={}):
+	if key in Transmission.KEYS: return Transmission.limits(base,steps,Transmission.KEYS.find(key)).y
+	if key=="finalDrive": return floori((7.5-base.finalDrive)*10.+.0001)
+	if key.ends_with("Trim"): return FIELDS[key].max-roundi(origin(base,key)/FIELDS[key].step)
 	var last = FIELDS[key].max
 	if key=="cylinders": return last-int(base.cylinders)
 	if key=="displacement": return last-roundi(base.displacement*10)
 	if key=="boostBar": return last-roundi(base.boostBar*10)
 	return last
 
-static func minimum(base, key):
+static func minimum(base, key,steps={}):
+	if key in Transmission.KEYS: return Transmission.limits(base,steps,Transmission.KEYS.find(key)).x
+	if key=="finalDrive": return ceili((2.-base.finalDrive)*10.-.0001)
+	if key.ends_with("Trim"): return -roundi(origin(base,key)/FIELDS[key].step)
 	if key=="cylinders": return 2-int(base.cylinders)
 	if key=="displacement": return 5-roundi(base.displacement*10)
 	if key=="boostBar": return -roundi(base.boostBar*10)
@@ -110,7 +132,7 @@ static func clean(base, raw):
 		if not available(base,key): continue
 		var value = raw.get(key,0)
 		if typeof(value) != TYPE_INT: continue
-		var steps = clampi(value,minimum(base,key),maximum(base,key))
+		var steps = clampi(value,minimum(base,key,settings),maximum(base,key,settings))
 		if steps != 0: settings[key] = steps
 	if int(base.cylinders)+settings.get("cylinders",0)!=8: settings.erase("flatplane")
 	return settings
@@ -120,7 +142,9 @@ static func value(base, steps, key):
 
 static func display(base, steps, key):
 	var v = value(base,steps,key)
+	if key in Transmission.KEYS: return String.num(v,3).replace(".",",")
 	match key:
+		"traction": if v==0: return "Aus"
 		"flatplane": return "Flatplane" if v else "Crossplane"
 		"charger": return Power.TYPES[int(v)]
 		"rim": return RIMS[int(v)]
@@ -138,9 +162,14 @@ static func build(base, raw):
 	var steps = clean(base,raw)
 	var s = base.duplicate(true)
 	if steps.is_empty(): return s
-	for key in steps: s[key] = value(base,steps,key)
+	for key in steps:
+		if key in Transmission.KEYS:
+			s.gears[Transmission.KEYS.find(key)] = value(base,steps,key)
+		elif key.ends_with("Trim"):
+			s[key] = steps[key]*FIELDS[key].step
+		else: s[key] = value(base,steps,key)
 	Power.apply(s,base,steps)
-	s.maxSpeed *= base.finalDrive/s.finalDrive*s.maxRpm/base.maxRpm
+	s.maxSpeed *= base.finalDrive/s.finalDrive*s.maxRpm/base.maxRpm*base.gears[-1]/s.gears[-1]
 	var height = s.get("rideHeight",0.)
 	s.cgHeight += height
 	s.bumpTravel += height

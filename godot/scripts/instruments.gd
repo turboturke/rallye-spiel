@@ -4,7 +4,7 @@ const SPEED = Vector2(93,100)
 const REV = Vector2(276,100)
 const START = PI*.79
 const SWEEP = PI*1.42
-const SCALE_KMH = 240.
+var speed_tick = 20
 const WHITE = Color("edf2ed")
 const GREY = Color("b0c2c5")
 const RED = Color("ff513d")
@@ -27,7 +27,10 @@ func _ready():
 	hide()
 
 func update(car, status):
-	if redline!=car.spec.maxRpm or shift!=car.spec.shiftUpRpm:
+	var vmax = car.spec.maxSpeed/car.SCALE*3.6
+	var tick = 20 if vmax<=240. else (30 if vmax<=360. else 50)
+	if redline!=car.spec.maxRpm or shift!=car.spec.shiftUpRpm or speed_tick!=tick:
+		speed_tick = tick
 		redline = car.spec.maxRpm
 		shift = car.spec.shiftUpRpm
 		limit = ceilf((redline+500.)/1000.)*1000.
@@ -53,7 +56,7 @@ func dial(p,rev):
 	draw_arc(p,79,START,START+SWEEP,96,Color("47555b"),1.5,true)
 	if rev:
 		draw_arc(p,78,START+SWEEP*redline/limit,START+SWEEP,32,RED,6,true)
-	var count = roundi(limit/200.) if rev else int(SCALE_KMH/5)
+	var count = roundi(limit/200.) if rev else 48
 	var step = 5 if rev else 4
 	for i in count+1:
 		var ratio = float(i)/count
@@ -62,7 +65,7 @@ func dial(p,rev):
 		var ink = RED if rev and ratio*limit>=redline else WHITE
 		draw_line(p+d*(68 if major else 74),p+d*81,ink if major else GREY,2.4 if major else 1.,true)
 		if major:
-			centered(self,p+d*57,str(i/5 if rev else i*5),15 if rev else 11,ink)
+			centered(self,p+d*57,str(i/5 if rev else (i/4)*speed_tick),15 if rev else 11,ink)
 	centered(self,p+Vector2(0,24),"×1000" if rev else "km/h",12,GREY)
 	draw_rect(Rect2(p+Vector2(-27,37),Vector2(54,30)),DARK)
 	draw_rect(Rect2(p+Vector2(-27,37),Vector2(54,30)),Color("344448"),false,1.)
@@ -83,7 +86,7 @@ func pointer(p,fraction):
 
 func draw_readings():
 	if redline==0: return
-	pointer(SPEED,kmh/SCALE_KMH)
+	pointer(SPEED,kmh/(12.*speed_tick))
 	pointer(REV,rpm/limit)
 	centered(needles,SPEED+Vector2(0,51),str(roundi(kmh)),21,WHITE)
 	centered(needles,REV+Vector2(0,51),gear,21,AMBER)

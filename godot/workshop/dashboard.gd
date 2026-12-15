@@ -132,7 +132,7 @@ func present(title,context,entries,selected,s,detail="",preview=false):
 		row.add_theme_constant_override("separation",3)
 		row.add_child(b)
 		decorate(b)
-		if preview: b.custom_minimum_size.y = 33
+		if preview or entries.size()>10 or service.page=="wind": b.custom_minimum_size.y = 33
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var value = ui.label(b,entry[2] if entry.size()>2 else "›",16)
@@ -150,7 +150,7 @@ func present(title,context,entries,selected,s,detail="",preview=false):
 				stepper.disabled = not entry[i+3]
 				stepper.custom_minimum_size.x = 41
 				decorate(stepper)
-				if preview: stepper.custom_minimum_size.y = 33
+				if b.custom_minimum_size.y==33: stepper.custom_minimum_size.y = 33
 				stepper.mouse_entered.connect(ui.select.bind(ui.buttons.size()-1))
 				stepper.pressed.connect(ui.action.emit.bind(("minus/" if i==0 else "plus/")+entry[0]))
 				row.add_child(stepper)

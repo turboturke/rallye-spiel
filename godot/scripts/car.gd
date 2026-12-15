@@ -1,6 +1,11 @@
 extends RefCounted
 ## Vierradmodell in SI-Einheiten. Lage und Geschwindigkeit nach außen in Streckeneinheiten.
 
+const Aero = preload("res://workshop/aerodynamics.gd")
+var aero: Aero
+var air_force = Vector3.ZERO
+var traction: float
+var torque_cut = 0.0
 const VEHICLES = preload("res://assets/vehicles.json")
 const SCALE = 10.5
 const G = 9.81
@@ -98,6 +103,8 @@ var kappa: float
 
 func _init(data):
 	spec = data
+	aero = Aero.new(spec)
+	traction = spec.get("traction",0.)
 	collision_half = Vector2(spec.length,spec.width)*0.5/SCALE
 	collision_radius_world = collision_half.length()*SCALE
 	var s = spec
@@ -131,6 +138,8 @@ func stop():
 	forward_speed = 0
 	lateral_speed = 0
 	road_speed = 0
+	air_force = Vector3.ZERO
+	torque_cut = 0.0
 	wheel_omega.fill(0)
 	wheel_slide_speed.fill(0)
 	throttle = 0
@@ -173,6 +182,8 @@ func reset(point, angle):
 	spin_amount = 0
 	forward_speed = 0
 	lateral_speed = 0
+	air_force = Vector3.ZERO
+	torque_cut = 0.0
 	wheel_omega.fill(0)
 	wheel_load.fill(0)
 	wheel_slip.fill(0)
@@ -374,7 +385,7 @@ func drivetrain(h):
 			torque = drag
 	if engaged: rpm = clampf(signed_rpm, s.idleRpm, s.maxRpm)
 	else: rpm = lerpf(rpm, minf(target, s.maxRpm), 1-exp(-15*h))
-	if torque > 0: torque *= 1-damage.engine_loss
+	if torque > 0: torque *= (1-damage.engine_loss)*(1.-torque_cut)
 	engine_torque = torque
 	for i in 4:
 		wheel_torque[i] = torque * ratio * s.driveEfficiency * share[i]
@@ -411,7 +422,7 @@ func update_loads():
 		support += wheel_load[left]+wheel_load[right]
 
 func update_body(h, contact_fx, contact_fy):
-	var pitch_moment = contact_fx*spec.cgHeight
+	var pitch_moment = contact_fx*spec.cgHeight - air_force.x*spec.cgToFront + air_force.y*spec.cgToRear
 	var roll_moment = -contact_fy*spec.cgHeight
 	for i in 4:
 		pitch_moment += wheel_x[i]*wheel_load[i]
@@ -427,7 +438,7 @@ func update_body(h, contact_fx, contact_fy):
 		if airborne: landing_speed = maxf(landing_speed,closing)
 	contact_mask = next_mask
 	airborne = flying
-	vz += (support/spec.mass-G)*SCALE*h
+	vz += ((support-air_force.x-air_force.y)/spec.mass-G)*SCALE*h
 	z += vz*h
 	pitch_rate += h*pitch_moment/spec.pitchInertia
 	roll_rate += h*roll_moment/spec.rollInertia
@@ -478,6 +489,16 @@ func step(h, inputs, surface, slope):
 	brake_level = move_toward(brake_level, brake, BRAKE_RAMP * h)
 	handbrake_on = bool(inputs.handbrake)
 	road_speed = u
+	if traction>0.:
+		# Schlupf der angetriebenen Räder aus dem letzten Teilschritt.
+		var slip = 0.
+		for i in 4:
+			if share[i]>0. and wheel_load[i]>0.:
+				slip = maxf(slip,wheel_slip[i]*signf(gear))
+		var goal = s.peakSlipRatio * lerpf(2.,.84,traction)
+		var error = slip/goal-1.
+		if shift_timer>0. or throttle<.01: error = -1.
+		torque_cut = clampf(torque_cut+h*clampf(error*18.,-4.,25.),0.,.99)
 	drivetrain(h)
 	for i in 4: road_height[i] += road_rate[i]*h
 	update_loads()
@@ -524,9 +545,12 @@ func step(h, inputs, surface, slope):
 		force_x += tx
 		force_y += ty
 		torque += wheel_x[i] * ty - wheel_y[i] * tx
+	# Abtrieb wirkt auf den gefederten Aufbau. Auch beim Sprung keine künstliche Radlast.
+	air_force = aero.loads(maxf(0.,u))
 	update_body(h,force_x,force_y)
-	force_x -= s.dragCoeff * u * velocity
-	force_y -= s.dragCoeff * w * velocity
+	var resistance = Aero.HALF_RHO*aero.drag_area*velocity
+	force_x -= resistance * u
+	force_y -= resistance * w
 	ax = force_x / s.mass
 	ay = force_y / s.mass
 	vx += (ax * fx - ay * fy + downhill.x / s.mass) * h * SCALE

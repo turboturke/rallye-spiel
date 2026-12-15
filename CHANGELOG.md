@@ -2,6 +2,12 @@
 
 ## Noch nicht veröffentlicht
 
+### Windkanal und Fahrleistungen
+
+- Der Windkanal in der Garage zeigt Strömungslinien, Rauch und aerodynamische Kräfte pro Rad bei 0 bis 400 km/h. Heckflügel, Splitter und Diffusor beeinflussen Abtrieb, Balance und Widerstand im Rennen.
+- Alle Vorwärtsgänge und die Achsübersetzung sind einstellbar. Eine automatische Auslegung berücksichtigt Motor, Reifenradius und Fahrwiderstände. Der Tacho passt seine Skala an. Die Traktionskontrolle regelt den Antriebsschlupf in zehn Stufen.
+- Der Beschleunigungstest misst Zwischenzeiten und Spitzentempo auf Asphalt oder Schotter. Das Diagramm zeigt Geschwindigkeit und Motorleistung im selben Lauf.
+
 ### Motorakustik
 
 - Alle Motoren von zwei bis sechzehn Zylindern erhalten eigene Zündmuster. Der V8 bietet Crossplane und Flatplane mit getrennten Abgassträngen. Die Garage zeigt die Zündfolge und spielt den Entwurf mit **K** vor.

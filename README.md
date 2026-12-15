@@ -239,6 +239,18 @@ In der Garage kannst du alle vier Autos umbauen. Öffne **Motorwechsel** für ei
 
 Ändere Werte mit **← / →**, dem Steuerkreuz oder **− / +**. Über **Zur Abstimmung** kombinierst du mehrere Änderungen. Einen Motorentwurf kannst du vor dem Speichern auf dem **Leistungsprüfstand** testen. **Übernehmen** speichert alle Änderungen für das gewählte Auto. [Bedienung, Kennlinien, Messwerte und Quellen](docs/fahrzeugabstimmung.md)
 
+### Windkanal und Fahrleistungen
+
+| Gruppe B bei 200 km/h | Beschleunigung auf Asphalt |
+|---|---|
+| [![Strömung und Abtrieb pro Rad](docs/spielbilder/windkanal.jpg)](docs/spielbilder/windkanal.jpg) | [![Geschwindigkeit und Motorleistung über die Zeit](docs/spielbilder/beschleunigung.jpg)](docs/spielbilder/beschleunigung.jpg) |
+
+- **Windkanal** · Wähle 0 bis 400 km/h und ändere Heckflügel, Frontsplitter und Diffusor. Ziehe mit der Maus über das Bild, um die Strömung von der Seite oder von hinten zu betrachten. Die Werte in Newton zeigen die zusätzliche aerodynamische Last je Rad. Bei der Gruppe B wirken bei 200 km/h in Werkseinstellung vorn je 168 N und hinten je 599 N nach unten.
+- **Getriebe und Traktion** · Ändere einzelne Gänge und die Achsübersetzung oder wähle **Automatisch auslegen** für die aktuelle Motorkennlinie. Die km/h neben dem Gang zeigen das rechnerische Tempo am Begrenzer. Die Traktionskontrolle ist ab Werk aus und hat zehn Eingriffsstufen.
+- **Beschleunigungstest** · Vergleiche Vollgasfahrten auf Asphalt und Schotter. Direkt aus dem Getriebemenü kannst du auch einen ungespeicherten Entwurf messen. Für eine Kombination aus Aero- und Getriebeänderungen führt **Zur Abstimmung** zum gemeinsamen Entwurf.
+
+Das Spiel schätzt die Kräfte aus Staudruck und fahrzeugspezifischen Kennwerten. Die graue Landschaft und die GPU-Strömungsbahnen sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes. [Annahmen, Grenzen und Messwerte](docs/fahrzeugabstimmung.md#windkanal-und-fahrleistungen)
+
 **Messbeispiel im Spiel** · Beim Gruppe-B-Wagen hebt eine Einstellung von +30 mm den Schwerpunkt von 450 auf 480 mm. Ein- und Ausfederweg ändern sich von 115/105 auf 145/75 mm. Bei 0,15 m/s Ausfedergeschwindigkeit senken 125 % Zugstufe vorne die Radlast vorne rechts von 2.710 auf 2.584 N. Bei gleicher Einfedergeschwindigkeit senken 75 % Druckstufe hinten die Radlast hinten links von 2.989 auf 2.874 N. Der Abrollumfang bleibt bei Felgenwechseln gleich. Das Modell multipliziert die lokale Haftung zum Beispiel auf trockenem Asphalt mit 1,15 für Asphaltreifen und auf nassem Asphalt mit 1,20 für Regenreifen. Reproduzierbar mit [check_tuning.gd](tools/godot/check_tuning.gd).
 
 Motorraum, Haubenmechanik, Federbein, Bremsanlage und Radsätze sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes. Die Motorraumansicht nutzt die Geometrie aus dem Einstellungsmenü als Grundlage.
