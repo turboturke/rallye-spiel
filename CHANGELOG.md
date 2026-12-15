@@ -1,6 +1,8 @@
 # Changelog
 
-## Noch nicht veröffentlicht
+## 0.2.4 · 15. Dezember 2026
+
+[Der Futuro in der Schieferkehre](docs/spielbilder/futuro-drift.jpg) · [Motorraum](docs/spielbilder/futuro-motorwechsel.jpg) · [Windkanal](docs/spielbilder/futuro-windkanal.jpg) · [Klangprobe](docs/audio/nebula-xr-4000.m4a)
 
 ### Futuro 2000 GLX
 
@@ -26,12 +28,12 @@
 
 - Alle Motoren von zwei bis sechzehn Zylindern erhalten eigene Zündmuster. Der V8 bietet Crossplane und Flatplane mit getrennten Abgassträngen. Die Garage zeigt die Zündfolge und spielt den Entwurf mit **K** vor.
 - Turbo, Kompressor, elektrische Lader, kombinierte Systeme und Druckwellenlader folgen der eingebauten Aufladung. Der WRC 27 knattert beim Lupfen mit aufgebautem Ladedruck. Der Lautstärkeregler **Aufladung** übernimmt den bisherigen Turbowert.
-- [Hörvergleich mit dreizehn Spielaufnahmen und Messungen](docs/motorklang.md)
+- [Hörvergleich mit Spielaufnahmen und Messungen](docs/motorklang.md)
 
 ### Garage und Fahrzeugabstimmung
 
 - [Neue Garage](docs/fahrzeugabstimmung.md) mit schwenkender Kamera, animierter Motorhaube und Detailansichten von Motor, Radsatz, Bremse und Federbein.
-- Motorwechsel bei allen vier Autos mit 2 bis 16 Zylindern, 0,5 bis 10,0 Litern Hubraum und neun vorausgewählten Motorpaketen. Sauger, Turbos, mechanische und elektrische Lader, kombinierte Systeme und Druckwellenlader stehen zur Wahl.
+- Motorwechsel bei allen fünf Autos mit 2 bis 16 Zylindern, 0,5 bis 10,0 Litern Hubraum und neun vorausgewählten Motorpaketen. Sauger, Turbos, mechanische und elektrische Lader, kombinierte Systeme und Druckwellenlader stehen zur Wahl.
 - Ladedruck, Nockenwelle, Zündwinkel und Drehzahlgrenze verändern die Kennlinie. Der Prüfstand misst Entwürfe vor dem Speichern und vergleicht Motor- und Rollenwerte mit dem letzten Lauf.
 - Vier zusätzliche Felgendesigns, wählbare Größen und sechs Reifenvarianten verändern Radträgheit, Seitenführung und Haftung. Fahrzeughöhe, Druck- und Zugstufe wirken im Fahrmodell.
 
