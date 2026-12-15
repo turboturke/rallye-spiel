@@ -2,6 +2,10 @@
 
 ## Noch nicht veröffentlicht
 
+### Menüfahrer
+
+- Der Menüfahrer plant die Bremspunkte für die gesamte Schieferkehre und stimmt die Gasdosierung auf Motor, Getriebe und Grip ab. Damit fängt er auch mit einem stark getunten Gruppe-B-Wagen den Drift ab. Der Film startet unabhängig von der Beschleunigung am vorgesehenen Streckenabschnitt.
+
 ### Windkanal und Fahrleistungen
 
 - Der Windkanal in der Garage zeigt Strömungslinien, Rauch und aerodynamische Kräfte pro Rad bei 0 bis 400 km/h. Heckflügel, Splitter und Diffusor beeinflussen Abtrieb, Balance und Widerstand im Rennen.

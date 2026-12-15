@@ -4,7 +4,7 @@ const Car = preload("res://scripts/car.gd")
 const S = Car.SCALE
 @onready var trail = $Reifeneffekte
 const Driver = preload("res://menu/drift_driver.gd")
-const OPENING_SECONDS = 5.12
+const MAX_APPROACH_SECONDS = 10.0
 const SLOW_MOTION = 0.29
 const BURSTS = 12
 const STEP = 0.065
@@ -105,13 +105,13 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	simulation_time = 0.0
 	remaining = 0.0
 	last_emission = -1
-	# Die Anfahrt vor dem ersten Bild mit denselben Eingaben und Reifenkräften durchfahren.
-	var steps = roundi((9.0 if water else OPENING_SECONDS)/Driver.STEP)
+	# Gleicher Einstieg in die Kehre trotz unterschiedlicher Beschleunigung. Die Zeit begrenzt nur die Anfahrt.
+	var steps = roundi(MAX_APPROACH_SECONDS/Driver.STEP)
 	var opening_distance = 43.0 if spec.id=="compact" else 57.0
 	for i in steps:
 		simulate_step()
 		# Auch die Zuschauer reagieren schon vor dem ersten sichtbaren Bild.
-		var ready = water and driver.progress>=opening_distance
+		var ready = driver.progress>=opening_distance
 		if i%4==3 or i==steps-1 or ready: crowd.update((i%4+1)*Driver.STEP,driver.car)
 		if ready: break
 	advance(0.0)
