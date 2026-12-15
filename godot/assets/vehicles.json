@@ -503,5 +503,179 @@
         }
       }
     ]
+  },
+  "futuro": {
+    "id": "futuro",
+    "name": "Futuro 2000 GLX",
+    "description": "NEBULA XR-4000 · V12 Quad-Turbo · 4.000 PS · Allrad",
+    "model": "futuro",
+    "length": 44.8,
+    "width": 19.6,
+    "radius": 14.5,
+    "wheelRadius": 3.633,
+    "visualTrack": 15.96,
+    "cameraScale": 0.88,
+    "mass": 1490,
+    "inertia": 1660,
+    "rollInertia": 415,
+    "pitchInertia": 1570,
+    "wheelbase": 2.42,
+    "cgToFront": 1.09,
+    "cgHeight": 0.445,
+    "trackFront": 1.52,
+    "trackRear": 1.52,
+    "tireRadius": 0.346,
+    "wheelInertia": 1.38,
+    "springFront": 49400,
+    "springRear": 47600,
+    "arbFront": 26200,
+    "arbRear": 8500,
+    "dampingRatio": 0.48,
+    "peakSlipAngleFront": 0.193,
+    "peakSlipAngleRear": 0.184,
+    "peakSlipRatio": 0.14,
+    "tireC": 1.25,
+    "loadSensitivity": 0.25,
+    "torqueCurve": [
+      [
+        1100,
+        680
+      ],
+      [
+        2000,
+        840
+      ],
+      [
+        3000,
+        1190
+      ],
+      [
+        3700,
+        1800
+      ],
+      [
+        4500,
+        2360
+      ],
+      [
+        5500,
+        3170
+      ],
+      [
+        6200,
+        3650
+      ],
+      [
+        6900,
+        3840
+      ],
+      [
+        7400,
+        3745
+      ],
+      [
+        7800,
+        3590
+      ],
+      [
+        8000,
+        3511.7479
+      ],
+      [
+        8200,
+        3415
+      ],
+      [
+        8600,
+        3020
+      ]
+    ],
+    "idleRpm": 1100,
+    "maxRpm": 8600,
+    "launchRpm": 3350,
+    "turboLag": 0.31,
+    "baseBoost": 0.32,
+    "engineInertia": 0.276,
+    "engineBrake": 153,
+    "gears": [
+      2.92,
+      1.98,
+      1.49,
+      1.17,
+      0.95,
+      0.8
+    ],
+    "reverseGear": 2.78,
+    "finalDrive": 3.2,
+    "driveEfficiency": 0.86,
+    "shiftUpRpm": 8240,
+    "shiftDownRpm": 4100,
+    "shiftTime": 0.09,
+    "frontDriveShare": 0.42,
+    "centerLock": 0.55,
+    "diffLockFront": 0.24,
+    "diffLockRear": 0.42,
+    "brakeTorque": 6930,
+    "brakeFront": 0.706,
+    "handbrakeTorque": 2700,
+    "aero": {
+      "wing": 10,
+      "diffuser": 7,
+      "splitter": 0.074,
+      "span": 1.59,
+      "chord": 0.23
+    },
+    "dragCoeff": 0.48,
+    "maxSteer": 0.6,
+    "steerRate": 3.55,
+    "steerReturn": 5.0,
+    "steerSlipMargin": 0.21,
+    "steerAlign": 0.9,
+    "counterSteerMargin": 0.08,
+    "steeringRatio": 12,
+    "displacement": 9.6,
+    "boostBar": 2.5,
+    "cylinders": 12,
+    "turbo": true,
+    "maxSpeed": 1278.0637,
+    "cgToRear": 1.33,
+    "bumpTravel": 0.098,
+    "droopTravel": 0.088,
+    "engineName": "NEBULA XR-4000",
+    "charger": 18,
+    "traction": 0.7,
+    "rearSteer": 0.04,
+    "views": {
+      "eye": [
+        -4.9,
+        11.31,
+        -3.62
+      ],
+      "look": [
+        95,
+        8.35,
+        -3.62
+      ],
+      "hoodEye": [
+        9.42,
+        10.48,
+        0
+      ],
+      "hoodLook": [
+        125,
+        6.1,
+        0
+      ],
+      "hoodBackEye": [
+        -24.65,
+        10.85,
+        0
+      ],
+      "hoodBackLook": [
+        -145,
+        9,
+        0
+      ]
+    }
   }
 }

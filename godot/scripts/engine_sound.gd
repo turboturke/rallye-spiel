@@ -115,7 +115,7 @@ func synthesize(car, active, dt, view = View.CHASE):
 	if not audible and not playing: return
 	var spec = car.spec
 	if audible and (current_id!=spec.id or cylinders!=spec.cylinders or charger!=spec.get("charger",0) or boost_bar!=spec.boostBar
-		or flatplane!=bool(spec.get("flatplane",0))):
+		or flatplane!=bool(spec.get("flatplane",0)) or induction.nebula!=Induction.Power.is_nebula(spec)):
 		select_engine(spec)
 	var target_rpm = car.rpm
 	var pedal = car.throttle
@@ -165,6 +165,7 @@ func mix_engine(spec):
 	# Große Einzelhubräume betonen den Auspuff, die Turbine dämpft die Mündung.
 	var size = clampf(spec.displacement/spec.cylinders,.15,1.2)
 	var exhaust = perspective.y*(.91+.18*size)*(.91 if spec.turbo else 1.)
+	if induction.nebula: exhaust *= .68
 	var intake = (.055+load_amount*(.21+.34*revs))*perspective.z*(1.1-.24*size)
 	for i in anchors.size():
 		var weight = 0.0

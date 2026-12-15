@@ -48,7 +48,7 @@ func run():
 		check(not film.visible and not game.ui.home.visible and root.get_camera_3d() == game.camera,"Spielkamera aktiv · "+action)
 		await game.menu_action("main")
 		check(film.visible and game.ui.home.visible and root.get_camera_3d() == film.lens,"Zurück zur Filmkamera · "+action)
-	for id in ["compact","wrc","wrc27","groupB"]:
+	for id in ["compact","wrc","wrc27","futuro","groupB"]:
 		await game.menu_action("garage")
 		game.switch_car(1)
 		await game.menu_action("main")
@@ -130,7 +130,10 @@ func check_laps(film):
 		var point = Vector3(car.x,0,car.y)/driver.S
 		max_error = maxf(max_error,point.distance_to(film.road.center(driver.progress)))
 		max_slip = maxf(max_slip,absf(driver.slip_angle))
-		accelerated = accelerated or (car.throttle > 0.7 and car.ax > 2)
+		# Bei sehr starken Motoren reicht Teilgas bis zur Haftgrenze. Die
+		# tatsächlich eingeleitete Zugkraft und die Beschleunigung prüfen.
+		var drive = car.engine_torque*car.gear_ratio(car.gear)*car.spec.driveEfficiency/car.spec.tireRadius
+		accelerated = accelerated or (car.throttle>0 and drive>car.spec.mass*3 and car.ax>2)
 		braked = braked or (car.brake_level > 0.2 and car.ax < -2)
 		if absf(driver.slip_angle) > deg_to_rad(12) and car.yaw_rate*car.steer_angle < -0.02:
 			countersteered = true

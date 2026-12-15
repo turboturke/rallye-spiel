@@ -2,9 +2,10 @@ extends Node3D
 ## Gemeinsames Skelett für den Fahrersitz und den Rundgang durch die Werkstatt.
 const MODEL = preload("res://assets/racing_driver.scn")
 const S = preload("res://scripts/car.gd").SCALE
-const HIP = Vector3(-.425,.528,-.323)
-const HUB = Vector3(-.018,.77,-.323)
 const STRIDE = 1.49  # Weg eines vollständigen Doppelschritts im Clip „Walking“.
+var hip = Vector3(-.425,.528,-.323)
+var hub = Vector3(-.018,.77,-.323)
+var grip = Vector3(.038,.139,.145)
 var avatar = MODEL.instantiate()
 var skeleton: Skeleton3D = avatar.get_node("Armature/Skeleton3D")
 var player: AnimationPlayer = avatar.get_node("AnimationPlayer")
@@ -39,13 +40,17 @@ func aim(id,child,direction):
 	var original = rest(child).origin-rest(id).origin
 	orient(id,Quaternion(original.normalized(),direction.normalized()))
 
-func sit():
+func sit(vehicle_id):
+	if vehicle_id=="futuro":
+		hip = Vector3(-.456,.509,-.345)
+		hub = Vector3(.012,.735,-.345)
+		grip = Vector3(.043,.16,.179)
 	# Die Figur schaut nach +Z, der Wagen nach +X. Das Rig arbeitet in Zentimetern.
 	scale = Vector3.ONE*S
 	rotation.y = PI*.5
 	skeleton.reset_bone_poses()
 	avatar.position = -rest(bone("Hips")).origin*.01
-	position = HIP*S
+	position = hip*S
 	orient(bone("Spine"),Quaternion(Vector3.RIGHT,-.13))
 	neck = bone("Neck")
 	orient(neck,Quaternion.IDENTITY)
@@ -81,9 +86,9 @@ func steer(input,dt):
 	for arm in arms:
 		var side = arm[0]
 		var angle = .17+side*steering
-		var point = HUB+Vector3(.038*sin(angle),.139*sin(angle),-side*.145*cos(angle))
+		var point = hub+grip*Vector3(sin(angle),sin(angle),-side*cos(angle))
 		# Der Handballen liegt vor dem Handgelenk. Ellenbogen nach unten und außen führen.
-		var wrist = Vector3(HIP.z-point.z,point.y-HIP.y,point.x-HIP.x)+Vector3(side*.01,-.032,-.061)
+		var wrist = Vector3(hip.z-point.z,point.y-hip.y,point.x-hip.x)+Vector3(side*.01,-.032,-.061)
 		var start = skeleton.get_bone_global_pose(arm[1]).origin
 		var line = (wrist-avatar.position)*100.-start
 		var axis = line.normalized()

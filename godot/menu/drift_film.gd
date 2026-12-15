@@ -85,7 +85,8 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 	if hero: hero.free()
 	hero = scene.instantiate()
 	rig.add_child(hero)
-	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if water and not water.snow else null
+	var wet = water and not water.snow
+	bodywork = preload("res://damage/bodywork.gd").new(hero.find_child("Body"),S) if wet or spec.id=="futuro" else null
 	lights = preload("res://rendering/vehicle_lights.gd").new(hero,spec.id,true)
 	steering = hero.find_child("Steering")
 	wheels.clear()
@@ -94,12 +95,12 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 		wheels.append(hero.find_child("Wheel%d" % i))
 		pivots.append(hero.find_child("Pivot%d" % i))
 	preload("res://workshop/wheel_set.gd").fit(hero,spec)
-	if bodywork: bodywork.bind_wheels(wheels)
+	if wet: bodywork.bind_wheels(wheels)
 	pilot = null
-	if spec.id=="groupB":
+	if spec.id in ["groupB","futuro"]:
 		pilot = preload("res://scripts/racing_driver.gd").new()
 		hero.find_child("Body").add_child(pilot)
-		pilot.sit()
+		pilot.sit(spec.id)
 	driver = Driver.new(road,spec,surfaces)
 	driver.car.water = water
 	trail.wake.ground_at = driver.ground_at

@@ -2,7 +2,8 @@ extends RefCounted
 ## Lokale Montagepunkte an der Vorderkante der Streuscheiben in Streckeneinheiten.
 const MOUNTS = {
 	"groupB":Vector3(21.54,7.44,6.53), "compact":Vector3(16.55,7.43,6.53),
-	"wrc":Vector3(21.84,7.37,6.13), "wrc27":Vector3(20.20,7.25,6.28)
+	"wrc":Vector3(21.84,7.37,6.13), "wrc27":Vector3(20.20,7.25,6.28),
+	"futuro":Vector3(21.24,5.64,6.32)
 }
 const PATTERN = preload("res://rendering/abblendlicht.png")
 const GLASS = preload("res://damage/glass.gdshader")
@@ -53,8 +54,8 @@ func build():
 			var base = node.mesh.surface_get_material(i) as StandardMaterial3D
 			if not base: continue
 			var key = base.albedo_color.to_html(false) if legacy else base.resource_name
-			var front = key in ["dfe8ee","wrc_white_led","wrc_projector","led"]
-			if not front and key not in ["b00d14","wrc_red_led"]: continue
+			var front = key in ["dfe8ee","wrc_white_led","wrc_projector","led","futuro_front"]
+			if not front and key not in ["b00d14","wrc_red_led","futuro_rear"]: continue
 			# Beim Menüwagen ist das Originalmaterial geteilt. Nur die eigene Instanz ändern.
 			var active = node.get_active_material(i)
 			var original = node.get_surface_override_material(i)

@@ -1,7 +1,8 @@
 extends Node3D
-## Abmessungen von Front, Heck, Haube und Dach aus den vier Fahrzeugnetzen (m).
+## Abmessungen von Front, Heck, Haube und Dach aus den Fahrzeugnetzen (m).
 const HULL = {"groupB":Vector4(2.05,2.14,.86,1.43),"wrc":Vector4(2.08,2.28,1.,1.57),
-	"wrc27":Vector4(1.92,2.26,1.,1.61),"compact":Vector4(1.65,2.07,.86,1.49)}
+	"wrc27":Vector4(1.92,2.26,1.,1.61),"compact":Vector4(1.65,2.07,.86,1.49),
+	"futuro":Vector4(2.015,2.25,.84,1.305)}
 const Aero = preload("res://workshop/aerodynamics.gd")
 const FLOW = preload("res://workshop/streamlines.gdshader")
 const Car = preload("res://scripts/car.gd")

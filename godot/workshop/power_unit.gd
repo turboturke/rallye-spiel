@@ -39,7 +39,11 @@ static func mode(s):
 static func forced(s):
 	return s.turbo if mode(s)==0 else mode(s)!=1
 
+static func is_nebula(s):
+	return s.id=="futuro" and s.has("engineName")
+
 static func engine_name(s):
+	if is_nebula(s): return "%s  ·  V%d  ·  %s" % [s.engineName,s.cylinders,TYPES[mode(s)]]
 	var layout = "R" if s.cylinders<=6 else "V"
 	return "%s%d  ·  %s l  ·  %s" % [layout,s.cylinders,("%.1f"%s.displacement).replace(".",","),
 		("Turbo" if s.turbo else "Sauger") if mode(s)==0 else TYPES[mode(s)]]
@@ -61,6 +65,7 @@ static func pressure_fraction(kind, u):
 static func apply(s,base,steps):
 	if not KEYS.any(func(k): return steps.has(k)): return
 	var swapped = steps.has("displacement") or steps.has("cylinders")
+	if swapped or steps.has("charger"): s.erase("engineName")
 	var kind = mode(s)
 	if kind==0: kind = 2 if base.turbo else 1
 	var map = MAP[kind]
@@ -100,7 +105,7 @@ static func apply(s,base,steps):
 			var bmep = 12.1*filling*charge-.35*u*u
 			nm = bmep*100*s.displacement/(2*TAU)
 		else:
-			var stock_bar = base.boostBar*pressure_fraction(2,u)
+			var stock_bar = base.boostBar*pressure_fraction(int(base.get("charger",2)),u)
 			var stock_charge = (1+stock_bar)/(1+.115*stock_bar)
 			nm = factory.torque_at(revs)*charge/stock_charge
 		var phase = s.get("cam",0)/10.
