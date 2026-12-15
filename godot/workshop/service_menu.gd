@@ -45,7 +45,12 @@ func restore():
 		game.bodywork.wheel_finishes.clear()
 		game.bodywork.bind_wheels(game.wheels)
 
+func stop_demo():
+	var sound = game.get_node("Sound")
+	if sound.sample_car: sound.silence()
+
 func close():
+	stop_demo()
 	restore()
 	page = ""
 	category = ""
@@ -88,6 +93,8 @@ func groups(selected = 0):
 	dashboard.present("Abstimmung","Entwurf" if draft!=saved() else "Gespeichert",entries,selected,preview)
 
 func fields(selected = 0):
+	stop_demo()
+	draft = Setup.clean(base(),draft)
 	page = "fields"
 	preview = Setup.build(base(),draft)
 	Wheels.fit(game.model,preview)
@@ -100,7 +107,7 @@ func fields(selected = 0):
 		var pack = PRESETS[(preset+1)%PRESETS.size()]
 		entries.append(["preset","Nächstes Paket",("%s%d   /   %.1f l   ›" % ["R" if pack[0]<=6 else "V",pack[0],pack[1]]).replace(".",",")])
 	for key in Setup.GROUPS[category]:
-		if not Setup.available(base(),key): continue
+		if not Setup.available(base(),key) or (key=="flatplane" and preview.cylinders!=8): continue
 		var n = draft.get(key,0)
 		var enabled = key!="boostBar" or Power.forced(preview)
 		entries.append([key,Setup.FIELDS[key].name,Setup.display(base(),draft,key),
@@ -118,6 +125,7 @@ func hint(id):
 	if not Setup.FIELDS.has(id): return "Weitere Baugruppe wählen, Änderungen speichern oder verwerfen."
 	if id=="compound":
 		return ["Ausgewogene Haftung bei wechselndem Belag.","Grobes Profil für trockenen Schotter. Auf Asphalt weniger Grip.","Viel Haftung auf trockenem Asphalt. Regen und Schnee kosten deutlich Grip.","Wasserableitung für nassen Asphalt. Bei Trockenheit ist der Asphaltreifen schneller.","Spikes bieten auf Schnee den besten Halt. Auf trockenem Asphalt leiden Lenkung und Traktion.","Offenes Profil für nassen Schotter und weichen Untergrund."][int(preview.get("compound",0))]
+	if id=="flatplane": return Setup.FIELDS[id].help
 	if id=="charger": return Power.DESCRIPTION[int(preview.get("charger",0))]
 	if id=="boostBar" and not Power.forced(preview): return "Für Ladedruck zuerst unter Motorwechsel eine Aufladung wählen."
 	var stock = Setup.display(base(),{},id)
@@ -186,6 +194,11 @@ func advance(dt):
 		last_motor[base().id] = bench.crank_samples.duplicate()
 
 func action(id):
+	if id=="listen_draft":
+		if page=="fields" and category in ["Motorwechsel","Motorkennlinie"]:
+			game.get_node("Sound").play_draft(preview)
+		return
+	stop_demo()
 	if id.begins_with("quick/") or id=="setup":
 		draft = saved()
 		preset = -1
@@ -251,6 +264,7 @@ func action(id):
 			elif page=="fields" and Setup.FIELDS.has(id): change(id,1)
 
 func key(code):
+	if code==KEY_K: action("listen_draft")
 	if code in [KEY_LEFT,KEY_RIGHT,KEY_A,KEY_D]:
 		if page=="": game.switch_car(-1 if code in [KEY_LEFT,KEY_A] else 1)
 		elif page=="fields":

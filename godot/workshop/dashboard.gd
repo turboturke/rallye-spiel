@@ -10,6 +10,8 @@ var panel = PanelContainer.new()
 var stack = VBoxContainer.new()
 var stats = Label.new()
 var comparison = Label.new()
+var firing = Label.new()
+var listen = Button.new()
 var car = Label.new()
 var card = PanelContainer.new()
 var curve = Chart.new()
@@ -37,6 +39,9 @@ func _ready():
 	type.variation_transform = Transform2D(Vector2(.93,0),Vector2(-.12,1),Vector2.ZERO)
 	focus = style(GOLD,7)
 	idle = style(Color("ffffff0b"),7)
+	for box in [focus,idle]:
+		box.content_margin_top = 4
+		box.content_margin_bottom = 4
 	add_child(panel)
 	panel.position = Vector2(36,24)
 	panel.custom_minimum_size.x = 448
@@ -63,7 +68,7 @@ func _ready():
 		shade.offset_left = -805
 		shade.offset_top = 0 if top else -103
 		shade.offset_bottom = 240 if top else 0
-	for item in [car,stats,comparison,bottom]:
+	for item in [car,stats,comparison,firing,bottom]:
 		add_child(item)
 		item.mouse_filter = MOUSE_FILTER_IGNORE
 		item.add_theme_color_override("font_shadow_color",Color.BLACK)
@@ -81,6 +86,18 @@ func _ready():
 	comparison.offset_top = 136
 	comparison.add_theme_color_override("font_color",GOLD)
 	comparison.add_theme_font_size_override("font_size",15)
+	firing.offset_top = 162
+	firing.add_theme_font_size_override("font_size",16)
+	add_child(listen)
+	listen.set_anchors_and_offsets_preset(PRESET_TOP_RIGHT)
+	listen.offset_left = -253
+	listen.offset_top = 198
+	listen.size = Vector2(213,41)
+	listen.text = "▶   Klangprobe    [K]"
+	listen.focus_mode = FOCUS_NONE
+	decorate(listen)
+	listen.add_theme_stylebox_override("normal",style(Color("0b1017dc"),7))
+	listen.pressed.connect(service.action.bind("listen_draft"))
 	bottom.anchor_top = 1
 	bottom.anchor_bottom = 1
 	bottom.offset_top = -53
@@ -115,7 +132,7 @@ func present(title,context,entries,selected,s,detail="",preview=false):
 		row.add_theme_constant_override("separation",3)
 		row.add_child(b)
 		decorate(b)
-		if preview: b.custom_minimum_size.y = 36
+		if preview: b.custom_minimum_size.y = 33
 		b.size_flags_horizontal = SIZE_EXPAND_FILL
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var value = ui.label(b,entry[2] if entry.size()>2 else "›",16)
@@ -133,7 +150,7 @@ func present(title,context,entries,selected,s,detail="",preview=false):
 				stepper.disabled = not entry[i+3]
 				stepper.custom_minimum_size.x = 41
 				decorate(stepper)
-				if preview: stepper.custom_minimum_size.y = 36
+				if preview: stepper.custom_minimum_size.y = 33
 				stepper.mouse_entered.connect(ui.select.bind(ui.buttons.size()-1))
 				stepper.pressed.connect(ui.action.emit.bind(("minus/" if i==0 else "plus/")+entry[0]))
 				row.add_child(stepper)
@@ -150,6 +167,9 @@ func present(title,context,entries,selected,s,detail="",preview=false):
 	comparison.text = "ZUM WERK     %+.0f PS    /    %+.0f Nm" % [(peak.x-factory.x)*Power.PS,peak.z-factory.z]
 	bottom.text = "← →   Fahrzeug     /     Maus ziehen   Drehen     /     Esc   Zurück" if service.page=="" else "↑ ↓   Auswahl     /     Enter   Bestätigen     /     Esc   Zurück"
 	card.visible = preview
+	listen.visible = preview
+	firing.visible = preview or service.page=="dyno"
+	firing.text = preload("res://scripts/engine_sound.gd").firing_text(s)
 	if service.page=="fields": bottom.text = "← →   Ändern     /     Enter   Bestätigen     /     Esc   Zurück"
 	if preview:
 		curve.preview = samples(s)

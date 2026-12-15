@@ -6,13 +6,14 @@ const TIRES = ["Allround","Schotter","Asphalt","Regen","Schnee","Schlamm"]
 const GROUPS = {
 	"Fahrwerk": ["springFront","springRear","arbFront","arbRear","dampingRatio"],
 	"Dämpfer und Höhe": ["rideHeight","bumpFront","reboundFront","bumpRear","reboundRear"],
-	"Motorwechsel": ["cylinders","displacement","charger"],
+	"Motorwechsel": ["cylinders","displacement","charger","flatplane"],
 	"Motorkennlinie": ["boostBar","cam","ignition","limiter"],
 	"Räder und Reifen": ["rim","rimInch","compound"],
 	"Achsgeometrie": ["toeFront","toeRear"],
 	"Bremsen und Antrieb": ["brakeFront","finalDrive","diffLockFront","centerLock","diffLockRear"],
 }
 const FIELDS = {
+	"flatplane": {"name":"V8-Kurbelwelle","step":1,"min":0,"max":1,"scale":1,"unit":"","help":"Crossplane lässt die beiden Abgasstränge ungleichmäßig pulsieren. Flatplane wechselt gleichmäßig zwischen den Bänken."},
 	"cylinders": {"name":"Zylinder","step":1,"min":2,"max":16,"scale":1,"unit":"","help":"Bis sechs Zylinder in Reihe, darüber als V-Motor. Mehr Zylinder erhöhen Masse und Trägheit."},
 	"displacement": {"name":"Hubraum","step":0.1,"min":5,"max":100,"scale":1,"unit":"l","help":"Mehr Volumen liefert mehr Drehmoment. Große Einzelzylinder senken die Nenndrehzahl. Umschalt + Pfeil für ganze Liter."},
 	"charger": {"name":"Aufladung","step":1,"min":0,"max":18,"scale":1,"unit":"","help":""},
@@ -111,6 +112,7 @@ static func clean(base, raw):
 		if typeof(value) != TYPE_INT: continue
 		var steps = clampi(value,minimum(base,key),maximum(base,key))
 		if steps != 0: settings[key] = steps
+	if int(base.cylinders)+settings.get("cylinders",0)!=8: settings.erase("flatplane")
 	return settings
 
 static func value(base, steps, key):
@@ -119,6 +121,7 @@ static func value(base, steps, key):
 static func display(base, steps, key):
 	var v = value(base,steps,key)
 	match key:
+		"flatplane": return "Flatplane" if v else "Crossplane"
 		"charger": return Power.TYPES[int(v)]
 		"rim": return RIMS[int(v)]
 		"compound": return TIRES[int(v)]

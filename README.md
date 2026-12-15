@@ -235,6 +235,8 @@ In der Garage kannst du alle vier Autos umbauen. Öffne **Motorwechsel** für ei
 - **Räder und Reifen** · Vier neue Felgendesigns, 15 bis 18 Zoll und sechs Reifenvarianten für wechselnde Bedingungen.
 - **Dämpfer und Höhe** · Bei abgenommenem Rad siehst du Federbein und Bremse. Stelle Druck- und Zugstufe je Achse sowie die Fahrzeughöhe ein.
 
+**Klangprobe** · Drücke beim Motorwechsel **K**, um den Entwurf zu hören. Beim V8 kannst du die Kurbelwelle umschalten. Vergleiche den [Crossplane-V8](docs/audio/v8-crossplane.m4a) mit dem [Flatplane-V8](docs/audio/v8-flatplane.m4a) oder höre den Unterschied zwischen [Roots-Kompressor](docs/audio/v8-roots.m4a) und [Turbo](docs/audio/v8-turbo.m4a). Alle Klangbänke, Ladergeräusche und Auspuffstöße sind prozedurale Eigenarbeiten des Rallye-3D-Projekts unter der Lizenz des Projektcodes. [Hörproben, Messverfahren und Quellen](docs/motorklang.md)
+
 Ändere Werte mit **← / →**, dem Steuerkreuz oder **− / +**. Über **Zur Abstimmung** kombinierst du mehrere Änderungen. Einen Motorentwurf kannst du vor dem Speichern auf dem **Leistungsprüfstand** testen. **Übernehmen** speichert alle Änderungen für das gewählte Auto. [Bedienung, Kennlinien, Messwerte und Quellen](docs/fahrzeugabstimmung.md)
 
 **Messbeispiel im Spiel** · Beim Gruppe-B-Wagen hebt eine Einstellung von +30 mm den Schwerpunkt von 450 auf 480 mm. Ein- und Ausfederweg ändern sich von 115/105 auf 145/75 mm. Bei 0,15 m/s Ausfedergeschwindigkeit senken 125 % Zugstufe vorne die Radlast vorne rechts von 2.710 auf 2.584 N. Bei gleicher Einfedergeschwindigkeit senken 75 % Druckstufe hinten die Radlast hinten links von 2.989 auf 2.874 N. Der Abrollumfang bleibt bei Felgenwechseln gleich. Das Modell multipliziert die lokale Haftung zum Beispiel auf trockenem Asphalt mit 1,15 für Asphaltreifen und auf nassem Asphalt mit 1,20 für Regenreifen. Reproduzierbar mit [check_tuning.gd](tools/godot/check_tuning.gd).
@@ -262,7 +264,7 @@ Motorraum, Haubenmechanik, Federbein, Bremsanlage und Radsätze sind prozedurale
 - Start-/Zielbogen, Checkpoint-Tore, Leitpfosten und Wald
 - Vier Kameraperspektiven, darunter eine Cockpit-Ansicht (First Person) mit Armaturenbrett, mitdrehendem Lenkrad, Drehzahlmesser, Tacho und Überrollkäfig
 - Runden- und Zwischenzeiten, Bestzeitvergleich, Falschfahr-Warnung und Minikarte
-- Eigene Motorakustik für Fünfzylinder-Turbo und Vierzylinder-Sauger. Lastwechsel und Schaltpausen folgen dem Antrieb, die Kameraperspektive verändert die Mischung aus Auspuff und Ansaugung. [Hörbeispiele, Recherche und Klangmodell](docs/motorklang.md)
+- Eigene Motorakustik für 2 bis 16 Zylinder mit individuellen Zündfolgen, Ladergeräuschen und Anti-Lag beim WRC 27. Lastwechsel und Schaltpausen folgen dem Antrieb, die Kameraperspektive verändert die Mischung aus Auspuff und Ansaugung. [Hörbeispiele, Recherche und Klangmodell](docs/motorklang.md)
 - Getrennte Bestzeiten und Geister je Auto, Strecke und Wetter im lokalen Spielstand
 
 ## Fahrzeuge und Physik

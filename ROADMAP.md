@@ -56,7 +56,7 @@ _Beide Trigger liefern bereits getrennte, stufenlose Signale. Offen sind die Abs
 - Die Bildrate gleich bleibt (Spuren und Partikel weiter über MultiMesh).
 _Umgesetzt in [effects.gd](godot/scripts/effects.gd). Alle vier Räder hinterlassen je nach Belag, Radlast und Schlupf Spuren. Im Regen entstehen Schlamm und Gischt, bei abgehobenen Rädern setzt der Auswurf aus._
 
-### [ ] 🟢 Anti-Lag-Klang beim WRC 27
+### [x] 🟢 Anti-Lag-Klang beim WRC 27
 > „Anti-Lag Sound beim WRC 27.“
 
 **Warum:** Moderne Rallyeautos knallen und knattern beim Gaswegnehmen durch das Anti-Lag-System. Das gehört zum Klang des WRC 27.
@@ -65,6 +65,8 @@ _Umgesetzt in [effects.gd](godot/scripts/effects.gd). Alle vier Räder hinterlas
 - Das nur für Autos mit Anti-Lag gilt (eigener Fahrzeugwert, zuerst WRC 27, eventuell auch WRC 2017); die anderen Autos klingen unverändert.
 - Der Klangtest (`tools/godot/check_engine_audio.gd`) das Knallen prüft.
 **Hinweise:** Motorklang aus `godot/scripts/engine_sound.gd` und den Klangbänken aus `tools/godot/bake_engine_audio.py` (Profil `wrc27` in `godot/audio/engines.json`). Die Knalle selbst prozedural erzeugen, keine fremden Aufnahmen.
+
+_Umgesetzt in [induction_sound.gd](godot/scripts/induction_sound.gd) mit ladedruckabhängigem Auslösen und Kamerafilter. [Aufnahme aus dem Spiel](docs/audio/wrc-27.m4a)_
 
 ### [ ] 🟢 Auspuff des WRC 27 mittig setzen
 > „Auspuff beim WRC 27 in die Mitte setzen (scheint sich versetzt zu haben).“
