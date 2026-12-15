@@ -1,24 +1,35 @@
 # Rallye 3D – Schotterpiste
 
-Zieh auf Schotter eine Staubfahne durch die Kehre, bremse vor der Kapelle auf Asphalt an und finde im Schnee die griffigste Linie. **Rallye 3D 0.2.3.1** bringt dich mit vier Rallyeautos auf zwei Rundkurse und zwei Bergprüfungen.
+**[Rallye 3D 0.2.4 für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/tag/v0.2.4)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
 
-**[Für macOS und Windows herunterladen](https://github.com/turboturke/rallye-spiel/releases/latest)** · [Changelog](CHANGELOG.md) · [Steuerung](#steuerung) · [Mit Godot starten](#mit-godot-starten) · [Roadmap](ROADMAP.md)
+![Der schwarze Futuro 2000 GLX zieht beim Drift durch die Schieferkehre eine breite Staubfahne hinter sich her.](docs/spielbilder/futuro-drift.jpg)
 
-![Der weiß-gelbe Gruppe-B-Wagen driftet vor Zuschauern durch die Schotterkehre. Eine dichte Staubfahne zieht bis an den Waldrand.](docs/spielbilder/staubfahne.jpg)
+Vier Strecken, fünf Autos und eine Werkstatt, in der du von der Reifenwahl bis zum Motorwechsel selbst entscheidest. Fahre im Regen durch die Eifel, nimm die Serpentinen von Maryhill oder arbeite dich im Schnee auf den Pikes Peak hinauf.
 
-*Die Schieferkehre im Trockenen. Im Menüfilm fährt der Wagen aus deiner Garage mit deiner Lackierung und Abstimmung.* [Den Drift in Bewegung ansehen](docs/menue-schieferkehre.webp) · [Beide WRC-Modelle im Detail](docs/wrc-modelle.md)
+## Neu in 0.2.4
 
-**Neu in 0.2.3.1** · [Hauptmenü](#hauptmenü) · [Korrektur am Eifel-Start](CHANGELOG.md) · [Hinweise zum Update](#losfahren)
+Der **[Futuro 2000 GLX](#futuro-2000-glx)** bringt 4.000 PS auf alle vier Räder. Unter der Haube sitzt der NEBULA XR-4000, ein V12 mit vier Turboladern. [Hör dir das Hochlaufen der Turbinen an](docs/audio/nebula-xr-4000.m4a) oder öffne **Garage → Motorwechsel** und drücke **K**.
+
+| [Unter der Haube](docs/spielbilder/futuro-motorwechsel.jpg) | [Im Windkanal bei 240 km/h](docs/spielbilder/futuro-windkanal.jpg) |
+|---|---|
+| ![Der NEBULA XR-4000 mit geöffneter Motorhaube und Leistungskurve](docs/spielbilder/futuro-motorwechsel.jpg) | ![Rauchbahnen über dem Futuro und Anzeige des Abtriebs an den vier Rädern](docs/spielbilder/futuro-windkanal.jpg) |
+| **[Hinterachslenkung](docs/fahrzeugabstimmung.md#hinterachslenkung-im-futuro-2000-glx)** | **[Der Fahrer im Servicepark](docs/spielbilder/rennfahrer-garage.jpg)** |
+| ![In der Achsgeometrie ist die Hinterachse auf vier Prozent Mitlenken eingestellt](docs/spielbilder/futuro-lenkung.jpg) | ![Der Fahrer geht an der Hebebühne und am Reifenregal vorbei](docs/spielbilder/rennfahrer-garage.jpg) |
+
+- **[Werkstatt](#werkstatt-in-godot)** · Bau einen Motor mit 2 bis 16 Zylindern ein. Vergleiche seine Leistung auf dem Prüfstand, passe das Getriebe an und teste die Beschleunigung auf Asphalt und Schotter.
+- **[Windkanal](#windkanal-und-fahrleistungen)** · Verändere Heckflügel, Splitter und Diffusor. Beobachte bei bis zu 400 km/h, wie sich der Abtrieb auf die Räder verteilt.
+- **[Motorakustik](docs/motorklang.md)** · Zündfolge, Kurbelwelle und Aufladung bestimmen den Klang. Vergleiche zwei V8 mit Crossplane und Flatplane bei gleicher Drehzahl.
+- **[Fahrer](#rennfahrer-im-s1-im-futuro-und-in-der-garage)** · Im S1 und im Futuro lenkt der Fahrer sichtbar mit. Im Menüfilm fährt er dein abgestimmtes Auto und passt die Bremspunkte an Leistung, Übersetzung und Grip an.
 
 ## Losfahren
 
-**Umstieg von 0.2.3 oder älter** · Lade 0.2.3.1 einmal manuell herunter. Die bisherige Update-Suche erkennt nur dreiteilige Versionsnummern. Deine Spielstände und Einstellungen bleiben erhalten.
+**Schon installiert?** Öffne im Hauptmenü **Updates**. Alternativ kannst du die neue Version direkt herunterladen. Die gespeicherten Rekorde, Abstimmungen und Einstellungen bleiben erhalten.
 
 1. Lade das ZIP für dein System aus den [GitHub Releases](https://github.com/turboturke/rallye-spiel/releases/latest) und entpacke es in einen beschreibbaren Ordner.
 2. Starte unter **Windows x64** die Datei `Rallye3D.exe`, auf dem **Mac mit Apple Silicon oder Intel** die App `Rallye3D.app`.
 3. Bestätige die Strecke in der **Streckenauswahl** mit Enter oder per Klick. Stelle Tageszeit, Wetter und bei Rundkursen 1 bis 99 Runden ein. Wähle **Rennen starten**. **Fahren** startet später direkt die zuletzt gewählte Strecke. Das Auto wechselst du in der **Garage**.
 
-Version 0.2.3.1 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
+Version 0.2.4 ist auf dem Mac ad hoc signiert und ohne Apple-Notarisierung veröffentlicht. Falls macOS deshalb den ersten Start des offiziellen Downloads blockiert, findest du nach dem Öffnungsversuch unter **Systemeinstellungen → Datenschutz & Sicherheit** die Freigabe **Dennoch öffnen**. Der Windows-Ausgabe fehlt ebenfalls eine Herausgebersignatur. [Apples Anleitung zum ersten Start](https://support.apple.com/de-de/102445)
 
 Zum Spielen brauchst du keine Internetverbindung. Unter **Updates** prüft das Spiel auf Wunsch die stabilen GitHub-Releases. Bei einem Treffer kannst du das Paket herunterladen und das Spiel neu starten. Vor dem Austausch prüft es die SHA-256-Prüfsumme. Rekorde, Abstimmungen und Einstellungen bleiben im lokalen Spielstand.
 
@@ -367,6 +378,10 @@ Der Futuro ist ein fiktiver Kompaktwagen im Stil der Achtzigerjahre. Sein [Turbi
 
 Die technische Auslegung ist frei gewählt. Die Messwerte stammen aus `tools/godot/check_physics.gd` und `tools/godot/check_futuro.gd`. Der zweite Test prüft auch den Rundlauf der Räder, die Lenkreaktion und das Speichern der Abstimmung.
 
+### Rechte an Futuro und Rennfahrer
+
+Die beiden mit Meshy erstellten Modelle des Futuro 2000 GLX und des Rennfahrers sind eigene Werke des Projektmitwirkenden, der sie bereitgestellt hat. Er hat die Veröffentlichung im Rahmen von Rallye 3D 0.2.4 freigegeben. **Jede weitere Verwendung der beiden Modelle bedarf der vorherigen Zustimmung des Urhebers.** Das gilt auch für die bearbeiteten Spieldateien `godot/assets/futuro.scn` und `godot/assets/racing_driver.scn`. Die Lizenz des Projektcodes gilt für diese Modelle nicht.
+
 ### Rennfahrer im S1, im Futuro und in der Garage
 
 | Am Steuer des Gruppe-B-Wagens | Beim Rundgang durch die Garage |
@@ -375,13 +390,13 @@ Die technische Auslegung ist frei gewählt. Die Messwerte stammen aus `tools/god
 
 Im Rennen und im Menüfilm bewegt der Fahrer die Arme mit dem Lenkeinschlag und dreht den Kopf in die Kurve. In der Cockpitansicht bleiben die Handschuhe sichtbar. In der Garage ist der Fahrersitz leer. Dort geht der Fahrer zwischen Hebebühne, Werkzeugwagen und Werkbank um das Auto herum.
 
-Modell, Skelett, Texturen und Gehbewegung stammen aus der für das Projekt bereitgestellten Datei `Meshy_AI_racing_driver_rigged_20261214_animate.glb`. Sie enthält keine Angaben zum Urheber oder zur Lizenz für die Weitergabe. Vor einer öffentlichen Veröffentlichung sind die Nutzungsrechte zu klären. Die Sitzhaltung, die Armbewegungen und der Rundgang entstehen in `godot/scripts/racing_driver.gd`.
+Modell, Skelett, Texturen und Gehbewegung stammen aus der für das Projekt bereitgestellten Datei `Meshy_AI_racing_driver_rigged_20261214_animate.glb`. Die Sitzhaltung, die Armbewegungen und der Rundgang entstehen in `godot/scripts/racing_driver.gd`.
 
 Das Spiel lädt die gepackte Szene `godot/assets/racing_driver.scn` mit verkleinerten Texturen. Für einen erneuten Import die Originaldatei lokal als `models/rennfahrer.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_driver.gd` ausführen.
 
 ### Fahrzeugmodelle
 
-Die Vorlage für den Futuro ist die bereitgestellte Datei `Meshy_AI_retro_80s_scifi_hot_hatch_car_20261214_texture.glb`. Urheber und Weitergabelizenz sind in den Metadaten nicht angegeben. Die Nutzungsrechte sind vor einer öffentlichen Weitergabe zu klären. Der Import glättet Türen, Haube und Dach, trennt die Scheiben aus der Außenhaut und erzeugt Radhäuser, Reifen, Turbinenfelgen und Innenraum neu. Das Spiel ergänzt Rauchglas, Metallic-Lack, Lichtbänder und den Motorraum. Zum Neubau die Quelle als `models/futuro.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_futuro.gd` ausführen. Für das Spiel genügen die gepackten Ressourcen.
+Die Vorlage für den Futuro ist die bereitgestellte Datei `Meshy_AI_retro_80s_scifi_hot_hatch_car_20261214_texture.glb`. Der Import glättet Türen, Haube und Dach, trennt die Scheiben aus der Außenhaut und erzeugt Radhäuser, Reifen, Turbinenfelgen und Innenraum neu. Das Spiel ergänzt Rauchglas, Metallic-Lack, Lichtbänder und den Motorraum. Zum Neubau die Quelle als `models/futuro.glb` ablegen und `godot --headless --path godot --script ../tools/godot/import_futuro.gd` ausführen. Für das Spiel genügen die gepackten Ressourcen.
 
 Gruppe B und Kompakt 16V verwenden fertige 3D-Modelle. Die Originaldateien liegen nicht im Repository (siehe `.gitignore`), sondern in `models/`. Das WRC-Modell entsteht ohne Vorlage aus dem Blender-Generator `tools/wrc27/rally_car_wrc27.py` (fiktiver Dreitürer nach den Eckmaßen des Rally1-Reglements ab 2027: Länge 4,30 m, Breite 1,87 m, Radstand 2,62 m; eingeformte Verbreiterungen, Heckflügel, Innenraum mit Käfig, sichtbares Fahrwerk). Der Generator wurde vom Projekt bereitgestellt und steht unter derselben Lizenz wie der übrige Code. `tools/convert_wrc27.py` übernimmt ihn unverändert und bereitet ihn für das Spiel auf: ein Rad als Vorlage, das Lenkrad als eigenes Teil mit Drehpunkt und Lenkachse aus dem Generator, Lackfelder für die Lackierungen, Fahrer und Beifahrer auf den Schalensitzen, Kennzeichen- und Startnummernflächen statt der Platzhalter-Decals, Dreiecke von rund 280 000 auf 100 000 reduziert. Das Reserverad unter dem Kofferraumboden, die Kollisionshülle und die Radträger entfallen.
 
@@ -416,7 +431,7 @@ Die Godot-Modelle des WRC 2017 und WRC 27 erhalten in einem [zweiten Arbeitsschr
 
 Alle fünf Fahrzeuge haben eigene Motor-, Reifen- und Fahrwerksdaten in [vehicles.json](godot/assets/vehicles.json). Die Fahrphysik läuft in GDScript.
 
-Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Beide Motoren anhören](docs/motorklang.md)
+Der **Gruppe-B-Wagen** bringt mit seinem 2,1-Liter-Fünfzylinder-Turbo rund 350 kW über alle vier Räder auf die Straße. Am Kurvenausgang schiebt die Hinterachse mit. Beim **Kompakt 16V** teilen sich die Vorderräder die Arbeit beim Lenken und Beschleunigen. Gibst du in einer engen Kehre früh Gas, kann das entlastete innere Rad durchdrehen. Auch akustisch unterscheiden sich der Turbo und der 1,6-Liter-Sauger. [Motoren anhören](docs/motorklang.md)
 
 ![Der rote Kompakt 16V beschleunigt auf dem Waldkurs an Zuschauern vorbei. Im Bild stehen Rundenzeit, Gang, Tempo und Minikarte.](docs/spielbilder/schotterpiste.jpg)
 
