@@ -21,7 +21,16 @@ float spatter(vec2 uv, float coverage) {
 	return smoothstep(-aa,aa,radius-length(d))*smoothstep(.0,.13,radius);
 }
 
+#ifdef WORKSHOP_HOOD
+uniform vec4 bonnet;
+uniform bool moving_panel;
+#endif
+
 void fragment() {
+	#ifdef WORKSHOP_HOOD
+	bool lid = shell_m.x > bonnet.x && shell_m.x < bonnet.y && abs(shell_m.z) < bonnet.z && shell_m.y > bonnet.w;
+	if (moving_panel != lid) discard;
+	#endif
 	vec4 base = texture(livery, UV) * paint;
 	// Randdreiecke der Tür liegen teilweise außerhalb des Startnummernfelds.
 	if (single_decal && (any(lessThan(UV,vec2(0.0))) || any(greaterThan(UV,vec2(1.0))))) discard;

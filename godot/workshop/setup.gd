@@ -1,11 +1,34 @@
 extends RefCounted
 ## Schrittweiten beziehen sich auf die SI-Werte der unveränderten Fahrzeugdaten.
+const Power = preload("res://workshop/power_unit.gd")
+const RIMS = ["Werk","Rallye · Weiß","Sprint · Bronze","Sport · Graphit","Cross · Silber"]
+const TIRES = ["Allround","Schotter","Asphalt","Regen","Schnee","Schlamm"]
 const GROUPS = {
 	"Fahrwerk": ["springFront","springRear","arbFront","arbRear","dampingRatio"],
+	"Dämpfer und Höhe": ["rideHeight","bumpFront","reboundFront","bumpRear","reboundRear"],
+	"Motorwechsel": ["cylinders","displacement","charger"],
+	"Motorkennlinie": ["boostBar","cam","ignition","limiter"],
+	"Räder und Reifen": ["rim","rimInch","compound"],
 	"Achsgeometrie": ["toeFront","toeRear"],
 	"Bremsen und Antrieb": ["brakeFront","finalDrive","diffLockFront","centerLock","diffLockRear"],
 }
 const FIELDS = {
+	"cylinders": {"name":"Zylinder","step":1,"min":2,"max":16,"scale":1,"unit":"","help":"Bis sechs Zylinder in Reihe, darüber als V-Motor. Mehr Zylinder erhöhen Masse und Trägheit."},
+	"displacement": {"name":"Hubraum","step":0.1,"min":5,"max":100,"scale":1,"unit":"l","help":"Mehr Volumen liefert mehr Drehmoment. Große Einzelzylinder senken die Nenndrehzahl. Umschalt + Pfeil für ganze Liter."},
+	"charger": {"name":"Aufladung","step":1,"min":0,"max":18,"scale":1,"unit":"","help":""},
+	"boostBar": {"name":"Ladedruck","step":0.1,"min":0,"max":25,"scale":1,"unit":"bar","help":"Zielwert über Umgebungsdruck. Der tatsächliche Druck hängt vom Lader und der Drehzahl ab."},
+	"cam": {"name":"Einlassnockenwelle","step":2,"min":-5,"max":5,"scale":1,"unit":"°","help":"Früher (+) bringt mehr Durchzug unten, später (−) begünstigt hohe Drehzahlen."},
+	"ignition": {"name":"Zündwinkel","step":1,"min":-6,"max":6,"scale":1,"unit":"°","help":"Versatz zur Grundkennlinie. Zu frühe und zu späte Zündung kosten Drehmoment."},
+	"limiter": {"name":"Drehzahlgrenze","step":100,"min":-8,"max":8,"scale":1,"unit":"1/min","help":"Schaltpunkte folgen dem Begrenzer. Mehr Drehzahl lohnt nur, wenn der Motor oben noch Leistung liefert."},
+	"rim": {"name":"Felge","step":1,"min":0,"max":4,"scale":1,"unit":"","help":"Speichen, Lack und Rotationsträgheit ändern sich. Leichte Räder beschleunigen schneller."},
+	"rimInch": {"name":"Felgengröße","step":1,"min":0,"max":4,"scale":1,"unit":"","help":"Größere Felge, flachere Flanke bei gleichem Abrollumfang. Ändert Radträgheit und Schräglauf."},
+	"compound": {"name":"Reifen","step":1,"min":0,"max":5,"scale":1,"unit":"","help":"Belag und Wetter bestimmen, welche Mischung die meiste Kraft überträgt."},
+	"rideHeight": {"name":"Fahrzeughöhe","step":0.005,"min":-6,"max":8,"scale":1000,"unit":"mm","help":"Mehr Höhe hebt Karosserie und Schwerpunkt. Mehr Einfederweg, weniger Ausfederweg."},
+	"bumpFront": {"name":"Druckstufe vorne","step":0.05,"min":-8,"max":10,"scale":100,"unit":"%","help":"Dämpfung beim Einfedern auf Bodenwellen. 100 % entspricht der gewählten Aufbaudämpfung."},
+	"reboundFront": {"name":"Zugstufe vorne","step":0.05,"min":-8,"max":10,"scale":100,"unit":"%","help":"Dämpfung beim Ausfedern hinter Kuppen. 100 % entspricht der gewählten Aufbaudämpfung."},
+	"bumpRear": {"name":"Druckstufe hinten","step":0.05,"min":-8,"max":10,"scale":100,"unit":"%","help":"Dämpfung beim Einfedern auf Bodenwellen. 100 % entspricht der gewählten Aufbaudämpfung."},
+	"reboundRear": {"name":"Zugstufe hinten","step":0.05,"min":-8,"max":10,"scale":100,"unit":"%","help":"Dämpfung beim Ausfedern hinter Kuppen. 100 % entspricht der gewählten Aufbaudämpfung."},
+
 	"toeFront": {
 		"name":"Spur vorne", "step":0.05, "min":-6, "max":6, "scale":1, "unit":"°",
 		"help":"Winkel je Rad. Bei positiver Vorspur zeigen die Vorderräder leicht zueinander."
@@ -60,7 +83,21 @@ static func available(base, key):
 	if key in ["centerLock","diffLockRear"]: return base.frontDriveShare < 1
 	return FIELDS.has(key)
 
+static func origin(base,key):
+	if key in ["bumpFront","bumpRear","reboundFront","reboundRear"]: return 1.0
+	return base.get(key,0.0)
+
+static func maximum(base,key):
+	var last = FIELDS[key].max
+	if key=="cylinders": return last-int(base.cylinders)
+	if key=="displacement": return last-roundi(base.displacement*10)
+	if key=="boostBar": return last-roundi(base.boostBar*10)
+	return last
+
 static func minimum(base, key):
+	if key=="cylinders": return 2-int(base.cylinders)
+	if key=="displacement": return 5-roundi(base.displacement*10)
+	if key=="boostBar": return -roundi(base.boostBar*10)
 	if key.begins_with("diffLock") or key == "centerLock":
 		return maxi(FIELDS[key].min,ceili(-base[key]/FIELDS[key].step-0.00001))
 	return FIELDS[key].min
@@ -72,16 +109,26 @@ static func clean(base, raw):
 		if not available(base,key): continue
 		var value = raw.get(key,0)
 		if typeof(value) != TYPE_INT: continue
-		var steps = clampi(value,minimum(base,key),FIELDS[key].max)
+		var steps = clampi(value,minimum(base,key),maximum(base,key))
 		if steps != 0: settings[key] = steps
 	return settings
 
 static func value(base, steps, key):
-	return base.get(key,0.0)+steps.get(key,0)*FIELDS[key].step
+	return origin(base,key)+steps.get(key,0)*FIELDS[key].step
 
 static func display(base, steps, key):
+	var v = value(base,steps,key)
+	match key:
+		"charger": return Power.TYPES[int(v)]
+		"rim": return RIMS[int(v)]
+		"compound": return TIRES[int(v)]
+		"rimInch": return "Werk" if v==0 else "%d Zoll" % (14+v)
+		"limiter": return "%d 1/min" % build(base,steps).maxRpm
+		"boostBar":
+			if not Power.forced(build(base,steps)): return "Sauger"
+		"cylinders": return ("R" if v<=6 else "V")+str(int(v))
 	var field = FIELDS[key]
-	var number = String.num(value(base,steps,key)*field.scale,2 if key in ["finalDrive","toeFront","toeRear"] else 0)
+	var number = String.num(value(base,steps,key)*field.scale,2 if key in ["finalDrive","toeFront","toeRear"] else (1 if key in ["boostBar","displacement"] else 0))
 	return number.replace(".",",")+" "+field.unit
 
 static func build(base, raw):
@@ -89,5 +136,16 @@ static func build(base, raw):
 	var s = base.duplicate(true)
 	if steps.is_empty(): return s
 	for key in steps: s[key] = value(base,steps,key)
-	s.maxSpeed *= base.finalDrive/s.finalDrive
+	Power.apply(s,base,steps)
+	s.maxSpeed *= base.finalDrive/s.finalDrive*s.maxRpm/base.maxRpm
+	var height = s.get("rideHeight",0.)
+	s.cgHeight += height
+	s.bumpTravel += height
+	s.droopTravel -= height
+	if steps.has("rim") or steps.has("rimInch"):
+		var size = int(s.get("rimInch",0))
+		var delta = size-2 if size else 0
+		s.wheelInertia *= [1.,1.04,.89,.95,1.08][int(s.get("rim",0))]+delta*.045
+		s.peakSlipAngleFront *= 1-delta*.035
+		s.peakSlipAngleRear *= 1-delta*.035
 	return s

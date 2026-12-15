@@ -73,6 +73,13 @@ var travel = wheel_omega.duplicate()  # positiv beim Einfedern
 var preload_force = wheel_omega.duplicate()
 var spring_rate = wheel_omega.duplicate()
 var damping = wheel_omega.duplicate()
+var compression = Vector4.ONE
+var extension = Vector4.ONE
+# Schotter, Asphalt, nasser Schotter, nasser Asphalt, Schnee, Randstreifen.
+const COMPOUNDS = [
+	[1.,1.,1.,1.,1.,1.], [1.12,.91,1.08,.88,.92,1.05], [.82,1.15,.74,.72,.56,.78],
+	[.91,.96,1.04,1.20,.85,.94], [.83,.79,.92,.89,1.32,.93], [.94,.76,1.18,.81,1.03,1.15]]
+var compound = 0
 var snowy = false
 var water:
 	set(value):
@@ -103,11 +110,14 @@ func _init(data):
 	wheel_y = [-s.trackFront / 2, s.trackFront / 2, -s.trackRear / 2, s.trackRear / 2]
 	slip_tan = [tan(s.peakSlipAngleFront), tan(s.peakSlipAngleFront), tan(s.peakSlipAngleRear), tan(s.peakSlipAngleRear)]
 	nominal_load = s.mass * G / 4
+	compound = int(s.get("compound",0))
 	tire_b = tan(PI / (2 * s.tireC))
 	for i in 4:
 		var corner_mass = s.mass * (s.cgToRear if i < 2 else s.cgToFront) / (2*s.wheelbase)
 		preload_force[i] = corner_mass*G
 		spring_rate[i] = s.springFront if i < 2 else s.springRear
+		compression[i] = s.get("bumpFront" if i<2 else "bumpRear",1.)
+		extension[i] = s.get("reboundFront" if i<2 else "reboundRear",1.)
 		damping[i] = 2*s.dampingRatio*sqrt(spring_rate[i]*corner_mass)
 	reset(Vector2.ZERO, 0)
 
@@ -232,6 +242,14 @@ func wet_contact(i,pos,local_speed):
 			grip_factor[i] = .60 if name=="Wiese" else .70
 			water_drag[i] = .035
 
+func tire_grip(material):
+	if compound==0: return 1.0
+	var column = 5
+	if snowy: column = 4
+	elif material.name in ["Asphalt","Schotter"]:
+		column = (2 if water else 0)+(1 if material.name=="Asphalt" else 0)
+	return COMPOUNDS[compound][column]
+
 func drive_on(course, dt, inputs, collide = Callable()):
 	var slope = sample_road(course,dt)
 	update(dt,inputs,wheel_surface[0],slope,collide)
@@ -249,11 +267,16 @@ func update(dt, inputs, surface, slope, collide = Callable()):
 func torque_at(revs):
 	var curve = spec.torqueCurve
 	if revs <= curve[0][0]: return curve[0][1]
-	for i in range(1, curve.size()):
-		if revs <= curve[i][0]:
-			var t = inverse_lerp(curve[i-1][0], curve[i][0], revs)
-			return lerpf(curve[i-1][1], curve[i][1], t)
-	return curve.back()[1]
+	if revs >= curve[-1][0]: return curve[-1][1]
+	# Auch bei den fein abgetasteten Tuningkurven nur das benachbarte Wertepaar suchen.
+	var low = 0
+	var high = curve.size()-1
+	while high-low>1:
+		var mid = (low+high)>>1
+		if curve[mid][0]<revs: low = mid
+		else: high = mid
+	var t = inverse_lerp(curve[low][0],curve[high][0],revs)
+	return lerpf(curve[low][1],curve[high][1],t)
 
 func gear_ratio(g):
 	return (-spec.reverseGear if g < 0 else spec.gears[g-1]) * spec.finalDrive
@@ -372,7 +395,7 @@ func update_loads():
 			continue
 		var compression_speed = road_rate[i]-vz/SCALE-wheel_x[i]*pitch_rate+wheel_y[i]*roll_rate
 		var bump = maxf(0,gap-s.bumpTravel)
-		wheel_load[i] = preload_force[i]+spring_rate[i]*(gap+4*bump)+damping[i]*compression_speed
+		wheel_load[i] = preload_force[i]+spring_rate[i]*(gap+4*bump)+damping[i]*compression_speed*(compression[i] if compression_speed>0 else extension[i])
 	# Der Stabilisator überträgt an einer Achse gleich große, entgegengesetzte Kräfte.
 	support = 0.0
 	for axle in 2:
@@ -427,8 +450,8 @@ func step(h, inputs, surface, slope):
 	var u = (vx * fx + vy * fy) / SCALE
 	var w = (-vx * fy + vy * fx) / SCALE
 	var velocity = sqrt(u*u + w*w)
-	var front_grip = surface.mu
-	if wheel_surface[0] != null: front_grip = 0.5*(wheel_surface[0].mu*grip_factor.x+wheel_surface[1].mu*grip_factor.y)
+	var front_grip = surface.mu*tire_grip(surface)
+	if wheel_surface[0] != null: front_grip = 0.5*(wheel_surface[0].mu*grip_factor.x*tire_grip(wheel_surface[0])+wheel_surface[1].mu*grip_factor.y*tire_grip(wheel_surface[1]))
 	var limit = minf(s.maxSteer, atan(s.wheelbase * front_grip * G / maxf(u*u, 1)) + s.steerSlipMargin)
 	var steer_travel = atan2(w + yaw_rate * s.cgToFront, maxf(absf(u), 0.1))
 	var target = inputs.steer * limit
@@ -472,7 +495,7 @@ func step(h, inputs, surface, slope):
 		var vt = -vxp*d + vyp*c
 		var load_factor = clampf(1 - s.loadSensitivity * (wheel_load[i] / nominal_load - 1), 0.6, 1.2)
 		var material = surface if wheel_surface[i] == null else wheel_surface[i]
-		var grip = material.mu * grip_factor[i] * load_factor * wheel_load[i] * (1-0.52*damage.wheel_wear[i])
+		var grip = material.mu * tire_grip(material) * grip_factor[i] * load_factor * wheel_load[i] * (1-0.52*damage.wheel_wear[i])
 		# Implizite Raddrehzahl mit lokal geschätzter Reifensteifigkeit.
 		var omega = wheel_omega[i]
 		tire_force(i, omega, vl, vt, grip)

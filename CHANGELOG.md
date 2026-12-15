@@ -1,5 +1,14 @@
 # Changelog
 
+## Noch nicht veröffentlicht
+
+### Garage und Fahrzeugabstimmung
+
+- [Neue Garage](docs/fahrzeugabstimmung.md) mit schwenkender Kamera, animierter Motorhaube und Detailansichten von Motor, Radsatz, Bremse und Federbein.
+- Motorwechsel bei allen vier Autos mit 2 bis 16 Zylindern, 0,5 bis 10,0 Litern Hubraum und neun vorausgewählten Motorpaketen. Sauger, Turbos, mechanische und elektrische Lader, kombinierte Systeme und Druckwellenlader stehen zur Wahl.
+- Ladedruck, Nockenwelle, Zündwinkel und Drehzahlgrenze verändern die Kennlinie. Der Prüfstand misst Entwürfe vor dem Speichern und vergleicht Motor- und Rollenwerte mit dem letzten Lauf.
+- Vier zusätzliche Felgendesigns, wählbare Größen und sechs Reifenvarianten verändern Radträgheit, Seitenführung und Haftung. Fahrzeughöhe, Druck- und Zugstufe wirken im Fahrmodell.
+
 ## 0.2.3.1 · 14. Dezember 2026
 
 ### Hauptmenü

@@ -173,7 +173,6 @@ func prepare_menu(feedback = Callable()):
 	controls.touch = ui.touch
 	ui.touch.pressed.connect(touch_action)
 	service = ServiceMenu.new(self)
-	ui.hint_provider = service.hint
 	ui.action.connect(menu_action)
 	catalog = Catalog.new(circuit)
 	lap_count = clampi(int(save_data.get_value("rennen","runden",DEFAULT_LAPS)),1,MAX_LAPS)
@@ -252,6 +251,7 @@ func select_car(id):
 	for i in 4:
 		wheels.append(model.find_child("Wheel%d" % i))
 		pivots.append(model.find_child("Pivot%d" % i))
+	preload("res://workshop/wheel_set.gd").fit(model,car.spec)
 	if weather==Weather.RAIN: bodywork.bind_wheels(wheels)
 	for key in course.data.views[id]:
 		var v = course.data.views[id][key]
@@ -297,6 +297,7 @@ func next_livery():
 
 ## Nächstes oder vorheriges Auto (dir = 1 bzw. -1) in der Reihenfolge von MODELS.
 func switch_car(dir):
+	service.inspection.release()
 	var ids = MODELS.keys()
 	select_car(ids[posmod(ids.find(car.spec.id)+dir,ids.size())])
 	save_data.set_value("garage","car",car.spec.id)
@@ -509,6 +510,9 @@ func show_garage():
 	camera.environment = workshop.environment
 	model.position = workshop.fit_car(car.spec)
 	model.rotation = Vector3.ZERO
+	for pivot in pivots:
+		pivot.position.y = car.spec.wheelRadius
+		pivot.rotation = Vector3.ZERO
 	body.rotation = Vector3.ZERO
 	service.overview()
 
@@ -632,7 +636,7 @@ func _input(event):
 		settings_screen.open_tab(settings_screen.tab+(-1 if event.button_index == JOY_BUTTON_LEFT_SHOULDER else 1))
 		get_viewport().set_input_as_handled()
 		return
-	if state == "garage" and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not ui.panel.get_global_rect().has_point(event.position):
+	if state == "garage" and event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT and not service.dashboard.panel.get_global_rect().has_point(event.position):
 		orbit += event.relative.x*0.007
 		orbit_pitch = clampf(orbit_pitch+event.relative.y*0.007,0.06,0.48)
 		orbit_idle = 0
@@ -918,16 +922,26 @@ func update_garage_camera(dt):
 	# Vom tieferen Blick auf die Fahrzeugfront in einem Bogen zur frei drehbaren Werkstattansicht.
 	garage_shot = maxf(0,garage_shot-dt)
 	var intro = smoothstep(0,1,garage_shot/GARAGE_SHOT_SECONDS)
-	if garage_shot == 0:
+	if garage_shot == 0 and service.page=="":
 		orbit_idle += dt
 		if orbit_idle >= 5 and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT): orbit += 0.085*dt
-	var azimuth = orbit-0.58*intro
-	var pitch = orbit_pitch-0.12*intro
-	var distance = (6.8+1.6*intro)*Car.SCALE
+	var view = service.inspection
+	view.frame(dt,service.category if service.page=="fields" else "")
+	var azimuth = lerp_angle(orbit-0.58*intro,.42,view.focus)
+	azimuth = lerp_angle(azimuth,1.22,view.wheel)
+	var pitch = lerpf(lerpf(orbit_pitch-0.12*intro,.79,view.focus),.19,view.wheel)
+	var distance = lerpf(lerpf(6.8+1.6*intro,2.62,view.focus),2.15-.29*view.detail,view.wheel)*Car.SCALE
 	var eye = Vector3(cos(azimuth)*cos(pitch),sin(pitch),sin(azimuth)*cos(pitch))
 	var target = model.position+Vector3.UP*(0.68+0.12*intro)*Car.SCALE
+	var bounds = view.LIMITS[car.spec.id]
+	target = target.lerp(model.position+Vector3((bounds[0]+bounds[1])*.5+.07,bounds[4]-.17,0)*Car.SCALE,view.focus)
+	var axle_x = lerpf(car.spec.cgToFront,-car.spec.cgToRear,view.rear)
+	var track_width = lerpf(car.spec.trackFront,car.spec.trackRear,view.rear)
+	var hub = Vector3(axle_x,.44+.012*view.detail,track_width*.5+.13+.12*view.detail)
+	target = target.lerp(model.position+hub*Car.SCALE,view.wheel)
 	camera.position = target+eye*distance
 	var across = Vector3(-sin(azimuth),0,cos(azimuth))
-	camera.look_at(target+across*(1.35-0.38*intro)*Car.SCALE)
-	camera.fov = 52+4*intro
+	var zoom = maxf(view.focus,view.wheel)
+	camera.look_at(target+across*lerpf(1.63-.38*intro,.60,zoom)*Car.SCALE)
+	camera.fov = lerpf(52+4*intro,42,zoom)
 	snap = true

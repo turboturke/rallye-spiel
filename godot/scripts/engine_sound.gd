@@ -123,11 +123,14 @@ func synthesize(car, active, dt, view = View.CHASE):
 		rpm = target_rpm
 		volume_linear = 0
 		play()
-		if spec.turbo: turbo.play()
+	if audible and spec.turbo and not turbo.playing: turbo.play()
 	var fast = 1-exp(-dt/0.025)
 	var smooth = 1-exp(-dt/0.075)
 	rpm = lerpf(rpm,target_rpm,fast)
-	pitch_scale = rpm/PROFILES.data.reference_rpm
+	# Tonhöhe entlang der Zündfolge verschieben, extreme Umbauten oktavieren.
+	var order = float(spec.cylinders)/preload("res://assets/vehicles.json").data[spec.id].cylinders
+	if order>2: order *= .5
+	pitch_scale = rpm/PROFILES.data.reference_rpm*order
 	limiter_phase = fmod(limiter_phase+dt*11,1.0)
 	if pedal > 0.8 and rpm >= spec.maxRpm*0.991 and limiter_phase < 0.38:
 		demand = 0.04
@@ -164,7 +167,9 @@ func mix_engine(spec):
 		bank.set_sync_stream_volume(3*i+2,linear_to_db(maxf(0.00001,weight*intake)))
 
 func mix_turbo(spec, pedal, boost, shifting, audible, dt):
-	if not spec.turbo:
+	if not spec.turbo or spec.get("boostBar",1.)<=0:
+		release_armed = false
+		charge = 0.0
 		turbo.volume_linear = 0
 		relief.volume_linear = 0
 		turbo_gain = 0.0
