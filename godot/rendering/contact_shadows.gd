@@ -10,7 +10,8 @@ static func attach(sun: DirectionalLight3D, host = null):
 		return
 	var control = new()
 	control.name = "Kontaktschatten"
-	control.effect = preload("res://rendering/sun_visibility.gd").new()
+	# Erst nach der Rendererprüfung laden. Im Webexport fehlen die RenderingDevice-Typen.
+	control.effect = load("res://rendering/sun_visibility.gd").new()
 	if not host.compositor: host.compositor = Compositor.new()
 	control.compositor = host.compositor
 	var effects = host.compositor.compositor_effects

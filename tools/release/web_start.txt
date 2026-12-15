@@ -1,0 +1,17 @@
+Rallye 3D im Browser
+
+Das ZIP vollständig in einen eigenen Ordner entpacken. In diesem Ordner
+einen lokalen Webserver starten, zum Beispiel mit Python 3.
+
+    python3 -m http.server 8000 --bind 127.0.0.1
+
+Unter Windows funktioniert auch „py -m http.server 8000 --bind 127.0.0.1“.
+Im Browser http://127.0.0.1:8000/ öffnen. Die HTML-Datei braucht HTTP,
+ein Doppelklick auf index.html genügt nicht. Mit Strg+C den Server beenden.
+Internet ist zum Spielen nicht erforderlich.
+
+Zum Bereitstellen auf einer Website den gesamten Inhalt zusammen in
+dasselbe Verzeichnis kopieren. Der Webserver muss .wasm als application/wasm
+ausliefern. Ein aktueller Browser mit WebGL 2 und WebAssembly wird benötigt.
+Spielstände bleiben im Browserprofil an die jeweilige Webadresse gebunden.
+Die Lizenz- und Urheberhinweise stehen in HINWEISE.txt.

@@ -313,6 +313,19 @@ Der Motorraum im Hintergrund ist ein prozedurales Eigenwerk unter der Projektliz
 
 Für einen Godot-Webexport im Editor die zur Engine-Version passenden Exportvorlagen installieren und unter **Projekt → Exportieren → Web** exportieren. Den erzeugten Ordner über einen Webserver bereitstellen.
 
-## Desktop-Pakete bauen
+## Release-Pakete bauen
 
-Zum Bauen auf einem Mac Godot 4.7.2 mit den Desktop-Exportvorlagen, Go ab 1.24 und die Xcode Command Line Tools installieren. `python3 tools/release/build.py /pfad/zur/ausgabe` exportiert den aktuellen Commit in einem temporären Projekt. Für eine Folgeversion die Versionsnummer in `godot/release/channel.json` erhöhen und beide ZIPs mit ihren generierten Namen als stabile Release unter dem zugehörigen Tag `vMAJOR.MINOR.PATCH` veröffentlichen.
+Jede Release enthält drei ZIPs für macOS Universal, Windows x64 und Web. Der Export verwendet den aktuellen Commit, die Versionsnummer aus `godot/release/channel.json` und die in `tools/release/build.py` geprüfte Godot-Version. Zum Bauen aller Pakete auf dem Mac die passenden Web- und Desktop-Exportvorlagen, Go ab 1.24 und die Xcode Command Line Tools installieren. Für den Webexport allein genügen Python 3, Git, Godot und die passende Webvorlage.
+
+```sh
+python3 tools/release/build.py /tmp/rallye-pakete
+python3 tools/release/build.py /tmp/rallye-pakete --web-only
+```
+
+Das Web-ZIP vollständig in einen leeren Ordner entpacken. Dort dem Abschnitt „Im Browser spielen“ in der README folgen. Bis zum laufenden Menüfilm testen und auf Skriptfehler achten. Für statisches Hosting alle Dateien zusammen ablegen. Der [Godot-Webexport](https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_web.html) verwendet WebGL 2, WebAssembly und einen einzelnen Thread. Die Dateien müssen über HTTP ausgeliefert werden, für `.wasm` mit dem MIME-Typ `application/wasm`.
+
+Für eine neue Veröffentlichung zuerst die Version erhöhen, den geprüften Commit als `v<Versionsnummer>` auf GitHub taggen und die Release-Notizen vorbereiten. Der folgende Aufruf baut und veröffentlicht alle drei Pakete zusammen über die angemeldete GitHub-CLI. Er vergleicht den GitHub-Tag mit dem exportierten Commit und legt nur eine neue Release an. Ohne `--publish` bleibt der Build lokal.
+
+```sh
+python3 tools/release/build.py /tmp/rallye-pakete --publish /pfad/zum/releasetext.md
+```
