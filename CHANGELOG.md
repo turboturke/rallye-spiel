@@ -2,6 +2,10 @@
 
 ## Noch nicht veröffentlicht
 
+### Rennfahrer
+
+- Im Gruppe-B-Wagen sitzt jetzt im Rennen und im Menüfilm ein animierter Fahrer. Seine Hände folgen der Lenkbewegung. In der Garage geht er um die Hebebühne herum.
+
 ### Menüfahrer
 
 - Der Menüfahrer plant die Bremspunkte für die gesamte Schieferkehre und stimmt die Gasdosierung auf Motor, Getriebe und Grip ab. Damit fängt er auch mit einem stark getunten Gruppe-B-Wagen den Drift ab. Der Film startet unabhängig von der Beschleunigung am vorgesehenen Streckenabschnitt.

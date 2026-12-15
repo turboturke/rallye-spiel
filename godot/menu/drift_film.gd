@@ -16,6 +16,7 @@ var lights
 var crowd
 var bodywork
 var hero: Node3D
+var pilot
 var paint_index = -1
 @onready var lens = $Filmkamera
 var steering: Node3D
@@ -94,6 +95,11 @@ func select_vehicle(scene: PackedScene, spec: Dictionary, surfaces: Dictionary):
 		pivots.append(hero.find_child("Pivot%d" % i))
 	preload("res://workshop/wheel_set.gd").fit(hero,spec)
 	if bodywork: bodywork.bind_wheels(wheels)
+	pilot = null
+	if spec.id=="groupB":
+		pilot = preload("res://scripts/racing_driver.gd").new()
+		hero.find_child("Body").add_child(pilot)
+		pilot.sit()
 	driver = Driver.new(road,spec,surfaces)
 	driver.car.water = water
 	trail.wake.ground_at = driver.ground_at
@@ -152,6 +158,7 @@ func advance(dt):
 		wheels[i].rotation.z = wheel_angles[i]+car.wheel_omega[i]*(Driver.STEP-remaining)
 		pivots[i].position.y = car.spec.wheelRadius+car.travel[i]*S
 		pivots[i].rotation.y = -car.steer_wheel[i]
+	if pilot: pilot.steer(car.steer_angle,interval)
 	if steering: steering.rotation.x = car.steer_angle*car.spec.steeringRatio
 	crowd.update(interval,car)
 	lights.brake(car.brake_level > 0.05)

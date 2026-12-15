@@ -6,6 +6,7 @@ const ServiceMenu = preload("res://workshop/service_menu.gd")
 const MenuFilm = preload("res://menu/drift_film.tscn")
 # Skript und seine Abhängigkeiten auf dem Hauptthread laden.
 # Die Szene und die Lichtdaten lädt weiterhin der Hintergrundthread.
+const RacingDriver = preload("res://scripts/racing_driver.gd")
 const Interior = preload("res://workshop/interior.gd")
 const WORKSHOP_PATH = "res://workshop/garage.tscn"
 const Loader = preload("res://startup/packed_loader.gd")
@@ -51,6 +52,8 @@ var ghost = Ghost.new()
 var controls = Controls.new()
 var pacenotes = Pacenotes.new(course)
 var voice = ""                 # Stimme für die Ansagen ("" = keine deutsche Stimme)
+var pilot: RacingDriver
+var walker: RacingDriver
 var workshop: Interior
 var service
 var model: Node3D
@@ -245,6 +248,11 @@ func select_car(id):
 	add_child(model)
 	body = model.find_child("Body")
 	bodywork = preload("res://damage/bodywork.gd").new(body,Car.SCALE)
+	pilot = null
+	if id=="groupB":
+		pilot = RacingDriver.new()
+		body.add_child(pilot)
+		pilot.sit()
 	steering = model.find_child("Steering")
 	wheels.clear()
 	pivots.clear()
@@ -431,6 +439,7 @@ func leave_workshop():
 	if not workshop or (not workshop.visible and not service.tunnel): return
 	service.close()
 	workshop.hide()
+	if pilot: pilot.show()
 	show_course()
 	$Sun.show()
 	$Effects.show()
@@ -483,6 +492,9 @@ func enter_garage():
 		workshop.scale = Vector3.ONE*Car.SCALE
 		add_child(workshop)
 		await workshop.build(garage_progress)
+		walker = RacingDriver.new()
+		workshop.add_child(walker)
+		walker.walk()
 		options.update_lighting(options.value("lighting"))
 		await garage_progress("Fahrzeug auf die Hebebühne stellen …",0.97)
 	orbit = 0.88
@@ -503,6 +515,7 @@ func show_garage():
 	state = "garage"
 	lights.set_active(false)
 	workshop.show()
+	if pilot: pilot.hide()
 	$Track.hide()
 	if landscape: landscape.hide()
 	$Sun.hide()
@@ -878,6 +891,11 @@ func _process(dt):
 	if state == "garage":
 		update_garage_camera(0.0 if iris.busy and iris.aperture == 0 else dt)
 		return
+	var back = controls.look_back()
+	if pilot:
+		pilot.visible = state=="tracks" or camera_mode!=2 or not back
+		pilot.cockpit(state!="tracks" and camera_mode==2)
+		if pilot.visible: pilot.steer(car.steer_angle,dt)
 	if state == "tracks":
 		orbit += 0.25*dt
 		var target = center+Vector3.UP*12*k
@@ -887,7 +905,6 @@ func _process(dt):
 		camera.fov = 62
 		snap = true
 		return
-	var back = controls.look_back()
 	if back != looking_back:
 		snap = true
 		looking_back = back
@@ -922,6 +939,7 @@ func update_garage_camera(dt):
 	if service.tunnel:
 		service.tunnel.frame(self,dt)
 		return
+	walker.advance(dt)
 	# Vom tieferen Blick auf die Fahrzeugfront in einem Bogen zur frei drehbaren Werkstattansicht.
 	garage_shot = maxf(0,garage_shot-dt)
 	var intro = smoothstep(0,1,garage_shot/GARAGE_SHOT_SECONDS)
