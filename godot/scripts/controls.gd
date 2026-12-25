@@ -18,12 +18,16 @@ extends RefCounted
 const STICK_DEADZONE = 0.15     # kleine Ausschläge des Sticks ignorieren
 const PEDAL_DEADZONE = 0.05     # Pedale liegen in Ruhe nicht immer genau bei 0
 const MENU_STICK = 0.6          # Stickausschlag, der in Menüs einen Schritt auslöst
+# Kennlinie des Bremstriggers: Exponent auf den Triggerweg. Progressiv bleibt eine
+# Teilbremsung unter der Blockiergrenze, erst der fast durchgedrückte Trigger blockiert.
+const BRAKE_CURVES = {"Linear":1.0,"Progressiv":2.0,"Stark progressiv":3.0}
 
 const DEFAULT_KEYS = {"key_gas":KEY_W,"key_brake":KEY_S,"key_left":KEY_A,"key_right":KEY_D,"key_handbrake":KEY_SPACE}
 const SHORTCUTS = [KEY_C,KEY_E,KEY_M,KEY_P,KEY_Q,KEY_R,KEY_V]
 var keys = DEFAULT_KEYS.duplicate()
 var stick_zone = STICK_DEADZONE
 var pedal_zone = PEDAL_DEADZONE
+var brake_curve = BRAKE_CURVES.Progressiv
 
 static func key_name(code):
 	return "Leertaste" if code == KEY_SPACE else OS.get_keycode_string(code)
@@ -76,7 +80,12 @@ static func deadzone(value, zone):
 	var size = absf(value)
 	return 0.0 if size <= zone else signf(value)*(size-zone)/(1-zone)
 
+## Bremstrigger 0 … 1 nach Totzone und Kennlinie. Tastatur und Touch bleiben unverändert.
+func trigger_brake():
+	return pow(deadzone(brake_pedal,pedal_zone),brake_curve)
+
 ## Fahreingaben füllen; Tastatur, Gamepad und Touch addieren sich.
+## Gas und Bremse sind unabhängig, beide Trigger lassen sich gleichzeitig dosieren.
 func read(inputs, racing):
 	var key_left = Input.is_key_pressed(keys.key_left) or Input.is_key_pressed(KEY_LEFT)
 	var key_right = Input.is_key_pressed(keys.key_right) or Input.is_key_pressed(KEY_RIGHT)
@@ -86,7 +95,7 @@ func read(inputs, racing):
 	var steer = float(key_right)-float(key_left)+deadzone(stick_x,stick_zone)+(touch.steer if on_screen else 0.0)
 	inputs.steer = clampf(steer,-1,1) if racing else 0.0
 	inputs.gas = maxf(maxf(float(key_gas),deadzone(gas_pedal,pedal_zone)),touch.gas if on_screen else 0.0) if racing else 0.0
-	inputs.brake = maxf(maxf(float(key_brake),deadzone(brake_pedal,pedal_zone)),touch.brake if on_screen else 0.0) if racing else 0.0
+	inputs.brake = maxf(maxf(float(key_brake),trigger_brake()),touch.brake if on_screen else 0.0) if racing else 0.0
 	inputs.handbrake = racing and (Input.is_key_pressed(keys.key_handbrake) or held(JOY_BUTTON_A) or (on_screen and touch.handbrake))
 
 func look_back():

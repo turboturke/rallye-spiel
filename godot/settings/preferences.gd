@@ -7,7 +7,7 @@ const PAGES = [
 	["graphics_profile","resolution","meadow_grass","grass_density","grass_range_m","grass_shadows",
 	"tree_detail_m","forest_range_m","lighting","contact_shadows","dust_shadows","antialiasing","frame_limit"],
 	["muted","master_volume","motor_volume","turbo_volume","listen"],
-	["stick_zone","pedal_zone","key_gas","key_brake","key_left","key_right","key_handbrake","reset_keys"]
+	["stick_zone","pedal_zone","brake_curve","key_gas","key_brake","key_left","key_right","key_handbrake","reset_keys"]
 ]
 # Beschriftung, Hilfe, wählbare Werte, Standardwert und Einheit.
 const SWITCH = [false,true]
@@ -54,6 +54,7 @@ const OPTIONS = {
 	"listen":["Klangprobe","Der gewählte Motor dreht kurz hoch und geht in den Schubbetrieb."],
 	"stick_zone":["Lenkstick · Totzone","Kleine Bewegungen um die Mittelstellung des Gamepad-Sticks ignorieren.",[0,5,10,15,20,25,30],15," %"],
 	"pedal_zone":["Pedale · Totzone","Unbeabsichtigtes Gas oder Bremsen bei ruhenden Gamepad-Triggern unterdrücken.",[0,5,10,15,20,25],5," %"],
+	"brake_curve":["Bremstrigger · Kennlinie","Progressiv bremst der halb gedrückte Trigger mit einem Viertel der Kraft. Erst fast durchgedrückt blockieren die Räder.",["Linear","Progressiv","Stark progressiv"],"Progressiv",""],
 	"key_gas":["Gas","Zusätzlich funktioniert immer die Pfeiltaste nach oben."],
 	"key_brake":["Bremse / Rückwärts","Zusätzlich funktioniert immer die Pfeiltaste nach unten."],
 	"key_left":["Nach links lenken","Zusätzlich funktioniert immer die linke Pfeiltaste."],
@@ -122,7 +123,7 @@ func load_saved():
 	game.controls.load_keys(game.save_data.get_value("settings","drive_keys",{}))
 	for id in PROFILE_VALUES:
 		if id != "tree_detail_m": apply(id,value(id))
-	for id in ["shake","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone"]:
+	for id in ["shake","frame_limit","muted","master_volume","motor_volume","turbo_volume","stick_zone","pedal_zone","brake_curve"]:
 		apply(id,value(id))
 
 func change(id, new_value):
@@ -187,6 +188,7 @@ func apply(id, v):
 		"turbo_volume": game.get_node("Sound").turbo_level = v/100.0
 		"stick_zone": game.controls.stick_zone = v/100.0
 		"pedal_zone": game.controls.pedal_zone = v/100.0
+		"brake_curve": game.controls.brake_curve = Controls.BRAKE_CURVES[v]
 
 func save_keys():
 	game.save_data.set_value("settings","drive_keys",game.controls.keys.duplicate())

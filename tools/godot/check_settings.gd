@@ -171,13 +171,18 @@ func run():
 	game.controls.gas_pedal = 0.11
 	game.controls.read(game.inputs,true)
 	check(game.inputs.steer == 0 and game.inputs.gas == 0,"Beide Gamepad-Totzonen wirken auf die Fahreingabe")
-	screen.activate(2)
+	game.options.change("brake_curve","Linear")
+	game.controls.brake_pedal = 0.5
+	game.controls.read(game.inputs,true)
+	check(is_equal_approx(game.inputs.brake,(0.5-0.15)/0.85),"Lineare Bremskennlinie wirkt auf den Trigger")
+	game.controls.brake_pedal = 0.0
+	screen.activate(game.options.PAGES[3].find("key_gas"))
 	tap(KEY_S)
 	tap(KEY_M)
 	check(screen.binding == "key_gas" and sound.muted,"Doppelte und reservierte Taste bleiben gesperrt")
 	tap(KEY_ESCAPE)
 	check(screen.binding.is_empty() and screen.tab == 3 and game.state == "settings","Esc bricht nur die laufende Tastenbelegung ab")
-	screen.activate(2)
+	screen.activate(game.options.PAGES[3].find("key_gas"))
 	tap(KEY_F)
 	press(KEY_F,true)
 	game.controls.read(game.inputs,true)
@@ -210,6 +215,7 @@ func run():
 	load_game()
 	if custom_size != Vector2i.ZERO:
 		check(game.display.selected_size() == custom_size,"Fenstergröße aus Spielstand wiederhergestellt")
+	check(game.controls.brake_curve == 1.0 and game.options.value("brake_curve") == "Linear","Bremskennlinie nach dem Neustart")
 	check(game.controls.keys.key_gas == KEY_F and is_equal_approx(game.controls.stick_zone,0.25)
 		and game.get_node("Sound").muted and root.msaa_3d == Viewport.MSAA_2X and Engine.max_fps == 30,"Gespeicherte Eingabe-, Grafik- und Soundwerte beim Neustart")
 	check(not game.options.value("meadow_grass") and get_nodes_in_group("meadow_grass").all(func(n): return not n.visible),
@@ -232,7 +238,7 @@ func run():
 	var remaining = game.countdown
 	for i in 12: game._physics_process(1.0/60)
 	game.settings_screen.open_tab(3)
-	game.settings_screen.activate(7)
+	game.settings_screen.activate(game.options.PAGES[3].find("reset_keys"))
 	game.settings_screen.back.emit()
 	game.menu_action("resume")
 	check(game.countdown == remaining and game.state == "countdown" and not root.disable_3d,"Rückkehr zur Rennpause ohne verlorene Countdownzeit")

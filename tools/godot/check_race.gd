@@ -62,6 +62,12 @@ func check_gamepad():
 	pad(JOY_BUTTON_A,false)
 	g._physics_process(DT)
 	check(g.inputs.brake == 1 and g.inputs.gas == 0 and g.inputs.steer == 0 and not g.inputs.handbrake,"Gamepad: Bremspedal, Totzone am Stick")
+	axis(JOY_AXIS_TRIGGER_LEFT,0.5)
+	axis(JOY_AXIS_TRIGGER_RIGHT,0.5)
+	g._physics_process(DT)
+	check(absf(g.inputs.brake-pow(0.45/0.95,2)) < 0.001 and absf(g.inputs.gas-0.45/0.95) < 0.001,
+		"Gamepad: Gas und Bremse gleichzeitig, Bremstrigger progressiv")
+	axis(JOY_AXIS_TRIGGER_RIGHT,0.0)
 	axis(JOY_AXIS_TRIGGER_LEFT,0.0)
 	axis(JOY_AXIS_LEFT_X,0.0)
 	var mode = g.camera_mode

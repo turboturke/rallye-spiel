@@ -35,8 +35,7 @@ _Noch offen – hier trägt der Maintainer seine Vision ein._
 **Hinweise:** (optional) Ideen, Beispiele, was auf keinen Fall passieren soll
 -->
 
-### [ ] 🔴 Gas und Bremse am Controller gleichzeitig dosierbar (Trailbraking)
-_Beide Trigger liefern bereits getrennte, stufenlose Signale. Offen sind die Abstimmung der Blockiergrenze bei Teilbremsung und der Fahrtest mit gleichzeitig betätigten Triggern._
+### [x] 🔴 Gas und Bremse am Controller gleichzeitig dosierbar (Trailbraking)
 > „Gas und Bremslevel bei Controller um Trailbraking zu ermöglichen und nicht zu blockieren.“
 
 **Warum:** Mit den Triggern soll man bis in die Kurve hinein leicht weiterbremsen und dabei schon Gas geben können, ohne dass die Räder sofort blockieren.
@@ -45,6 +44,7 @@ _Beide Trigger liefern bereits getrennte, stufenlose Signale. Offen sind die Abs
 - Gas und Bremse gleichzeitig wirken und beide stufenlos dosierbar sind, ohne dass eine Eingabe die andere aufhebt.
 - Tastatur und Touch sich wie bisher verhalten.
 **Hinweise:** Die Trigger landen in `godot/scripts/controls.gd` (`gas_pedal`, `brake_pedal`, Totzone `pedal_zone`), das Bremsmoment in `car.gd` (`brake_level`, `BRAKE_RAMP`, `brakeTorque`). Denkbar sind eine progressive Kennlinie für den Trigger oder eine einstellbare Bremskraft am Controller. Ein ABS wäre für Rallyeautos nicht passend.
+_Umgesetzt in [controls.gd](godot/scripts/controls.gd) (`trigger_brake`) mit der Einstellung **Eingabe → Bremstrigger · Kennlinie** (Linear, Progressiv, Stark progressiv). Progressiv blockieren die Räder erst ab 70–84 % Triggerweg statt ab 49–70 %. `check_physics` prüft je Auto, dass 60 % Trigger auf Asphalt und Schotter nicht blockiert, 100 % schon, und dass Gas und Teilbremsung gleichzeitig wirken. Der Fahrtest mit echtem Controller steht noch aus._
 
 ### [x] 🟡 Rauch und Reifenspuren an allen angetriebenen Rädern
 > „Rauch und Spuren nur bei Hinterreifen trotz Allrad, Frontantrieb.“

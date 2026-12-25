@@ -2,6 +2,7 @@ extends SceneTree
 ## Vergleichsfahrten mit definierten Anfangsbedingungen und SI-Messgrößen.
 const Car = preload("res://scripts/car.gd")
 const Course = preload("res://scripts/course.gd")
+const Controls = preload("res://scripts/controls.gd")
 const DT = 1.0/60
 const COAST = {"gas":0.0,"brake":0.0,"steer":0.0,"handbrake":false}
 var failed = false
@@ -158,8 +159,48 @@ func check_declutch(spec):
 		and revving.rpm > 0.9*held.rpm and absf(held.forward_speed-open.forward_speed) < 0.5*Car.SCALE,
 		spec.name+" · ohne Auskuppeln bleibt die Drehzahl beim Bremsen, mit Gas dreht der Motor hoch")
 
+## Bremsung ab 100 km/h bis 30 km/h mit festem Bremstrigger. Liefert den größten
+## Bremsschlupf nach dem Einregeln und die Verzögerung in m/s².
+func trigger_run(spec, surface, trigger, gas = 0.0):
+	var pad = Controls.new()
+	pad.brake_pedal = trigger
+	var inputs = COAST.duplicate()
+	inputs.brake = pad.trigger_brake()
+	inputs.gas = gas
+	var road = Road.new()
+	road.left = surface
+	road.right = surface
+	var car = rolling(spec,road,100.0/3.6)
+	var worst = 0.0
+	var pulling = 0.0
+	var tick = 0
+	while car.speed/Car.SCALE > 30.0/3.6 and tick < 1200:
+		car.drive_on(road,DT,inputs)
+		if tick > 30: worst = maxf(worst,-Array(car.wheel_slip).min())
+		pulling = maxf(pulling,car.engine_torque)
+		tick += 1
+	return [worst,(100.0-30.0)/3.6/(tick*DT),pulling]
+
+## Trailbraking am Gamepad: Teilbremsung hält die Räder unter der Blockiergrenze.
+func check_trailbraking(spec):
+	var line = ""
+	var partial_ok = true
+	var full_lock = true
+	for surface_name in ["asphalt","road"]:
+		var surface = Course.DATA.data.surfaces[surface_name]
+		var partial = trigger_run(spec,surface,0.6)
+		var full = trigger_run(spec,surface,1.0)
+		line += " %s %.2f/%.2f (%.1f/%.1f m/s²)" % [surface_name,partial[0],full[0],partial[1],full[1]]
+		partial_ok = partial_ok and partial[0] < 2*spec.peakSlipRatio and partial[1] > 3
+		full_lock = full_lock and full[0] > 0.5
+	var both = trigger_run(spec,Course.DATA.data.surfaces.asphalt,0.6,0.3)
+	print("  Bremsschlupf Trigger 60 %/100 %"+line+" · mit Gas %.1f m/s², %d Nm" % [both[1],both[2]])
+	check(partial_ok and full_lock,spec.name+" · Bremstrigger zu 60 % blockiert nicht, voll durchgedrückt schon")
+	check(both[2] > 0 and both[1] > 2 and both[0] < 2*spec.peakSlipRatio,spec.name+" · Gas und Teilbremsung wirken gleichzeitig")
+
 func _initialize():
 	for spec in Car.VEHICLES.data.values():
 		examine(spec)
 		check_declutch(spec)
+		check_trailbraking(spec)
 	quit(1 if failed else 0)

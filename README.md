@@ -173,7 +173,7 @@ Bei Regen prasselt kurz Wasser aus der Krone auf den Wagen. Im Winter lösen sic
 | Gamepad | Aktion |
 |---|---|
 | Linker Stick | Lenken (stufenlos) |
-| R2 / L2 (Pedale) | Gas / Bremse (stufenlos) |
+| R2 / L2 (Pedale) | Gas / Bremse (stufenlos, auch gleichzeitig; L2 progressiv) |
 | R1 / L1 (Schultertasten) | Hoch- / Herunterschalten (Einstellung „Schaltung: Manuell“) |
 | A bzw. ✕ (unten) | Handbremse |
 | Kreuz ← → | Kamera wechseln |
@@ -284,6 +284,7 @@ Motorraum, Haubenmechanik, Federbein, Bremsanlage und Radsätze sind prozedurale
 - Rallyeauto mit lenkenden, drehenden Rädern, das in Kurven wankt und beim Bremsen nickt
 - Geisterauto: Ein durchsichtiges Auto fährt die eigene Bestrunde mit dem gewählten Auto nach (auch auf der Minikarte); jede schnellere Runde ersetzt es. Abschaltbar in den Einstellungen
 - Auskuppeln beim Bremsen (Einstellungen, Gameplay): An (Standard) wie bisher, blockierende Räder lassen den Motor in den Leerlauf fallen. Aus: Bei Bremse oder Handbremse bleibt die Drehzahl beim Tempo des Wagens, mit Gas dreht der Motor bis zur Schaltdrehzahl hoch und schiebt über die schleifende Kupplung mit (`Car.holding_revs`)
+- Bremstrigger · Kennlinie (Einstellungen, Eingabe): Der linke Trigger bremst standardmäßig progressiv (Triggerweg²), halb gedrückt also mit einem Viertel der Bremskraft. So kannst du bis in die Kurve hinein dosiert weiterbremsen und schon Gas geben (Trailbraking). Gemessen ab 100 km/h blockieren die Räder bei Gruppe B, WRC und WRC 27 ab 79 % Triggerweg auf Asphalt und 70 % auf Schotter, beim Kompakt 16V ab 84 / 73 %, beim Futuro 2000 GLX ab 82 / 73 %. Linear (wie bisher, Blockieren ab 49–70 %) und „Stark progressiv“ (Triggerweg³) sind wählbar. Tastatur und Touch bremsen unverändert
 - Schadensmodell (Einstellungen, Gameplay): Aus: Zusammenstöße prallen weiter ab, verformen aber nichts und schwächen weder Spur, Bremsen noch Motor; harte Landungen nutzen die Reifen nicht ab. Beim Ausschalten wird vorhandener Schaden repariert
 - Hauptmenü mit Fahren, Garage, Einstellungen, Streckenauswahl und Beenden. Im Desktop-Paket kannst du zusätzlich nach Updates suchen.
 - Fünf Fahrzeuge in der Garage. Der Kompakt 16V hat Frontantrieb. Der Gruppe-B-Wagen, beide WRC und der Futuro 2000 GLX haben Allradantrieb.
