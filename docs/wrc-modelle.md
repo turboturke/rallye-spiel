@@ -48,11 +48,13 @@ godot --headless --path godot --script ../tools/godot/check_damage.gd
 
 ## Szenen neu erzeugen
 
-Dieser Schritt überschreibt die zwei WRC-Szenen im Arbeitsverzeichnis. Als Eingang dienen die unveränderten Importe aus dem Stand vor der Überarbeitung. Die Befehle verwenden ein separates Verzeichnis, damit keine Anbauteile doppelt entstehen.
+Dieser Schritt überschreibt die zwei WRC-Szenen im Arbeitsverzeichnis. Als Eingang dienen unbearbeitete Importe ohne Anbauteile. Für den WRC 2017 ist das der Stand vor der Überarbeitung. Den WRC 27 zuerst aus dem Generator neu packen, weil der Generator seit dem mittig gesetzten Endrohr eine andere Geometrie liefert (siehe README unter „Fahrzeugmodelle“). Die Befehle verwenden ein separates Verzeichnis, damit keine Anbauteile doppelt entstehen.
 
 ```sh
 quelle="$(mktemp -d)"
 git show 77136ecce8ff6b4177c9dd0ef579d9d0d1e6e83f:godot/assets/wrc.scn > "$quelle/wrc.scn"
-git show 77136ecce8ff6b4177c9dd0ef579d9d0d1e6e83f:godot/assets/wrc27.scn > "$quelle/wrc27.scn"
+# Nach tools/godot/pack.gd … wrc27 liegt der unbearbeitete WRC 27 in godot/assets/wrc27.scn.
+cp godot/assets/wrc27.scn "$quelle/wrc27.scn"
 godot --headless --path godot --script ../tools/godot/refine_wrc.gd -- "$quelle"
+git checkout godot/assets/wrc.scn   # nur nötig, wenn sich am WRC 2017 nichts ändern soll
 ```

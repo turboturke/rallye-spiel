@@ -442,7 +442,8 @@ func undertray():
 	if modern:
 		paired("seal",-1,[[0,.54,.678],[.61,.54,.678],[.697,.59,.65]],.014)
 		paired("mesh",-1,[[0,.558,.662],[.589,.558,.662],[.658,.6,.642]],.019)
-	var tip = Vector3(-2.081,.625,.38) if modern else Vector3(-2.10,.444,0)
+	# Endrohr mittig über dem Rohr des Generators (tools/rally27/rally27.py)
+	var tip = Vector3(-2.081,.625,0) if modern else Vector3(-2.10,.444,0)
 	turn("alloy",tip,Vector3.LEFT,.065,.060,.038)
 	turn("chrome",tip+Vector3.LEFT*.038,Vector3.LEFT,.06,.05,.002)
 	turn("seal",tip+Vector3.LEFT*.04,Vector3.LEFT,.05,0,-.018)

@@ -68,7 +68,7 @@ _Umgesetzt in [effects.gd](godot/scripts/effects.gd). Alle vier Räder hinterlas
 
 _Umgesetzt in [induction_sound.gd](godot/scripts/induction_sound.gd) mit ladedruckabhängigem Auslösen und Kamerafilter. [Aufnahme aus dem Spiel](docs/audio/wrc-27.m4a)_
 
-### [ ] 🟢 Auspuff des WRC 27 mittig setzen
+### [x] 🟢 Auspuff des WRC 27 mittig setzen
 > „Auspuff beim WRC 27 in die Mitte setzen (scheint sich versetzt zu haben).“
 
 **Warum:** Das Endrohr sitzt nicht in der Mitte des Hecks.
@@ -76,6 +76,7 @@ _Umgesetzt in [induction_sound.gd](godot/scripts/induction_sound.gd) mit ladedru
 - Das Endrohr mittig im Heckstoßfänger sitzt und die Aussparung in der Schürze dazu passt.
 - Das Modell mit `tools/convert_rally27.py` neu erzeugt und `godot/assets/wrc27.scn` neu gepackt ist.
 **Hinweise:** Der Versatz steckt schon im Generator `tools/rally27/rally27.py`: Das runde Endrohr liegt dort etwa 0,38 m seitlich der Mitte (auch in den Vorschaubildern des Generators zu sehen). Neu bauen wie in der README unter „Fahrzeugmodelle“ beschrieben.
+_Umgesetzt: Das sichtbare Endrohr kam aus dem Verfeinerungsschritt [refine_wrc.gd](tools/godot/refine_wrc.gd), der es 0,38 m rechts der Mitte setzte. Darunter lag das ebenso versetzte Rohr des Generators. Beide sitzen jetzt mittig unter dem Kennzeichen; Modell, Szene und Bauanleitung in [docs/wrc-modelle.md](docs/wrc-modelle.md) sind aktualisiert._
 
 ### [x] 🔴 Lenkung auf Schotter direkter machen
 _Umgesetzt: mehr Einschlag über dem Kurvenwinkel, schnellere Lenkung, geringere Gierträgheit, hecklastigere Kraftverteilung (38/62) und mehr Antriebsreserve hinten in der Kurve. Die Reifen sind so abgestimmt, dass das Auto leicht untersteuert und auch bei Höchstgeschwindigkeit stabil bleibt._

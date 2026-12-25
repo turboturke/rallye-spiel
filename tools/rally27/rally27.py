@@ -423,9 +423,9 @@ def build_static_parts(zc):
         x0, x1 = sorted((sg*0.62, sg*0.91))
         mb.box(ARCH_F[0]+0.03, ARCH_F[0]+0.038, x0, x1, 0.05, 0.50, M["black"])
         mb.box(WHEELBASE+ARCH_R[0]+0.02, WHEELBASE+ARCH_R[0]+0.028, x0, x1, 0.05, 0.46, M["black"])
-    # Auspuff im Heckstossfaenger (kein Diffusor)
-    cyl_y(mb, -0.38, 0.625, 0.045, 3.27-HWB, 3.392-HWB, M["metal"], cap_mid=M["metal"])
-    cyl_y(mb, -0.38, 0.625, 0.036, 3.30-HWB, 3.396-HWB, M["black"])
+    # Auspuff mittig im Heckstossfaenger (kein Diffusor)
+    cyl_y(mb, 0.0, 0.625, 0.045, 3.27-HWB, 3.392-HWB, M["metal"], cap_mid=M["metal"])
+    cyl_y(mb, 0.0, 0.625, 0.036, 3.30-HWB, 3.396-HWB, M["black"])
     # Dachspoiler, Dachhutze, Antenne
     mb.prism_sz([(1.16, 1.412), (1.46, 1.452), (1.46, 1.50), (1.24, 1.445)], -0.24, 0.24, M["carbon"])
     mb.prism_sz([(1.458, 1.456), (1.466, 1.456), (1.466, 1.496), (1.458, 1.496)], -0.22, 0.22, M["vent"])
