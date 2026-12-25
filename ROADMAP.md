@@ -236,7 +236,7 @@ _Umgesetzt: „Einstellungen“ im Haupt- und Pausemenü mit dem Schalter „Len
 
 <!-- Bekannte Fehler, die noch nicht behoben sind. Mit Issue-Link, falls vorhanden. -->
 
-- [ ] 🟢 In der engsten Haarnadelkurve (ca. Streckenpunkt 436–441) faltet sich das Bankett an der Innenseite über sich selbst. Das ist kaum sichtbar, aber die Geometrie ist dort nicht sauber.
+- [x] 🟢 In der engsten Haarnadelkurve (ca. Streckenpunkt 436–441) faltet sich das Bankett an der Innenseite über sich selbst. Das ist kaum sichtbar, aber die Geometrie ist dort nicht sauber. _Behoben: Der Kurvenradius (89–108) war dort kleiner als die halbe Bankettbreite (109). `World.unfold` in [js/world.js](js/world.js) legt rückwärts laufende Randpunkte auf den Schnittpunkt der angrenzenden Randstücke; `godot/assets/track.scn` ist neu gebacken._
 - [x] 🟢 Kennzeichen des Kompakt 16V: Die Schrift „K XU 400“ steht nicht mittig auf dem Schild. _Behoben: Schrift und Plaketten werden jetzt gemessen und mittig gesetzt (`modelPlateTexture` in `js/modelBody.js`)._
 - [ ] 🟡 Bitte das Spiel von Hand komplett nach der Checkliste in [AGENTS.md](AGENTS.md#testen) testen, inklusive Bildrate.
 

@@ -130,6 +130,46 @@ class World {
     groundPatch(t.x0, t.z1, t.x1, oz + size, 1, 1, flat);        // unten
   }
 
+  /**
+   * Ist der Kurvenradius kleiner als der Versatz, laufen die Randpunkte auf der Kurveninnenseite
+   * rückwärts und das Band faltet sich über sich selbst. Solche Läufe fallen auf den Schnittpunkt
+   * der angrenzenden, vorwärts laufenden Randstücke zusammen. Das ist der echte Rand des Bands.
+   */
+  static unfold(edge, centre) {
+    const last = edge.length - 1;
+    const ahead = (a, b, i) => (b.x - a.x) * (centre[i + 1].x - centre[i].x) + (b.y - a.y) * (centre[i + 1].y - centre[i].y) > 0;
+    const original = edge.map(p => ({ ...p }));
+    for (let i = 0; i < last; i++) {
+      if (ahead(original[i], original[i + 1], i)) continue;
+      let lo = i;
+      let hi = i + 1;
+      while (hi < last && !ahead(original[hi], original[hi + 1], hi)) hi++;
+      // Lauf erweitern, bis der Schnittpunkt vor und hinter dem Lauf vorwärts angebunden ist.
+      for (let pass = 0; pass < 12; pass++) {
+        let p;
+        if (lo > 0 && hi < last) {
+          const a = original[lo - 1], b = original[lo], c = original[hi], d = original[hi + 1];
+          const rx = b.x - a.x, ry = b.y - a.y, sx = d.x - c.x, sy = d.y - c.y;
+          const den = rx * sy - ry * sx;
+          const t = Math.abs(den) > 1e-9 ? ((c.x - a.x) * sy - (c.y - a.y) * sx) / den : 1;
+          p = { x: a.x + rx * t, y: a.y + ry * t };
+        } else {
+          p = { x: 0, y: 0 };
+          for (let k = lo; k <= hi; k++) { p.x += original[k].x / (hi - lo + 1); p.y += original[k].y / (hi - lo + 1); }
+        }
+        const before = lo === 0 || ahead(original[lo - 1], p, lo - 1);
+        const after = hi === last || ahead(p, original[hi + 1], hi);
+        if ((before && after) || pass === 11) {
+          for (let k = lo; k <= hi; k++) edge[k] = { ...p };
+          break;
+        }
+        if (!before) lo--;
+        if (!after) hi++;
+      }
+      i = hi - 1;
+    }
+  }
+
   /** Band entlang der Mittellinie (Stützpunkte from … to) mit der halben Breite halfWidth. */
   ribbon(halfWidth, y, material, tileLength, from = 0, to = this.track.N) {
     const { points, N } = this.track;
@@ -137,20 +177,26 @@ class World {
     const uv = [];
     const idx = [];
     let v = 0;
+    const centre = [];
+    const left = [];
+    const right = [];
     for (let i = from; i <= to; i++) {
       const p = points[i % N];
       const n = this.track.normalAt(i % N);
-      if (i > from) {
-        const q = points[(i - 1) % N];
-        v += Math.hypot(p.x - q.x, p.y - q.y) / tileLength;
-      }
-      // links (−Normale) und rechts (+Normale), jeweils auf Geländehöhe + y
-      const lx = p.x - n.x * halfWidth;
-      const lz = p.y - n.y * halfWidth;
-      const rx = p.x + n.x * halfWidth;
-      const rz = p.y + n.y * halfWidth;
-      pos.push(lx, this.terrain.heightAt(lx, lz) + y, lz);
-      pos.push(rx, this.terrain.heightAt(rx, rz) + y, rz);
+      centre.push(p);
+      // links (−Normale) und rechts (+Normale)
+      left.push({ x: p.x - n.x * halfWidth, y: p.y - n.y * halfWidth });
+      right.push({ x: p.x + n.x * halfWidth, y: p.y + n.y * halfWidth });
+    }
+    World.unfold(left, centre);
+    World.unfold(right, centre);
+    for (let k = 0; k < centre.length; k++) {
+      if (k > 0) v += Math.hypot(centre[k].x - centre[k - 1].x, centre[k].y - centre[k - 1].y) / tileLength;
+      const l = left[k];
+      const r = right[k];
+      // jeweils auf Geländehöhe + y
+      pos.push(l.x, this.terrain.heightAt(l.x, l.y) + y, l.y);
+      pos.push(r.x, this.terrain.heightAt(r.x, r.y) + y, r.y);
       uv.push(0, v, 1, v);
     }
     for (let i = 0; i < to - from; i++) {
